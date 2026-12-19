@@ -900,7 +900,7 @@ body[data-theme] #flappy-game .game-over,body[data-theme] #racing-game .game-ove
 body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .game-over-title{color:var(--th-accent)}
 
 </style>
-</head>
+<link rel="stylesheet" href="business-mode.css">\n</head>
 <body class="nav-gesture">
 <div class="screen">
 <div class="statusbar"><span id="clock">9:41</span><span>ПЕРЕКУП</span></div>
@@ -913,6 +913,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <div class="app-icon" onclick="openApp('workshopapp')"><div class="icon" style="background:linear-gradient(135deg,#ff9f0a,#e07800)">🛠️<span class="badge" id="workshop-badge" style="display:none">0</span></div><div class="label">Мастерская</div></div>
 <div class="app-icon" onclick="openApp('casinoapp')"><div class="icon" style="background:linear-gradient(135deg,#e63946,#f4a261)">🎰</div><div class="label">Казино</div></div>
 </div>
+<div class="app-icon" onclick="openApp('businessapp')"><div class="icon" style="background:linear-gradient(135deg,#12a878,#176c83)">🏢</div><div class="label">Бизнес</div></div>
 <div class="home-dots">● ○ ○</div>
 </div>
 <div class="app" id="app-perekupapp"><div class="app-header">Перекуп<span class="money" id="money1">0 ₽</span></div>
@@ -1056,6 +1057,12 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <div class="modal-overlay" id="reset-modal"><div class="modal"><div class="modal-title">⚠️ Сбросить?</div><div class="cond" style="font-size:14px">Деньги обнулятся до 30 000 ₽, склад и магазин очистятся.</div><button class="btn red" onclick="doReset()">Да</button><button class="btn gray" onclick="closeResetConfirm()">Отмена</button></div></div>
 <div class="modal-overlay" id="restock-modal"><div class="modal"><div class="modal-title">🔄 Обновить объявления?</div><div class="cond" style="font-size:14px" id="restock-modal-text">Стоимость: 0 ₽</div><button class="btn green" onclick="confirmRestock()">Обновить</button><button class="btn gray" onclick="closeRestockConfirm()">Отмена</button></div></div>
 <div class="modal-overlay" id="price-modal"><div class="modal"><div class="modal-title">💰 Назначить цену</div><div class="cond" id="price-phone-name" style="margin-bottom:14px;color:#eee"></div><div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="cond">Твоя цена:</span><span style="color:#4cd964;font-weight:bold;font-size:22px" id="price-value">0 ₽</span></div><input type="range" id="price-slider" min="0" max="100" value="50" oninput="updatePriceDisplay()"><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cond" id="price-min"></span><span class="cond" id="price-max"></span></div><div class="cond" style="margin-top:14px">Рынок: <span id="price-market" style="color:#eee"></span><br>Чем выше цена, тем дольше поиск покупателя. Даже дорогие объявления остаются активными.</div><button class="btn green" onclick="confirmAdPrice()">Выставить</button><button class="btn gray" onclick="closePriceModal()">Отмена</button></div></div>
+<div class="app" id="app-businessapp">
+ <div class="app-header"><span>Международный бизнес</span><button class="home-btn-in-app" onclick="goHome()">На главный экран</button></div>
+ <div class="business-content" id="biz-main"></div>
+ <div class="biz-tabs" id="biz-tabs"></div>
+ <div class="biz-modal" id="biz-modal"><div class="biz-modal-box" id="biz-modal-content"></div></div>
+</div>
 <div class="gesture-bar" onclick="goHome()"><div class="pill"></div></div>
 <div class="android-nav"><button onclick="navBack()"><div class="tri"></div></button><button onclick="goHome()"><div class="circ"></div></button><button onclick="recents()"><div class="sq"></div></button></div>
 </div>
@@ -3392,5 +3399,5 @@ if(!Storage.hasLS){
 setTimeout(function(){toast("⚠️ localStorage недоступен — прогресс не сохранится между вкладками")},800);
 }
 </script>
-</body>
+<script src="business-mode.js"></script>\n</body>
 </html>
