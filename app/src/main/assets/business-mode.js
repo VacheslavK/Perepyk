@@ -14,13 +14,13 @@ const countries=[
  {id:"tr",flag:"🇹🇷",name:"Турция",currency:"TRY"},
  {id:"ae",flag:"🇦🇪",name:"ОАЭ",currency:"AED"}
 ];
-let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0;
+let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0,lastSavedBucket=0;
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(n)+" ₽";
 function blank(){return {schema:1,createdAt:Date.now(),lastActiveAt:Date.now(),activeMs:0,offlineMs:0,difficulty:"realistic",tutorialDone:false, tutorialSkipped:false,accounts:{RUB:50000,CNY:0,USD:0,JPY:0,KRW:0,EUR:0,GBP:0,INR:0,TRY:0,AED:0},company:{name:"Новая компания",reputation:0},selectedCountry:"ru",ledger:[{id:1,type:"Стартовый капитал",amount:50000,currency:"RUB",at:Date.now()}]};}
 function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return null;const x=JSON.parse(raw);if(!x||x.schema!==1||!x.accounts||!Number.isFinite(x.accounts.RUB))return null;return x}catch(e){return null}}
 function save(){if(!state)return;state.lastActiveAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));const el=$("biz-save-state");if(el)el.textContent="Сохранено"}catch(e){const el=$("biz-save-state");if(el)el.textContent="Ошибка сохранения"}}
-function startClock(){stopClock();lastTick=Date.now();tick=setInterval(()=>{if(!$("app-businessapp")?.classList.contains("open"))return;const now=Date.now();if(lastTick)state.activeMs+=Math.max(0,now-lastTick);lastTick=now;const e=$("biz-playtime");if(e)e.textContent=duration(state.activeMs);if(Math.floor(state.activeMs/10000)!==Math.floor((state.activeMs-(now-lastTick))/10000))save()},1000)}
+function startClock(){stopClock();lastTick=Date.now();lastSavedBucket=Math.floor(state.activeMs/10000);tick=setInterval(()=>{if(!$("app-businessapp")?.classList.contains("open"))return;const now=Date.now();const delta=lastTick?Math.max(0,now-lastTick):0;state.activeMs+=delta;lastTick=now;const e=$("biz-playtime");if(e)e.textContent=duration(state.activeMs);const bucket=Math.floor(state.activeMs/10000);if(bucket!==lastSavedBucket){lastSavedBucket=bucket;save()}},1000)}
 function stopClock(){if(tick)clearInterval(tick);tick=null;if(state)save()}
 function duration(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h? h+" ч "+(m%60)+" мин":m+" мин"}
 function open(){state=load();screen=state?"overview":"setup";render();if(state)startClock()}
