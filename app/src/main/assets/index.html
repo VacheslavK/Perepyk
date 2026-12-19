@@ -389,6 +389,7 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <div id="admin-console-status" style="margin:10px 0;color:#d7e7c8;font-size:13px">Загружаем данные…</div>
 <div class="seg" style="flex-wrap:wrap;margin:10px 0">
 <button onclick="showAdminSection('overview')">📊 Обзор</button>
+<button onclick="showAdminSection('wallet')">💰 Мой счёт</button>
 <button onclick="showAdminSection('players')">👥 Игроки</button>
 <button onclick="showAdminSection('settings')">⚙️ Игра</button>
 <button onclick="showAdminSection('announcements')">📢 Объявления</button>
@@ -397,6 +398,13 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <div id="admin-section-overview">
 <div id="admin-overview-cards" style="font-size:13px;color:#ddd">Загрузка…</div>
 <button class="btn gray" style="margin:10px 0 0;width:100%" onclick="loadAdminOverview()">↻ Обновить обзор</button>
+</div>
+<div id="admin-section-wallet" style="display:none">
+<div class="dialog-box"><div style="font-size:12px;color:#aaa">ТВОЙ ЛИЧНЫЙ ИГРОВОЙ БАЛАНС</div><div id="admin-wallet-balance" style="font-size:32px;font-weight:bold;color:#4cd964;margin:8px 0">Загрузка…</div><div style="font-size:12px;color:#aaa">Счёт привязан к твоему администраторскому аккаунту и синхронизируется с игрой.</div></div>
+<label style="display:block;font-size:13px;margin:10px 0 6px">Сумма (₽)</label><input id="admin-wallet-amount" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="Например, 5000" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
+<label style="display:block;font-size:13px;margin:10px 0 6px">Комментарий (необязательно)</label><input id="admin-wallet-note" maxlength="200" placeholder="Причина изменения" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
+<div class="seg" style="margin-top:10px;flex-wrap:wrap"><button onclick="adjustAdminWallet('credit')">➕ Начислить</button><button onclick="adjustAdminWallet('debit')">➖ Списать</button><button onclick="adjustAdminWallet('set')">Установить баланс</button></div>
+<button class="btn gray" style="width:100%;margin:10px 0 0" onclick="loadAdminWallet()">↻ Обновить счёт</button><div style="font-size:12px;color:#aaa;margin:14px 0 6px">Последние 100 операций</div><div id="admin-wallet-history"></div>
 </div>
 <div id="admin-section-players" style="display:none">
 <div style="font-size:13px;line-height:1.5;color:#d9d1c2">Управление игроками, блокировки, выдача валюты, просмотр и восстановление прогресса будут доступны после подключения облачных игровых профилей. Сейчас сохранения игроков остаются на их устройствах — список аккаунтов здесь не выдумывается.</div>
@@ -887,6 +895,7 @@ currentTab:currentTab,
 autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL)
 }));
 }catch(e){console.warn("saveGame failed",e)}
+queueAdminWalletSync();
 }
 function scheduleSave(){
 if(saveTimer)return;
@@ -2715,10 +2724,54 @@ async function adminApi(action,payload){
  if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"Сервер не подтвердил операцию");
  return data.data;
 }
+let adminWalletReady=false,adminWalletSyncTimer=null,adminWalletSyncBusy=false;
 async function initAdminConsole(){
  adminStatus("Загружаем защищённые данные…");
- await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements()]);
+ await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements(),loadAdminWallet(true)]);
  adminStatus("Подключено. Сервер проверяет права при каждом запросе.");
+}
+function queueAdminWalletSync(){
+ if(!adminWalletReady||!perepykSupabaseClient)return;
+ if(adminWalletSyncTimer)clearTimeout(adminWalletSyncTimer);
+ adminWalletSyncTimer=setTimeout(async function(){
+  adminWalletSyncTimer=null;if(adminWalletSyncBusy)return;adminWalletSyncBusy=true;
+  try{await adminApi("wallet_sync",{balance:Math.floor(money)});}
+  catch(e){console.warn("Perepyk wallet sync failed",e);adminStatus("Баланс сохранён на телефоне; серверная синхронизация повторится при следующем сохранении.",true);}
+  finally{adminWalletSyncBusy=false;}
+ },1800);
+}
+async function loadAdminWallet(){
+ try{
+  const d=await adminApi("wallet_get",{initial_balance:Math.max(0,Math.floor(money))});
+  adminWalletReady=true;money=Number(d.balance);
+  if(!Number.isSafeInteger(money)||money<0)throw new Error("Сервер вернул некорректный баланс");
+  saveGame();redraw();const el=document.getElementById("admin-wallet-balance");if(el)el.textContent=fmt(money);
+  await loadAdminWalletHistory();
+ }catch(e){adminStatus("Не удалось загрузить личный счёт: "+(e.message||"ошибка"),true);}
+}
+async function adjustAdminWallet(mode){
+ const amountEl=document.getElementById("admin-wallet-amount"),noteEl=document.getElementById("admin-wallet-note"),amount=Number(amountEl&&amountEl.value);
+ if(!Number.isSafeInteger(amount)||amount<0||amount>1000000000000){adminStatus("Укажи целую сумму от 0 до 1 000 000 000 000 ₽.",true);return;}
+ if(mode!=="set"&&amount===0){adminStatus("Сумма операции должна быть больше нуля.",true);return;}
+ if(mode==="debit"&&amount>money){adminStatus("Нельзя списать больше текущего баланса.",true);return;}
+ if(adminWalletSyncTimer){clearTimeout(adminWalletSyncTimer);adminWalletSyncTimer=null;}
+ try{
+  const d=await adminApi("wallet_adjust",{mode:mode,amount:amount,note:noteEl?noteEl.value:""});
+  money=Number(d.balance);saveGame();redraw();
+  const el=document.getElementById("admin-wallet-balance");if(el)el.textContent=fmt(money);
+  if(amountEl)amountEl.value="";adminStatus("Баланс обновлён. Новая сумма: "+fmt(money));
+  await loadAdminWalletHistory();await loadAdminOverview();
+ }catch(e){adminStatus("Операция не выполнена: "+(e.message||"ошибка"),true);}
+}
+async function loadAdminWalletHistory(){
+ try{
+  const rows=await adminApi("wallet_history"),el=document.getElementById("admin-wallet-history");if(!el)return;
+  if(!rows.length){el.innerHTML='<div style="color:#aaa;font-size:13px">Операций пока нет.</div>';return;}
+  el.innerHTML=rows.map(function(x){
+   const positive=Number(x.amount)>=0,label={initialise:"Первичная настройка",credit:"Начисление",debit:"Списание",set:"Установка баланса",game_sync:"Синхронизация игры"}[x.operation]||x.operation;
+   return '<div class="dialog-box"><b>'+adminEscape(label)+'</b><div style="margin:5px 0;color:'+(positive?'#4cd964':'#ff8a80')+'">'+(positive?'+':'')+adminEscape(x.amount)+' ₽</div><div style="font-size:12px;color:#aaa">Баланс: '+adminEscape(x.balance_after)+' ₽ · '+adminEscape(new Date(x.created_at).toLocaleString())+'</div>'+(x.note?'<div style="font-size:12px;margin-top:4px">'+adminEscape(x.note)+'</div>':'')+'</div>';
+  }).join("");
+ }catch(e){adminStatus("Не удалось загрузить историю счёта: "+(e.message||"ошибка"),true);}
 }
 async function loadAdminOverview(){
  try{
@@ -2793,10 +2846,11 @@ async function loadAdminAudit(){
  }catch(e){adminStatus("Не удалось загрузить журнал: "+(e.message||"ошибка"),true)}
 }
 function showAdminSection(name){
- ["overview","players","settings","announcements","logs"].forEach(function(key){
+ ["overview","wallet","players","settings","announcements","logs"].forEach(function(key){
   const el=document.getElementById("admin-section-"+key);if(el)el.style.display=key===name?"block":"none";
  });
  if(name==="overview")loadAdminOverview();
+ if(name==="wallet"){loadAdminWallet();loadAdminWalletHistory();}
  if(name==="settings")loadAdminSettings();
  if(name==="announcements")loadAdminAnnouncements();
  if(name==="logs")loadAdminAudit();
