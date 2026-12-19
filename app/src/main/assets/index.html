@@ -279,6 +279,53 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 @media(max-width:360px){.content{padding:12px 10px}.apps-grid{gap:19px 8px;padding:18px 10px}.app-header{padding:15px 15px}.card{padding:10px}.product-photo{height:128px}}
 @media(prefers-reduced-motion:no-preference){.card,.game-card,.btn,.app-icon .icon{transition:transform .16s ease,box-shadow .16s ease}.app-icon:active .icon{transform:translateY(2px)}}
 
+
+/* ===== UNIFIED PEREPYK DESIGN SYSTEM: ALL APPS ===== */
+:root{--paper:#f3eddf;--paper2:#fffaf0;--ink:#211f1b;--muted:#82796b;--line:#d8cebd;--orange:#e65d2f;--orange-dark:#bd4323;--olive:#68734c;--green:#55734c;--shadow:0 7px 20px rgba(48,37,22,.09)}
+.app,.app.open,.games-content,.games-menu,.casino-content,.casino-page,.game-fullscreen{background:var(--paper);color:var(--ink)}
+.app-header,.chat-header,.game-hud,.casino-tabs,.tabbar,.chat-options{background:#24231f;color:#fff3df;border-color:#49443a}
+.app-header{border-bottom:4px solid var(--orange)}
+.app-header,.game-hud{box-shadow:0 3px 0 rgba(0,0,0,.04)}
+.content,.casino-content,.games-content{background:var(--paper);color:var(--ink)}
+.card,.dialog-box,.setting-row,.skill-panel,.game-card,.bet-controls,.business-panel{border-radius:16px}
+.card,.setting-row,.skill-panel,.game-card,.bet-controls{background:var(--paper2);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.card .name,.setting-row .title,.modal-title,.game-card-title{color:var(--ink)}
+.card .cond,.cond,.skill-muted,.game-card-desc,.aviator-status{color:var(--muted)}
+.card .price,.skill-price{color:var(--orange-dark)}
+.btn,.skill-primary,.chat-options button,.bet-controls button{background:var(--ink);color:#fff8eb;border:0;border-radius:11px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn.green,.chat-options button.green,.bet-controls button{background:var(--olive);color:#fff}
+.btn.red,.chat-options button{background:var(--orange);color:#fff}
+.btn.gray,.chat-options button.gray{background:#ded5c5;color:var(--ink)}
+button:disabled{opacity:.55}
+.modal-overlay{background:rgba(34,30,24,.72)}
+.modal{background:var(--paper2);color:var(--ink);border:1px solid var(--line)}
+.insp-row{border-color:var(--line)}
+.seg button,.skill-choice{background:#e8dfce;color:var(--ink);border:1px solid #d1c4ad;border-radius:10px}
+.seg button.on,.skill-primary{background:var(--orange);color:white}
+.business-panel{background:#292a22;color:#fff5e5;border:0}
+.business-stats>div,.business-task{background:#38392f;color:#f5ecd9}
+.business-head,.business-head span{color:#fff5e5}
+.business-stats small{color:#c3bda9}.business-stats strong{color:#d5e39d}
+.business-progress{background:#4a493d}.business-progress i{background:linear-gradient(90deg,var(--orange),#e8b45d)}
+.business-achievements span{background:#45443a;color:#d7cbb3}.business-achievements span.unlocked{background:#46533b;color:#e1edbd}
+.casino-tabs button{background:#454137;color:#e2d7c5;border:1px solid #5a5142;border-radius:10px}
+.casino-tabs button.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.bet-controls input{background:#f1eadc;color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.sb-grid{background:#ded3c1}.sb-cell{background:#fffaf0;color:var(--ink)}
+.aviator-canvas-wrap{background:#e6ddcd;border:1px solid var(--line)}
+.aviator-multiplier{color:var(--orange-dark);text-shadow:none}
+.roulette-bets button,.ct-bets button{background:#e2d8c8;color:var(--ink);border:1px solid #c8bba5;border-radius:8px}
+.roulette-bets button.red{background:#c65a45;color:white}.roulette-bets button.black{background:#34312b;color:white}.roulette-bets button.green{background:var(--olive);color:white}
+.ct-top-slot{background:#292a22;color:#f1d18a;border-radius:12px}
+.casino-result{color:var(--ink)}
+.game-hud{color:#fff3df}.game-hud b{color:#d5e39d}.game-back-btn{color:#ff9b73}
+.game-fullscreen{background:#24231f}
+.game-over{background:rgba(36,35,31,.94);color:#fff3df}
+.toast{background:#292a22;border-left-color:#d5e39d;color:#fff5e5}
+input,select,textarea{accent-color:var(--orange)}
+input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{background:var(--orange)}
+@media(max-width:360px){.casino-content{padding:10px}.casino-tabs{gap:4px;padding:8px}.casino-tabs button{padding:8px 9px}}
+
 </style>
 </head>
 <body class="nav-gesture">
@@ -866,36 +913,41 @@ function exportSaveFile(){
 }
 function importSaveFile(){
  if(!window.AndroidBridge||!AndroidBridge.importSave){toast("Импорт доступен в Android-приложении");return}
- AndroidBridge.importSave();
+ try{toast("Выбери файл сохранения Perepyk");AndroidBridge.importSave()}
+ catch(e){toast("Не удалось открыть выбор файла: "+(e.message||"ошибка"))}
 }
 window.onNativeImportFile=function(raw){
  try{
   if(typeof raw!=="string"||raw.length>15000000)throw new Error("Размер файла недопустим");
+  raw=raw.replace(/^\\uFEFF/,"").trim();
   const pkg=JSON.parse(raw);
-  if(!pkg||pkg.format!=="perepyk-save"||pkg.formatVersion!==1||!pkg.data||typeof pkg.data!=="object")throw new Error("Неверный формат файла");
-  const saved=JSON.parse(pkg.data.save);
-  if(!saved||typeof saved!=="object"||saved.v!==3||typeof saved.money!=="number"||!Number.isFinite(saved.money)||
-    !Array.isArray(saved.shop)||!Array.isArray(saved.stock)||!saved.business||typeof saved.business!=="object"||
-    !saved.market||typeof saved.market!=="object")throw new Error("Файл сохранения повреждён или несовместим");
+  if(!pkg||pkg.format!=="perepyk-save"||Number(pkg.formatVersion)!==1||!pkg.data||typeof pkg.data!=="object")throw new Error("Неверный формат файла");
+  const saved=typeof pkg.data.save==="string"?JSON.parse(pkg.data.save):pkg.data.save;
+  if(!saved||typeof saved!=="object"||Array.isArray(saved)||(typeof saved.v==="number"&&saved.v>3)||
+    typeof saved.money!=="number"||!Number.isFinite(saved.money)||!Array.isArray(saved.shop)||!Array.isArray(saved.stock))
+    throw new Error("Файл сохранения повреждён или несовместим");
+  const saveRaw=JSON.stringify(saved);
+  let settingsRaw=null;
   if(pkg.data.settings!==null&&pkg.data.settings!==undefined){
-   const st=JSON.parse(pkg.data.settings);
+   const st=typeof pkg.data.settings==="string"?JSON.parse(pkg.data.settings):pkg.data.settings;
    if(!st||typeof st!=="object"||Array.isArray(st))throw new Error("Настройки в файле повреждены");
+   settingsRaw=JSON.stringify(st);
   }
-  // Резервная копия текущего состояния создаётся до любых изменений.
+  // Backup создаётся до изменений. При ошибке записи исходный прогресс остаётся на месте.
   const backup={format:"perepyk-backup",createdAt:new Date().toISOString(),
    save:Storage.get("perekup_save"),settings:Storage.get("perekup_settings"),extra:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("perekup_best_")===0)backup.extra[k]=localStorage.getItem(k)}}catch(e){}
   Storage.set("perekup_import_backup",JSON.stringify(backup));
-  Storage.set("perekup_save",pkg.data.save);
-  if(typeof pkg.data.settings==="string")Storage.set("perekup_settings",pkg.data.settings);
-  if(pkg.data.extra&&typeof pkg.data.extra==="object"){
+  Storage.set("perekup_save",saveRaw);
+  if(settingsRaw!==null)Storage.set("perekup_settings",settingsRaw);
+  if(Storage.get("perekup_save")!==saveRaw)throw new Error("Не удалось записать сохранение в память устройства");
+  if(pkg.data.extra&&typeof pkg.data.extra==="object"&&!Array.isArray(pkg.data.extra)){
    Object.keys(pkg.data.extra).forEach(function(k){if(/^perekup_best_[a-z0-9_]+$/.test(k)&&typeof pkg.data.extra[k]==="string")Storage.set(k,pkg.data.extra[k])});
   }
-  toast("Сохранение импортировано. Перезапуск…");
-  setTimeout(function(){location.reload()},700);
+  toast("Сохранение импортировано! Перезапускаю игру…");
+  setTimeout(function(){location.reload()},900);
  }catch(e){toast("Импорт отменён: "+(e&&e.message?e.message:"ошибка файла"))}
 };
-
 function flushSave(){try{saveGame()}catch(e){}}
 window.addEventListener("pagehide",flushSave);
 window.addEventListener("beforeunload",flushSave);
@@ -983,7 +1035,7 @@ const cost=Math.floor(money*0.30);
 if(cost<10){autoUpdateAt=Date.now()+AUTO_UPDATE_INTERVAL;startAutoUpdate();toast("Недостаточно денег");return false}
 money-=cost;toast(`Обновлены за ${fmt(cost)}`);Sound.tap();
 }
-shop=Array.from({length:5},randomPhoneForBalance).filter(Boolean);
+shop=Array.from({length:12},randomPhoneForBalance).filter(Boolean);
 refreshMarket();
 autoUpdateAt=Date.now()+AUTO_UPDATE_INTERVAL;
 startAutoUpdate();
