@@ -3122,6 +3122,53 @@ function startRacingGame(){
  drawPhone(x,p.x,p.y,p.w,p.h,"#4cd964","rgba(5,35,15,.95)","happy");gamesState.racing.raf=requestAnimationFrame(frame)}gamesState.racing.raf=requestAnimationFrame(frame)});
 }
 
+
+/* PEREPYK 2.8 — interactive diagnostics and bargaining */
+function startDiagnosticGame(){stopSkillGame();skillMode="diagnostic";skillStartScreen("🔬 Мастер диагностики","Исследуй устройство с помощью инструментов. Сначала тесты, потом диагноз. Проверки занимают время, но помогают не гадать.","Открыть мастерскую","beginDiagnosticShift()")}
+function beginDiagnosticShift(){diagState={round:0,score:0,correct:0,streak:0,bestStreak:0,seconds:90,deck:DIAG_CASES.slice().sort(()=>Math.random()-.5).slice(0,5),tests:[],locked:false};renderDiagnosticCase();if(skillTimer!==null)clearInterval(skillTimer);skillTimer=setInterval(()=>{if(!diagState)return;diagState.seconds--;updateDiagnosticStats();if(diagState.seconds<=0||diagState.round>=5)finishDiagnosticShift()},1000)}
+function updateDiagnosticStats(){if(!diagState)return;document.getElementById("skill-stats").textContent="⏱ "+diagState.seconds+"с · дело "+(diagState.round+1)+"/5";const b=document.getElementById("diag-timebar");if(b)b.style.width=(diagState.seconds/90*100)+"%"}
+function renderDiagnosticCase(){
+ const d=diagState;if(!d)return;if(d.round>=5){finishDiagnosticShift();return}d.tests=[];d.locked=false;const c=d.deck[d.round],tools=["🔋 Проверка батареи","🖥️ Тест экрана и сенсора","📡 Проверка сети","🔊 Аудиотест"];
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">ДЕЛО '+(d.round+1)+'/5 · выбрано тестов: <b id="diag-count">0</b>/3</div><div class="skill-progress"><i id="diag-timebar"></i></div><div style="font-size:19px;font-weight:bold;margin:12px 0">📱 Жалоба клиента</div><div class="dialog-box">'+c.symptom+'</div><div class="skill-muted">Запусти до трёх проверок, затем поставь диагноз.</div><div class="skill-actions">'+tools.map((t,i)=>'<button class="skill-choice" id="diag-tool-'+i+'" onclick="runDiagnosticTest('+i+')">'+t+'</button>').join("")+'</div><div id="diag-findings" class="dialog-box">Отчёт тестирования появится здесь.</div><div id="diag-answers"></div></div>';updateDiagnosticStats()
+}
+function runDiagnosticTest(i){
+ const d=diagState;if(!d||d.locked||d.tests.includes(i)||d.tests.length>=3)return;d.tests.push(i);const c=d.deck[d.round],a=c.answers[c.correct];const patterns=[/батар|аккумулятор|питан|кнопк|заряд/i,/экран|диспле|тачскрин|сенсор/i,/сеть|модем|антенн|связ/i,/динамик|микрофон|звук/i];const relevant=patterns[i].test(a)||patterns[i].test(c.symptom);
+ let report=relevant?"Обнаружено отклонение, совпадающее с симптомом.":"Показатели в норме, неисправность не подтверждена.";
+ if(i===0&&/заряд|аккумулятор|питан|кнопк/i.test(a))report="Напряжение проседает под нагрузкой, питание нестабильно.";
+ if(i===1&&/экран|диспле|тачскрин|сенсор/i.test(a))report="Тест изображения или сенсорного слоя выявил сбой.";
+ if(i===2&&/сеть|модем|антенн/i.test(a))report="Радиотракт теряет сигнал во время теста.";
+ if(i===3&&/динамик|микрофон|звук/i.test(a))report="В аудиоканале обнаружено искажение.";
+ document.getElementById("diag-tool-"+i).disabled=true;document.getElementById("diag-count").textContent=d.tests.length;const box=document.getElementById("diag-findings");box.innerHTML+=(box.textContent.includes("появится")?"":"")+'<div style="padding:7px 0;border-top:1px solid #555"><b>'+["🔋 Питание","🖥️ Экран","📡 Сеть","🔊 Аудио"][i]+'</b><br>'+report+'</div>';
+ if(d.tests.length>=2){const area=document.getElementById("diag-answers");area.innerHTML='<div class="skill-muted" style="margin:10px 0">Выбери диагноз:</div><div class="skill-actions">'+c.answers.map((v,n)=>'<button class="skill-choice" onclick="answerDiagnostic('+n+')">'+v+'</button>').join("")+'</div>'}Sound.tap();updateDiagnosticStats()
+}
+function answerDiagnostic(i){
+ const d=diagState;if(!d||d.locked)return;d.locked=true;const c=d.deck[d.round],ok=i===c.correct;
+ if(ok){d.correct++;d.streak++;d.bestStreak=Math.max(d.bestStreak,d.streak);d.score+=300+d.tests.length*60+(d.streak>=3?100:0);Sound.money()}else{d.streak=0;Sound.error()}
+ const area=document.getElementById("diag-answers");area.innerHTML='<div class="dialog-box">'+(ok?'<span class="skill-good">Диагноз подтверждён!</span>':'<span class="skill-bad">Диагноз неверный.</span>')+'<br>'+c.why+'</div>';
+ const next=document.createElement("button");next.className="skill-primary";next.textContent=d.round>=4?"Завершить смену":"Следующее устройство";next.onclick=()=>{d.round++;if(d.round>=5)finishDiagnosticShift();else renderDiagnosticCase()};area.appendChild(next)
+}
+function finishDiagnosticShift(){
+ if(!diagState)return;if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null}const d=diagState;money+=d.score;render();scheduleSave();Sound.money();document.getElementById("skill-stats").textContent="Смена завершена";
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px">🧰 Отчёт мастерской</div><div class="skill-price">+'+fmt(d.score)+'</div><div>Верных диагнозов: <b>'+d.correct+'/5</b></div><div>Лучшая серия: <b>'+d.bestStreak+'</b></div><div class="skill-muted">Награда учитывает точность и количество проведённых тестов.</div><button class="skill-primary" onclick="startDiagnosticGame()">Новая смена</button><button class="skill-primary" style="background:#3a3a3f" onclick="exitSkillGame()">В меню игр</button></div>';diagState=null
+}
+function startDealerGame(){stopSkillGame();skillMode="dealer";skillStartScreen("🤝 Охота за лотами","Осматривай телефоны, находи скрытые дефекты и торгуйся. Продавец может принять цену, попросить больше или потерять терпение. От сделки всегда можно отказаться.","Начать переговоры","beginDealerShift()")}
+function beginDealerShift(){dealerState={round:0,cash:0,good:0,bad:0,deck:DEALER_LOTS.slice().sort(()=>Math.random()-.5).slice(0,7),paid:false};renderDealerLot()}
+function renderDealerLot(){
+ const d=dealerState;if(!d)return;if(d.round>=d.deck.length){finishDealerShift();return}const l=d.deck[d.round];l.hiddenFault=Math.random()<.35;l.mood=3;l.offer=l.ask;l.inspected=false;l.closed=false;
+ document.getElementById("skill-stats").textContent="Переговоры "+(d.round+1)+"/7 · касса "+fmt(d.cash);
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">ЛОТ '+(d.round+1)+'/7 · терпение продавца: <b id="seller-mood">♥♥♥♡</b></div><div style="font-size:21px;font-weight:bold;margin:12px 0">📱 '+l.name+'</div><span class="skill-tag">'+l.cond+'</span><div class="skill-muted" style="margin-top:12px">Цена продавца</div><div class="skill-price" id="dealer-price">'+fmt(l.offer)+'</div><div id="dealer-inspection" class="dialog-box">Полный осмотр не проводился. Возможны скрытые дефекты.</div><div class="skill-actions"><button class="skill-choice" onclick="inspectDealerLot()">🔍 Осмотреть устройство</button><button class="skill-choice" onclick="dealerOffer(0)">💬 Предложить −20%</button><button class="skill-choice" onclick="dealerOffer(1)">🤝 Предложить −10%</button><button class="skill-choice" onclick="dealerOffer(2)">💵 Согласиться</button><button class="skill-choice" onclick="chooseDealerLot(false)">🚶 Отказаться</button></div><div id="dealer-feedback" class="skill-muted" style="margin-top:10px"></div></div>'
+}
+function inspectDealerLot(){
+ const d=dealerState;if(!d)return;const l=d.deck[d.round];if(l.inspected)return;l.inspected=true;document.getElementById("dealer-inspection").innerHTML=l.hiddenFault?'<span class="skill-bad">Найден скрытый дефект.</span> Возможный ремонт снизит цену перепродажи примерно на 28%.':'<span class="skill-good">Серьёзных скрытых дефектов не найдено.</span> Состояние похоже на заявленное.';document.getElementById("dealer-feedback").textContent="Осмотр завершён. Теперь торгуйся или уходи.";Sound.tap()
+}
+function dealerOffer(level){
+ const d=dealerState;if(!d)return;const l=d.deck[d.round];if(l.closed)return;const price=[Math.round(l.ask*.8),Math.round(l.ask*.9),l.ask][level],market=l.market*(l.hiddenFault?.72:1),fair=market*.76;
+ if(price<=fair||level===2){l.closed=true;const gain=Math.round(Math.max(0,market-price)*.22);if(gain>0){d.cash+=gain;d.good++}else{d.bad++}document.getElementById("dealer-feedback").innerHTML=gain>0?'<span class="skill-good">Сделка заключена. Прогноз прибыли +'+fmt(gain)+'</span>':'<span class="skill-bad">Сделка почти без запаса прибыли.</span>'}
+ else{l.mood--;document.getElementById("seller-mood").textContent="♥".repeat(l.mood)+"♡".repeat(4-l.mood);document.getElementById("dealer-feedback").textContent=l.mood?"Продавец отказывается. Попробуй улучшить предложение.":"Продавец потерял терпение и ушёл.";if(!l.mood)l.closed=true}
+ l.offer=price;document.getElementById("dealer-price").textContent=fmt(price);if(l.closed){document.querySelectorAll("#skill-body .skill-choice").forEach(b=>b.disabled=true);const n=document.createElement("button");n.className="skill-primary";n.textContent=d.round===6?"Завершить смену":"Следующий лот";n.onclick=()=>{d.round++;renderDealerLot()};document.getElementById("skill-body").appendChild(n)}Sound.tap()
+}
+function chooseDealerLot(){const d=dealerState;if(!d)return;const l=d.deck[d.round];if(l.closed)return;l.closed=true;d.good++;document.getElementById("dealer-feedback").innerHTML='<span class="skill-good">От сделки отказались — деньги сохранены.</span>';document.querySelectorAll("#skill-body .skill-choice").forEach(b=>b.disabled=true);const n=document.createElement("button");n.className="skill-primary";n.textContent=d.round===6?"Завершить смену":"Следующий лот";n.onclick=()=>{d.round++;renderDealerLot()};document.getElementById("skill-body").appendChild(n)}
+
 /* ===== INIT ===== */
 renderThemeGrid();
 applySettings();
