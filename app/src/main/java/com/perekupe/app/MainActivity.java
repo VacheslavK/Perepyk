@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
-                intent.putExtra(Intent.EXTRA_TITLE, pendingExport.contains("\\\"format\\\":\\\"perepyk-business-save\\\"") ? "Perepyk-business-save.json" : "Perepyk-save.json");
+                intent.putExtra(Intent.EXTRA_TITLE, pendingExport.contains("\\"format\\":\\"perepyk-business-save\\"") ? "Perepyk-business-save.json" : "Perepyk-save.json");
                 startActivityForResult(intent, REQUEST_EXPORT);
             });
         }
