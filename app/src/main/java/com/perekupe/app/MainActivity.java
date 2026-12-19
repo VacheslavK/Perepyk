@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_IMPORT = 4102;
     private WebView webView;
     private String pendingExport;
+    private String pendingAuthUrl;
 
     private class AndroidBridge {
         @JavascriptInterface
@@ -72,9 +73,45 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                deliverPendingAuthUrl();
+            }
+        });
         setContentView(webView);
+        if (getIntent() != null && getIntent().getData() != null) {
+            pendingAuthUrl = getIntent().getDataString();
+        }
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void deliverPendingAuthUrl() {
+        if (webView == null || pendingAuthUrl == null) return;
+        final String authUrl = pendingAuthUrl;
+        pendingAuthUrl = null;
+        final String quoted = JSONObject.quote(authUrl);
+        webView.post(() -> webView.evaluateJavascript(
+            "if (window.PerepykAuth && typeof window.PerepykAuth.handleCallback === 'function') {" +
+            "window.PerepykAuth.handleCallback(" + quoted + "); true;" +
+            "} else { false; }",
+            value -> {
+                if ("false".equals(value)) {
+                    pendingAuthUrl = authUrl;
+                }
+            }
+        ));
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getData() != null) {
+            pendingAuthUrl = intent.getDataString();
+            deliverPendingAuthUrl();
+        }
     }
 
     @Override
