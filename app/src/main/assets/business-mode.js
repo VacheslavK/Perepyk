@@ -50,6 +50,7 @@ function setupHTML(){return `
   <label class="biz-choice"><input type="radio" name="biz-diff" value="hardcore"> <span><b>Хардкор</b><br><small class="biz-muted">Высокие риски и серьёзные последствия ошибок.</small></span></label>
  </div>
  <div class="biz-card"><h3>Обучение</h3><p class="biz-muted">Интерактивное обучение объяснит покупки, диагностику, торговлю, доставку, ремонт и управление компанией. Его можно пройти позже или пропустить.</p><label class="biz-choice"><input type="checkbox" id="biz-tutorial" checked> <span><b>Показать обучение после начала</b><br><small class="biz-muted">Можно пропустить и вернуться к нему из помощи.</small></span></label></div>
+ ${readImportBackup()?'<div class="biz-note"><b>Найдена копия до импорта</b><p class="biz-muted">Текущий импорт не загрузился. Можно вернуть сохранение, которое было на устройстве до импорта.</p><button class="biz-btn secondary" id="biz-restore-import-backup" style="width:100%">Восстановить копию до импорта</button></div>':''}
  <div class="biz-note">Старые сохранения Perepyk не затрагиваются. Бизнес-режим хранит отдельный прогресс.</div>
  <button class="biz-btn" id="biz-start" style="width:100%">Начать с 50 000 ₽</button>`;}
 function bindSetup(){
@@ -68,6 +69,8 @@ function bindSetup(){
   startClock();
   if(tutorial?.checked)showTutorial();
  });
+ const recover=$("biz-restore-import-backup");
+ if(recover)recover.addEventListener("click",restoreImportBackup);
 }
 function dashboardHTML(){const a=state.accounts;
 if(screen==="markets"){const country=countries.find(c=>c.id===state.selectedCountry)||countries[0],items=marketCatalog[country.id]||[],orders=state.orders||[],inventory=state.inventory||[],sales=state.sales||[],listings=state.marketListings||[],reviews=state.reviews||[],returns=state.returns||[];return `
