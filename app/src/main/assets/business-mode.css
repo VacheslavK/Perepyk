@@ -1,0 +1,39 @@
+/* Perepyk Business mode — isolated styles */
+#app-businessapp{background:#090d14;color:#eef3fb}
+#app-businessapp .app-header{background:#101827;border-bottom:1px solid #243247}
+#app-businessapp .business-content{flex:1;overflow-y:auto;padding:16px 15px 24px;background:radial-gradient(ellipse at top,#17263b 0,#090d14 65%)}
+#app-businessapp .biz-eyebrow{font-size:11px;letter-spacing:1.4px;color:#91a9c7;text-transform:uppercase}
+#app-businessapp .biz-title{font-size:25px;font-weight:800;margin:5px 0 4px}
+#app-businessapp .biz-muted{color:#91a0b5;font-size:12px;line-height:1.5}
+#app-businessapp .biz-card{background:linear-gradient(145deg,#172438,#111a29);border:1px solid #293b53;border-radius:17px;padding:15px;margin:0 0 12px}
+#app-businessapp .biz-card h3{font-size:15px;margin-bottom:10px}
+#app-businessapp .biz-money{font-size:30px;font-weight:800;letter-spacing:-.8px;color:#7de0b0;margin:7px 0}
+#app-businessapp .biz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app-businessapp .biz-stat{background:#0e1725;border:1px solid #26374c;border-radius:13px;padding:12px;min-width:0}
+#app-businessapp .biz-stat small{display:block;color:#91a0b5;font-size:11px;margin-bottom:6px}
+#app-businessapp .biz-stat b{font-size:16px;overflow-wrap:anywhere}
+#app-businessapp .biz-btn{border:0;border-radius:12px;background:#3478e5;color:#fff;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}
+#app-businessapp .biz-btn.secondary{background:#26364b;color:#e7effb}
+#app-businessapp .biz-btn.ghost{background:transparent;border:1px solid #3a4c64;color:#d8e4f5}
+#app-businessapp .biz-btn:disabled{opacity:.4}
+#app-businessapp .biz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#app-businessapp .biz-list{display:flex;flex-direction:column;gap:8px}
+#app-businessapp .biz-country{display:flex;align-items:center;gap:11px;background:#111c2b;border:1px solid #27394f;border-radius:13px;padding:12px}
+#app-businessapp .biz-flag{font-size:25px;width:32px;text-align:center}
+#app-businessapp .biz-country strong{display:block;font-size:14px}
+#app-businessapp .biz-country small{color:#91a0b5;font-size:11px}
+#app-businessapp .biz-tag{font-size:10px;color:#a9c5ea;background:#213651;border-radius:20px;padding:5px 8px;margin-left:auto}
+#app-businessapp .biz-tabs{display:flex;gap:7px;padding:10px 12px;background:#101827;border-top:1px solid #26374c}
+#app-businessapp .biz-tabs button{flex:1;background:#1a293d;border:0;color:#9fb0c7;border-radius:10px;padding:10px 4px;font-size:11px}
+#app-businessapp .biz-tabs button.active{background:#3478e5;color:#fff}
+#app-businessapp .biz-screen{display:none}.biz-screen.active{display:block}
+#app-businessapp .biz-choice{display:flex;align-items:flex-start;gap:10px;background:#101b2a;border:1px solid #30445e;border-radius:13px;padding:13px;margin:8px 0;cursor:pointer}
+#app-businessapp .biz-choice.active{border-color:#5c9cff;background:#172b45}
+#app-businessapp .biz-choice input{accent-color:#4e91f4;margin-top:3px}
+#app-businessapp .biz-note{padding:11px 12px;border-radius:12px;background:#17283a;color:#b6c8df;font-size:12px;line-height:1.5;margin:10px 0}
+#app-businessapp .biz-divider{height:1px;background:#2a3a50;margin:13px 0}
+#app-businessapp .biz-modal{position:absolute;inset:0;z-index:90;background:#070b12f2;display:none;align-items:flex-end;justify-content:center;padding:14px}
+#app-businessapp .biz-modal.open{display:flex}
+#app-businessapp .biz-modal-box{width:100%;max-width:520px;background:#172438;border:1px solid #405571;border-radius:20px;padding:19px;max-height:86%;overflow:auto}
+#app-businessapp .biz-modal-box h2{font-size:20px;margin-bottom:8px}
+@media(min-width:600px){#app-businessapp .business-content{padding:22px;max-width:760px;width:100%;margin:0 auto}#app-businessapp .biz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
