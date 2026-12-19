@@ -35,6 +35,8 @@ jobs:
         run: node --check app/src/main/assets/business-mode.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
+      - name: Validate inventory diagnostics integration
+        run: node -e "const fs=require('fs');const s=fs.readFileSync('app/src/main/assets/business-mode.js','utf8');for(const token of ['function runInventoryDiagnostics(','data-inventory-test','hiddenFaults'])if(!s.includes(token))throw new Error('Missing inventory diagnostics integration: '+token)"
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
