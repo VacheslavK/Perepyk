@@ -95,6 +95,36 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+            private boolean handleNavigation(String url) {
+                Uri uri = Uri.parse(url);
+                if ("file".equals(uri.getScheme())
+                        && uri.getHost() == null
+                        && uri.getPath() != null
+                        && uri.getPath().startsWith("/android_asset/")) {
+                    return false;
+                }
+                if ("https".equals(uri.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show();
+                    }
+                }
+                // Keep remote pages and untrusted schemes out of the WebView:
+                // AndroidBridge is intentionally available only to bundled game assets.
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return handleNavigation(request.getUrl().toString());
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
