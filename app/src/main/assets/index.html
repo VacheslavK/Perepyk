@@ -2572,7 +2572,6 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
 (function(){
   const SUPABASE_URL = "https://otefbqxfeeoepasxmqzg.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XROnCvLPy2yRGv-E-ta6hw_O3QuDWIP";
-  const AUTH_REDIRECT = "com.perekupe.app://auth-callback";
   let client = null;
   let busy = false;
 
@@ -2650,7 +2649,7 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
       const c = getClient();
       const {data,error} = await c.auth.signUp({
         email, password,
-        options: { emailRedirectTo: AUTH_REDIRECT }
+        options: {}
       });
       if (error) throw error;
       if (data && data.session) {
