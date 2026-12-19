@@ -30,6 +30,10 @@ Follow [ANDROID_SETUP.md](./ANDROID_SETUP.md):
 
 Never commit OAuth client secrets, Supabase secret keys, service-role keys, passwords, or user tokens.
 
+## APK build checks
+
+Pull requests targeting `main` run the Android debug APK build workflow. A successful run uploads the `Perepyk-debug-apk` artifact for 14 days. A successful build confirms compilation only; it does not replace device testing of authentication or game/save behavior.
+
 ## Important limitation
 
 The admin panel in this foundation only displays the server-verified admin status. No privileged admin actions are exposed yet. Do not merge or publish an APK until email registration/sign-in and guest/offline/save/import/export regression tests pass.
