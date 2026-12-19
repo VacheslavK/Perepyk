@@ -1110,7 +1110,7 @@ function openSellChat(id){
 const p=findStock(id);if(!p||!p.buyer)return;
 Sound.tap();
 const st=BUYER_STYLES[p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
-deal={type:"sell",p,tries:2,timers:[],buyerMood:Math.random(),buyerProfile:p.buyer};
+deal={type:"sell",p,tries:2,timers:[],buyerMood:Math.random(),buyerProfile:p.buyer,counterShown:false,finalOfferShown:false,budgetAsked:false,rounds:0};
 openChat(p.buyer.name,"🧑");
 deal.ask=p.adPrice||Math.round(p.real*(1.15+Math.random()*.25)/100)*100;
 deal.maxPay=p.buyer.maxPay;
@@ -1120,42 +1120,106 @@ const detail=p.buyer.check?`Подскажите, ${p.name}: батарея ${p.
 botSay(detail,600+Math.random()*900,sellAskOptions);
 });
 }
-function sellAskOptions(){if(!deal)return;setOptions([
+function sellAskOptions(){
+if(!deal)return;
+setOptions([
 {t:`Оставить цену ${fmt(deal.ask)}`,f:()=>sellOffer(deal.ask)},
 {t:`Небольшая скидка: ${fmt(pct(deal.ask,.96))}`,f:()=>sellOffer(pct(deal.ask,.96))},
 {t:"Спросить о бюджете",f:askBuyerBudget}
-])}
+]);
+}
 function askBuyerBudget(){
 if(!deal)return;
 const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+if(deal.budgetAsked){
+botSay("Я уже назвал свой бюджет. Больше этой суммы не потяну.",650,()=>showBuyerCounterOptions(deal.counterAmount||deal.maxPay));
+return;
+}
+deal.budgetAsked=true;
 const questions=["На какой бюджет рассчитываете?","Подскажите, пожалуйста, в какую сумму планируете уложиться?","Сколько готовы выделить на покупку?","Какой у вас ориентировочный бюджет?","На какую сумму рассчитываете?"];
 pushMsg(rnd(questions),"me");
-botSay(tpl(rnd(st.maxOffer),{sum:fmt(deal.maxPay)}),850,sellAskOptions);
+const counter=Math.max(100,Math.min(deal.maxPay,Math.round(Math.min(deal.ask*.94,deal.maxPay)/100)*100));
+deal.counterShown=true;
+deal.counterAmount=counter;
+botSay(tpl(rnd(st.maxOffer),{sum:fmt(counter)})+" Это мой реальный максимум.",850,()=>showBuyerCounterOptions(counter));
 }
-function sellOffer(amount){
+function showBuyerCounterOptions(counter){
 if(!deal)return;
-const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
-const buyer=deal.p.buyer||{},fair=deal.p.real,limit=deal.maxPay;
-const withinBudget=amount<=limit;
-const interest=Math.max(0,Math.min(1,Number(buyer.interest)||0));
-const reasonable=amount<=fair*(1.02+interest*.08);
-if(withinBudget&&reasonable&&(amount<=fair*1.02||Math.random()<(buyer.patience||.6))){
-botSay(rnd(st.accept),650+Math.random()*700,()=>completeSell(amount));return;
-}
-if(deal.tries>0){
-deal.tries--;
-const counter=Math.min(limit,Math.round(Math.min(amount*.97,Math.max(fair*.78,amount*(.91+Math.random()*.04)))/100)*100);
-botSay(rnd(st.tooExpensive),650,()=>{
-if(!deal)return;
-botSay(tpl(rnd(st.maxOffer),{sum:fmt(counter)}),700,()=>{
-if(!deal)return;
+const ask=deal.ask;
+const compromise=Math.max(counter,Math.round(((ask+counter)/2)/100)*100);
 setOptions([
 {t:`Согласиться на ${fmt(counter)}`,f:()=>completeSell(counter)},
-{t:"Нет, цена окончательная",f:()=>{if(Math.random()<(buyer.patience||.6))botSay(rnd(st.howMuch),650,sellAskOptions);else botSay(rnd(st.refuse),700,buyerGone)}}
+{t:`Предложить компромисс: ${fmt(compromise)}`,f:()=>sellCounterOffer(compromise)},
+{t:"Оставить цену окончательной",f:sellHoldPrice}
 ]);
+}
+function sellCounterOffer(amount){
+if(!deal)return;
+const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+const limit=deal.maxPay;
+if(amount<=limit){
+const fairLimit=deal.p.real*(1.02+Math.max(0,Math.min(1,Number(deal.p.buyer.interest)||0))*.08);
+if(amount<=fairLimit){
+botSay(rnd(st.accept),700,()=>completeSell(amount));
+return;
+}
+}
+if(!deal.finalOfferShown){
+deal.finalOfferShown=true;
+const finalAmount=Math.max(100,Math.min(limit,deal.counterAmount||limit));
+botSay("Понимаю ваше предложение, но выше бюджета не поднимусь. Последняя цена: "+fmt(finalAmount)+".",850,()=>setOptions([
+{t:`Согласиться на ${fmt(finalAmount)}`,f:()=>completeSell(finalAmount)},
+{t:"Тогда не договоримся",f:()=>{botSay(rnd(st.refuse),650,buyerGone)}}
+]));
+}else{
+botSay(rnd(st.refuse),650,buyerGone);
+}
+}
+function sellHoldPrice(){
+if(!deal)return;
+const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+const amount=deal.ask;
+const interest=Math.max(0,Math.min(1,Number(deal.p.buyer.interest)||0));
+const fairLimit=deal.p.real*(1.02+interest*.08);
+if(amount<=deal.maxPay&&amount<=fairLimit){
+botSay(rnd(st.accept),650,()=>completeSell(amount));
+return;
+}
+botSay(rnd(st.refuse),750,buyerGone);
+}
+function sellOffer(amount){
+if(!deal||deal.type!=="sell")return;
+const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+const buyer=deal.p.buyer||{},fair=Number(deal.p.real)||0,limit=Number(deal.maxPay)||0;
+if(!Number.isFinite(amount)||amount<=0){toast("Укажи корректную цену");return;}
+const interest=Math.max(0,Math.min(1,Number(buyer.interest)||0));
+const fairLimit=fair*(1.02+interest*.08);
+if(amount<=limit&&amount<=fairLimit&&(amount<=fair*1.02||Math.random()<(buyer.patience||.6))){
+botSay(rnd(st.accept),650+Math.random()*500,()=>completeSell(amount));
+return;
+}
+if(!deal.counterShown){
+deal.counterShown=true;
+deal.rounds++;
+const counter=Math.max(100,Math.min(limit,Math.round(Math.min(amount*.97,Math.max(fair*.78,amount*(.91+Math.random()*.04)))/100)*100));
+deal.counterAmount=counter;
+botSay(rnd(st.tooExpensive),650,()=>{
+if(!deal)return;
+botSay(tpl(rnd(st.maxOffer),{sum:fmt(counter)})+" Это мой максимум.",750,()=>showBuyerCounterOptions(counter));
 });
-});
-}else botSay(rnd(st.refuse),700,buyerGone);
+return;
+}
+if(!deal.finalOfferShown){
+deal.finalOfferShown=true;
+const counter=Math.max(100,Math.min(limit,deal.counterAmount||limit));
+botSay("Я уже предложил максимум — "+fmt(counter)+". Выше не получится.",750,()=>setOptions([
+{t:`Согласиться на ${fmt(counter)}`,f:()=>completeSell(counter)},
+{t:"Оставить цену окончательной",f:sellHoldPrice},
+{t:"Завершить разговор",f:()=>{botSay(rnd(st.refuse),650,buyerGone)}}
+]));
+return;
+}
+botSay(rnd(st.refuse),650,buyerGone);
 }
 function buyerGone(){if(!deal)return;const p=deal.p;p.buyer=null;p.waiting=false;p.waitEnd=0;p.adPrice=null;Sound.error();endChat("Покупатель ушёл")}
 function completeSell(amount){
