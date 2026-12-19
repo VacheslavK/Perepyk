@@ -246,6 +246,11 @@ button{touch-action:manipulation}
 <div class="seg"><button id="sound-on-btn" onclick="setSound(true)">🔊 Включён</button><button id="sound-off-btn" onclick="setSound(false)">🔇 Выключен</button></div>
 </div>
 <div class="setting-row"><div class="title">Обои</div><div class="wall-grid" id="wall-grid"></div></div>
+<div class="setting-row"><div class="title">Перенос сохранения</div>
+<div style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Сохрани весь прогресс в файл и перенеси его на другой Android-телефон. Файл можно хранить отдельно.</div>
+<button class="btn green" style="margin:0 0 8px;width:100%" onclick="exportSaveFile()">📤 Экспортировать сохранение</button>
+<button class="btn gray" style="margin:0;width:100%" onclick="importSaveFile()">📥 Импортировать сохранение</button>
+</div>
 <div class="setting-row"><div class="title">Сброс</div><button class="btn red" style="margin:0;width:100%" onclick="openResetConfirm()">Сбросить прогресс</button></div>
 </div></div>
 <div class="app" id="app-workshopapp"><div class="app-header">Мастерская<span class="money" id="money2">0 ₽</span></div>
@@ -749,6 +754,61 @@ if(p.adPrice===undefined)p.adPrice=null;
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
+
+
+// ===== ФАЙЛОВЫЙ ПЕРЕНОС СОХРАНЕНИЙ =====
+function buildExportData(){
+ saveGame();
+ const extra={};
+ try{
+  if(window.localStorage){
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.indexOf("perekup_best_")===0)extra[k]=localStorage.getItem(k);
+   }
+  }
+ }catch(e){}
+ return {format:"perepyk-save",formatVersion:1,gameVersion:"1.5",exportedAt:new Date().toISOString(),
+  data:{save:Storage.get("perekup_save"),settings:Storage.get("perekup_settings"),extra:extra}};
+}
+function exportSaveFile(){
+ try{
+  if(!window.AndroidBridge||!AndroidBridge.exportSave){toast("Экспорт доступен в Android-приложении");return}
+  const payload=JSON.stringify(buildExportData());
+  AndroidBridge.exportSave(payload);
+ }catch(e){toast("Не удалось подготовить сохранение")}
+}
+function importSaveFile(){
+ if(!window.AndroidBridge||!AndroidBridge.importSave){toast("Импорт доступен в Android-приложении");return}
+ AndroidBridge.importSave();
+}
+window.onNativeImportFile=function(raw){
+ try{
+  if(typeof raw!=="string"||raw.length>15000000)throw new Error("Размер файла недопустим");
+  const pkg=JSON.parse(raw);
+  if(!pkg||pkg.format!=="perepyk-save"||pkg.formatVersion!==1||!pkg.data||typeof pkg.data!=="object")throw new Error("Неверный формат файла");
+  const saved=JSON.parse(pkg.data.save);
+  if(!saved||typeof saved!=="object"||saved.v!==3||typeof saved.money!=="number"||!Number.isFinite(saved.money)||
+    !Array.isArray(saved.shop)||!Array.isArray(saved.stock)||!saved.business||typeof saved.business!=="object"||
+    !saved.market||typeof saved.market!=="object")throw new Error("Файл сохранения повреждён или несовместим");
+  if(pkg.data.settings!==null&&pkg.data.settings!==undefined){
+   const st=JSON.parse(pkg.data.settings);
+   if(!st||typeof st!=="object"||Array.isArray(st))throw new Error("Настройки в файле повреждены");
+  }
+  // Резервная копия текущего состояния создаётся до любых изменений.
+  const backup={format:"perepyk-backup",createdAt:new Date().toISOString(),
+   save:Storage.get("perekup_save"),settings:Storage.get("perekup_settings"),extra:{}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("perekup_best_")===0)backup.extra[k]=localStorage.getItem(k)}}catch(e){}
+  Storage.set("perekup_import_backup",JSON.stringify(backup));
+  Storage.set("perekup_save",pkg.data.save);
+  if(typeof pkg.data.settings==="string")Storage.set("perekup_settings",pkg.data.settings);
+  if(pkg.data.extra&&typeof pkg.data.extra==="object"){
+   Object.keys(pkg.data.extra).forEach(function(k){if(/^perekup_best_[a-z0-9_]+$/.test(k)&&typeof pkg.data.extra[k]==="string")Storage.set(k,pkg.data.extra[k])});
+  }
+  toast("Сохранение импортировано. Перезапуск…");
+  setTimeout(function(){location.reload()},700);
+ }catch(e){toast("Импорт отменён: "+(e&&e.message?e.message:"ошибка файла"))}
+};
 
 function flushSave(){try{saveGame()}catch(e){}}
 window.addEventListener("pagehide",flushSave);
