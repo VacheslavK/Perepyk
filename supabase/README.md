@@ -11,25 +11,25 @@ Region: `us-east-1`
 - RLS is enabled and all client-role access is revoked.
 - Edge Function `admin-check` is deployed with JWT verification enabled.
 - The function validates the Supabase Auth session and checks the user's UUID against the private allowlist. Errors fail closed.
-- The allowlist is empty. No account is currently authorized as an admin.
+- The allowlist is empty until the owner account is enrolled. No account currently has admin rights.
 
 ## Android integration in this branch
 
-- The app includes a Google sign-in entry in Settings.
-- OAuth is opened in the external browser and returns through `com.perekupe.app://auth-callback`.
+- Settings includes email/password account creation and sign-in using Supabase Auth.
 - The app uses only the public Supabase publishable key.
 - The server-verified admin status panel appears only after the Edge Function confirms the user's UUID.
 - Guest mode and local game save/import/export remain independent of Supabase.
+- Google OAuth scaffolding remains available for a later setup, but Google credentials are not required for initial owner enrollment.
 
-## Owner setup still required
+## Owner enrollment
 
-Follow [ANDROID_SETUP.md](./ANDROID_SETUP.md) to:
-1. Add `com.perekupe.app://auth-callback` to Supabase Auth Redirect URLs.
-2. Enable Google provider and add Google OAuth Client ID and Client Secret in Supabase Dashboard.
-3. Sign in once and add the resulting Auth UUID to `private.admin_allowlist`.
+Follow [ANDROID_SETUP.md](./ANDROID_SETUP.md):
+1. Create an account in the game using an email address controlled by the owner.
+2. Confirm the email if Supabase requests it, then sign in.
+3. Retrieve that user's Supabase Auth UUID and insert it into `private.admin_allowlist` using a trusted SQL session.
 
-Never commit OAuth client secrets, Supabase secret keys, service-role keys, or user tokens.
+Never commit OAuth client secrets, Supabase secret keys, service-role keys, passwords, or user tokens.
 
 ## Important limitation
 
-The admin panel in this first integration only displays the server-verified admin status. No privileged admin actions are exposed yet. Do not merge or publish an APK until the Google OAuth flow and guest/offline/save/import/export regression tests pass.
+The admin panel in this foundation only displays the server-verified admin status. No privileged admin actions are exposed yet. Do not merge or publish an APK until email registration/sign-in and guest/offline/save/import/export regression tests pass.
