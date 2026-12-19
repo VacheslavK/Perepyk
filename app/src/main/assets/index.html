@@ -781,6 +781,99 @@ body[data-theme="space"] .sb-grid{background:#101c36!important;border:1px solid 
  body[data-theme="mall"] .game-card{grid-template-columns:72px 1fr}
 }
 
+
+
+/* ===== PEREPYK 2.7: DISTINCT GAMEPLAY SCREENS + CASINO ART DIRECTION ===== */
+body{--play-bg:#17191f;--play-panel:#242832;--play-ink:#f7f4ed;--play-muted:#aab2c2;--play-accent:#ff9a62;--play-line:#5b6474;--play-radius:18px;--play-shadow:0 12px 28px rgba(0,0,0,.22);--play-pattern: none;--play-font:Arial,sans-serif}
+#app-gamesapp .games-content{background:var(--play-bg)}
+#flappy-game,#racing-game,#skill-game{background:var(--play-bg);color:var(--play-ink);font-family:var(--play-font)}
+#flappy-game .game-hud,#racing-game .game-hud,#skill-game .game-hud{background:var(--play-panel);color:var(--play-ink);border:0;border-bottom:3px solid var(--play-accent);box-shadow:var(--play-shadow);letter-spacing:.2px}
+#flappy-game .game-hud b,#racing-game .game-hud b,#skill-game .game-hud b{color:var(--play-accent)}
+#flappy-game .game-back-btn,#racing-game .game-back-btn,#skill-game .game-back-btn{color:var(--play-accent);font-weight:900}
+#flappy-canvas,#racing-canvas{background:var(--play-bg);filter:var(--play-canvas-filter,none)}
+#flappy-over,#racing-over{background:color-mix(in srgb,var(--play-bg) 92%,transparent);backdrop-filter:blur(9px);color:var(--play-ink)}
+#flappy-over .game-over-title,#racing-over .game-over-title{color:var(--play-accent);font-family:var(--play-font);letter-spacing:.4px}
+#flappy-over .game-over-score,#flappy-over .game-over-best,#racing-over .game-over-score,#racing-over .game-over-best{color:var(--play-muted)}
+#flappy-over .btn,#racing-over .btn{border-radius:var(--play-radius);box-shadow:var(--play-shadow);font-weight:900}
+#skill-game #skill-body{background:var(--play-bg)!important;color:var(--play-ink);padding:18px!important}
+#skill-game .skill-panel{background:var(--play-panel);color:var(--play-ink);border:2px solid var(--play-line);border-radius:var(--play-radius);box-shadow:var(--play-shadow);padding:18px}
+#skill-game .skill-muted{color:var(--play-muted)}
+#skill-game .skill-choice{background:color-mix(in srgb,var(--play-panel) 65%,var(--play-accent));border:1px solid var(--play-line);border-radius:calc(var(--play-radius) - 5px);color:var(--play-ink);font-weight:700;min-height:54px}
+#skill-game .skill-choice:disabled{opacity:.78}
+#skill-game .skill-primary{background:var(--play-accent);color:#171717;border-radius:var(--play-radius);min-height:48px;font-weight:900}
+#skill-game .skill-price,#skill-game .skill-good{color:var(--play-accent)}
+#skill-game .skill-progress{background:color-mix(in srgb,var(--play-panel) 70%,#000)}
+#skill-game .skill-progress>i{background:var(--play-accent)}
+#skill-game .skill-tag{background:color-mix(in srgb,var(--play-accent) 18%,var(--play-panel));border:1px solid var(--play-line);border-radius:999px;color:var(--play-ink)}
+#app-casinoapp{background:var(--play-bg);color:var(--play-ink)}
+#app-casinoapp .app-header{background:var(--play-panel);color:var(--play-ink);border-bottom:3px solid var(--play-accent)}
+#app-casinoapp .casino-tabs{background:var(--play-bg);padding:10px 12px;gap:8px;border-bottom:1px solid var(--play-line)}
+#app-casinoapp .casino-tabs button{background:var(--play-panel);color:var(--play-muted);border:1px solid var(--play-line);border-radius:var(--play-radius);font-weight:800;padding:10px 14px}
+#app-casinoapp .casino-tabs button.active{background:var(--play-accent);color:#171717;border-color:var(--play-accent);box-shadow:var(--play-shadow)}
+#app-casinoapp .casino-content{background:var(--play-bg);padding:14px}
+#app-casinoapp .casino-page{gap:14px;padding:12px;background:var(--play-panel);border:1px solid var(--play-line);border-radius:var(--play-radius);box-shadow:var(--play-shadow);min-height:100%}
+#app-casinoapp .bet-controls{background:color-mix(in srgb,var(--play-panel) 65%,#000);border:1px solid var(--play-line);border-radius:var(--play-radius);padding:10px}
+#app-casinoapp .bet-controls input{background:var(--play-bg);color:var(--play-ink);border:1px solid var(--play-line);border-radius:calc(var(--play-radius) - 6px)}
+#app-casinoapp .bet-controls button{background:var(--play-accent);color:#171717;border-radius:calc(var(--play-radius) - 6px);font-weight:900}
+#app-casinoapp .casino-result{color:var(--play-accent);background:color-mix(in srgb,var(--play-panel) 75%,#000);border:1px dashed var(--play-line);border-radius:var(--play-radius);padding:13px}
+#cp-bonanza .sb-grid{background:linear-gradient(145deg,var(--play-accent),var(--play-bg));border:3px solid var(--play-line);border-radius:var(--play-radius);gap:6px;padding:9px;box-shadow:var(--play-shadow)}
+#cp-bonanza .sb-cell{background:var(--play-panel);border:1px solid var(--play-line);border-radius:calc(var(--play-radius) - 8px);filter:saturate(1.12)}
+#cp-aviator .aviator-canvas-wrap{height:clamp(230px,42vh,360px);background:radial-gradient(ellipse at 70% 80%,color-mix(in srgb,var(--play-accent) 32%,var(--play-bg)),var(--play-bg) 70%);border:2px solid var(--play-line);border-radius:var(--play-radius);box-shadow:var(--play-shadow)}
+#cp-aviator .aviator-multiplier{color:var(--play-accent);text-shadow:0 0 24px color-mix(in srgb,var(--play-accent) 65%,transparent);font-family:var(--play-font)}
+#cp-aviator .aviator-status{background:var(--play-bg);border-radius:999px;padding:10px;color:var(--play-muted)}
+#cp-roulette .roulette-wheel-wrap{background:repeating-conic-gradient(from 0deg,var(--play-panel) 0 10deg,var(--play-bg) 10deg 20deg);border:2px solid var(--play-line);border-radius:var(--play-radius);box-shadow:var(--play-shadow)}
+#cp-roulette .roulette-wheel{width:min(68vw,270px);height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+#cp-roulette .roulette-bets{background:var(--play-bg);border:1px solid var(--play-line);border-radius:var(--play-radius);padding:9px}
+#cp-roulette .roulette-bets button{border-radius:7px;border-color:var(--play-line);font-weight:800}
+#cp-roulette .roulette-bets button.selected{outline:3px solid var(--play-accent);outline-offset:1px}
+#cp-crazy .ct-top-slot{background:linear-gradient(100deg,var(--play-panel),color-mix(in srgb,var(--play-accent) 28%,var(--play-panel)));border:2px solid var(--play-accent);color:var(--play-ink);border-radius:var(--play-radius);padding:14px;letter-spacing:1px}
+#cp-crazy .ct-wheel-wrap{background:radial-gradient(circle,var(--play-panel),var(--play-bg));border:2px dashed var(--play-line);border-radius:50%;padding:12px;align-self:center}
+#cp-crazy .ct-wheel{width:min(66vw,260px);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+#cp-crazy .ct-bets{grid-template-columns:repeat(3,minmax(0,1fr));background:var(--play-bg);border:1px solid var(--play-line);border-radius:var(--play-radius);padding:9px}
+#cp-crazy .ct-bets button{background:var(--play-panel);border:1px solid var(--play-line);border-radius:var(--play-radius);color:var(--play-ink);min-height:48px}
+#cp-crazy .ct-bets button.selected{background:var(--play-accent);color:#171717}
+
+/* Ten genuinely different visual systems */
+body[data-theme="vintage"]{--play-bg:#eee4d0;--play-panel:#fff8e9;--play-ink:#30271e;--play-muted:#81715e;--play-accent:#b64b2d;--play-line:#c8b69a;--play-radius:4px;--play-shadow:5px 6px 0 rgba(89,64,38,.13);--play-font:Georgia,serif;--play-canvas-filter:sepia(.28) contrast(1.08)}
+body[data-theme="vintage"] #flappy-game:before,body[data-theme="vintage"] #racing-game:before{content:"ARCADE GAZETTE  /  DAILY CHALLENGE";padding:7px 12px;background:#30271e;color:#f8edda;font:700 10px Georgia;letter-spacing:2px}
+body[data-theme="vintage"] #app-casinoapp .casino-page{border:3px double var(--play-line)}
+body[data-theme="3d"]{--play-bg:#ffe6f2;--play-panel:#fffafd;--play-ink:#532d49;--play-muted:#9b6e8c;--play-accent:#ff4fa3;--play-line:#ffacd1;--play-radius:28px;--play-shadow:0 9px 0 #f4b8d5,0 16px 25px rgba(157,62,115,.16);--play-font:Trebuchet MS,sans-serif;--play-canvas-filter:saturate(1.35)}
+body[data-theme="3d"] #flappy-game .game-hud,body[data-theme="3d"] #racing-game .game-hud,body[data-theme="3d"] #skill-game .game-hud{border-radius:0 0 28px 28px;margin:0 9px}
+body[data-theme="3d"] #app-casinoapp .casino-page{border-width:3px;transform:perspective(900px) rotateX(.4deg)}
+body[data-theme="underground"]{--play-bg:#080e12;--play-panel:#101d21;--play-ink:#b8ffe5;--play-muted:#6aab98;--play-accent:#39e6a5;--play-line:#176d59;--play-radius:2px;--play-shadow:0 0 18px rgba(57,230,165,.12);--play-font:monospace;--play-canvas-filter:hue-rotate(95deg) saturate(.85)}
+body[data-theme="underground"] #flappy-game,body[data-theme="underground"] #racing-game,body[data-theme="underground"] #skill-game,body[data-theme="underground"] #app-casinoapp{background-image:repeating-linear-gradient(0deg,transparent 0 23px,rgba(57,230,165,.045) 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(57,230,165,.035) 24px)}
+body[data-theme="underground"] #app-casinoapp .casino-tabs button.active{box-shadow:0 0 15px rgba(57,230,165,.4)}
+body[data-theme="street"]{--play-bg:#f3e5ca;--play-panel:#fff4dc;--play-ink:#241e19;--play-muted:#806d5a;--play-accent:#ef542d;--play-line:#29231e;--play-radius:0px;--play-shadow:6px 6px 0 #29231e;--play-font:Impact,Arial,sans-serif;--play-canvas-filter:contrast(1.15) saturate(1.2)}
+body[data-theme="street"] #flappy-game .game-hud,body[data-theme="street"] #racing-game .game-hud,body[data-theme="street"] #skill-game .game-hud{border:3px solid var(--play-line);text-transform:uppercase}
+body[data-theme="street"] #app-casinoapp .casino-page{border:3px solid var(--play-line);box-shadow:7px 7px 0 var(--play-line)}
+body[data-theme="street"] #cp-bonanza .sb-grid{transform:rotate(-.4deg)}
+body[data-theme="kingdom"]{--play-bg:#160f28;--play-panel:#281d40;--play-ink:#fff0c7;--play-muted:#c2a977;--play-accent:#f6c453;--play-line:#8f6a35;--play-radius:14px;--play-shadow:inset 0 0 0 1px rgba(246,196,83,.15),0 12px 28px rgba(0,0,0,.3);--play-font:Georgia,serif;--play-canvas-filter:sepia(.2) hue-rotate(345deg)}
+body[data-theme="kingdom"] #flappy-game .game-hud,body[data-theme="kingdom"] #racing-game .game-hud,body[data-theme="kingdom"] #skill-game .game-hud{border-bottom:4px double var(--play-accent);text-align:center}
+body[data-theme="kingdom"] #app-casinoapp .casino-page{border:3px double var(--play-accent);background:linear-gradient(145deg,#302348,#1d1530)}
+body[data-theme="kingdom"] #cp-crazy .ct-wheel-wrap{border-style:double}
+body[data-theme="minimal"]{--play-bg:#f4f6f8;--play-panel:#fff;--play-ink:#172333;--play-muted:#758293;--play-accent:#246bdb;--play-line:#dce3eb;--play-radius:8px;--play-shadow:0 3px 14px rgba(30,55,85,.06);--play-font:Arial,sans-serif;--play-canvas-filter:grayscale(.12) contrast(1.05)}
+body[data-theme="minimal"] #flappy-game .game-hud,body[data-theme="minimal"] #racing-game .game-hud,body[data-theme="minimal"] #skill-game .game-hud{border-bottom:1px solid var(--play-line);box-shadow:none}
+body[data-theme="minimal"] #app-casinoapp .casino-page{box-shadow:none;border-width:1px}
+body[data-theme="minimal"] #app-casinoapp .casino-tabs button{border-radius:5px}
+body[data-theme="kawaii"]{--play-bg:#fff0f7;--play-panel:#fffafd;--play-ink:#663c59;--play-muted:#ad7d9e;--play-accent:#f17ab5;--play-line:#f5b8d6;--play-radius:24px;--play-shadow:0 7px 20px rgba(190,107,157,.13);--play-font:Trebuchet MS,sans-serif;--play-canvas-filter:saturate(1.45) hue-rotate(325deg)}
+body[data-theme="kawaii"] #flappy-game .game-hud:after,body[data-theme="kawaii"] #racing-game .game-hud:after{content:"✦ PLAY TIME ✦";font-size:10px;letter-spacing:2px;color:var(--play-accent)}
+body[data-theme="kawaii"] #app-casinoapp .casino-page{border-style:dashed;border-width:2px}
+body[data-theme="kawaii"] #cp-bonanza .sb-cell{border-radius:40%}
+body[data-theme="mall"]{--play-bg:#eaf0f5;--play-panel:#fff;--play-ink:#1d3449;--play-muted:#71869a;--play-accent:#2477d4;--play-line:#c7d7e6;--play-radius:12px;--play-shadow:0 5px 18px rgba(35,75,112,.1);--play-font:Arial,sans-serif;--play-canvas-filter:contrast(1.08) saturate(1.12)}
+body[data-theme="mall"] #app-casinoapp .casino-page{display:none;flex-direction:column}
+body[data-theme="mall"] #app-casinoapp .casino-page.active{display:flex}
+body[data-theme="mall"] #app-casinoapp .casino-tabs button{border-radius:5px;text-transform:uppercase;font-size:11px}
+body[data-theme="mall"] #cp-roulette .roulette-bets{display:grid;grid-template-columns:1fr}
+body[data-theme="arcade"]{--play-bg:#100a25;--play-panel:#20133c;--play-ink:#fff;--play-muted:#b5a0df;--play-accent:#ff4bd8;--play-line:#7949b8;--play-radius:0px;--play-shadow:0 0 0 2px rgba(255,75,216,.12),0 0 20px rgba(255,75,216,.12);--play-font:monospace;--play-canvas-filter:saturate(1.5) contrast(1.2)}
+body[data-theme="arcade"] #flappy-game .game-hud,body[data-theme="arcade"] #racing-game .game-hud,body[data-theme="arcade"] #skill-game .game-hud{border:2px solid #ff4bd8;text-transform:uppercase;box-shadow:0 0 18px rgba(255,75,216,.22)}
+body[data-theme="arcade"] #app-casinoapp .casino-page{border:2px solid var(--play-accent);box-shadow:0 0 18px rgba(255,75,216,.16)}
+body[data-theme="arcade"] #app-casinoapp .casino-tabs button.active{box-shadow:0 0 14px var(--play-accent)}
+body[data-theme="space"]{--play-bg:#08152c;--play-panel:#122847;--play-ink:#e7f4ff;--play-muted:#8faecf;--play-accent:#6cbdff;--play-line:#315b87;--play-radius:8px;--play-shadow:inset 0 0 24px rgba(70,150,255,.07),0 10px 25px rgba(0,0,0,.25);--play-font:Arial,sans-serif;--play-canvas-filter:hue-rotate(15deg) saturate(1.2)}
+body[data-theme="space"] #flappy-game .game-hud,body[data-theme="space"] #racing-game .game-hud,body[data-theme="space"] #skill-game .game-hud{clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);margin-right:10px}
+body[data-theme="space"] #app-casinoapp .casino-page{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));border-radius:0}
+body[data-theme="space"] #cp-aviator .aviator-canvas-wrap{background:radial-gradient(ellipse at 50% 100%,#1b5484,#071126 72%)}
+@media(max-width:380px){#app-casinoapp .casino-page{padding:9px;gap:10px}#app-casinoapp .bet-controls{gap:6px;padding:7px}#app-casinoapp .bet-controls button{padding:10px 12px}#skill-game #skill-body{padding:12px!important}}
+
 </style>
 </head>
 <body class="nav-gesture">
