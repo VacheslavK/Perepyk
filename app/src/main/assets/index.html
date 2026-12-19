@@ -326,6 +326,40 @@ input,select,textarea{accent-color:var(--orange)}
 input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{background:var(--orange)}
 @media(max-width:360px){.casino-content{padding:10px}.casino-tabs{gap:4px;padding:8px}.casino-tabs button{padding:8px 9px}}
 
+
+body[data-theme="vintage"]{--th-bg:#f3eddf;--th-panel:#fffaf0;--th-ink:#211f1b;--th-muted:#82796b;--th-line:#d8cebd;--th-accent:#e65d2f;--th-accent2:#68734c;--th-shadow:0 7px 20px rgba(48,37,22,.12);--th-radius:18px;--th-head:#24231f}
+body[data-theme="3d"]{--th-bg:#fff0f7;--th-panel:#fff;--th-ink:#392044;--th-muted:#886b91;--th-line:#f5b9d8;--th-accent:#ff4fa3;--th-accent2:#7255ed;--th-shadow:0 7px 0 #e5a6cb,0 12px 22px rgba(125,54,125,.18);--th-radius:24px;--th-head:#7847c7}
+body[data-theme="underground"]{--th-bg:#10151a;--th-panel:#1a252b;--th-ink:#e2f4ed;--th-muted:#8aa69d;--th-line:#31544b;--th-accent:#39e6a5;--th-accent2:#ff5b62;--th-shadow:0 0 14px rgba(57,230,165,.12);--th-radius:8px;--th-head:#091014}
+body[data-theme="street"]{--th-bg:#f4ead7;--th-panel:#fff8e9;--th-ink:#241d1b;--th-muted:#76665d;--th-line:#d7b995;--th-accent:#f05a28;--th-accent2:#2879d0;--th-shadow:5px 6px 0 rgba(40,30,20,.13);--th-radius:12px;--th-head:#24201f}
+body[data-theme="kingdom"]{--th-bg:#211637;--th-panel:#34244f;--th-ink:#fff4d2;--th-muted:#c2addd;--th-line:#8063a5;--th-accent:#f6c453;--th-accent2:#b58aff;--th-shadow:0 7px 22px rgba(0,0,0,.28);--th-radius:18px;--th-head:#160f27}
+body[data-theme="minimal"]{--th-bg:#f2f5f9;--th-panel:#fff;--th-ink:#17202d;--th-muted:#758296;--th-line:#dce3ec;--th-accent:#246bdb;--th-accent2:#15a6a0;--th-shadow:0 4px 16px rgba(22,44,77,.07);--th-radius:12px;--th-head:#fff}
+body[data-theme="kawaii"]{--th-bg:#fff0f6;--th-panel:#fffafd;--th-ink:#653b5a;--th-muted:#ad7c9f;--th-line:#f6c8df;--th-accent:#f17ab5;--th-accent2:#8bcfc5;--th-shadow:0 5px 0 #f4c5dc,0 9px 16px rgba(150,90,130,.12);--th-radius:23px;--th-head:#ffd7eb}
+body[data-theme="mall"]{--th-bg:#edf3f8;--th-panel:#fff;--th-ink:#1c2d40;--th-muted:#71849a;--th-line:#d4e0eb;--th-accent:#2477d4;--th-accent2:#18a9a0;--th-shadow:0 5px 18px rgba(29,69,110,.1);--th-radius:16px;--th-head:#fff}
+body[data-theme="arcade"]{--th-bg:#17102b;--th-panel:#261a42;--th-ink:#f8edff;--th-muted:#b3a0d4;--th-line:#563b80;--th-accent:#ff4bd8;--th-accent2:#49e8ff;--th-shadow:0 0 14px rgba(255,75,216,.16);--th-radius:5px;--th-head:#0d081a}
+body[data-theme="space"]{--th-bg:#10172e;--th-panel:#1c2948;--th-ink:#edf4ff;--th-muted:#9aafd2;--th-line:#344c7d;--th-accent:#6c9dff;--th-accent2:#b56cff;--th-shadow:0 7px 22px rgba(0,0,0,.3);--th-radius:16px;--th-head:#0a1023}
+body[data-theme] .screen,body[data-theme] .app,body[data-theme] .content,body[data-theme] .tab-page{background:var(--th-bg);color:var(--th-ink)}
+body[data-theme] .home{background:var(--th-bg)!important;color:var(--th-ink)}
+body[data-theme] .statusbar{background:var(--th-head);color:var(--th-ink)}
+body[data-theme] .app-header,body[data-theme] .tabbar,body[data-theme] .chat-header{background:var(--th-head);color:var(--th-ink);border-color:var(--th-line)}
+body[data-theme] .app-header{border-bottom:3px solid var(--th-accent)}
+body[data-theme] .dialog-box,body[data-theme] .setting-row,body[data-theme] .skill-panel,body[data-theme] .business-panel,body[data-theme] .game-card{background:var(--th-panel);color:var(--th-ink);border:1px solid var(--th-line);border-radius:var(--th-radius);box-shadow:var(--th-shadow)}
+body[data-theme] .setting-row .title,body[data-theme] .game-card-title,body[data-theme] .business-head{color:var(--th-ink)}
+body[data-theme] .cond,body[data-theme] .game-card-desc,body[data-theme] .skill-muted{color:var(--th-muted)}
+body[data-theme] .btn,body[data-theme] .skill-choice,body[data-theme] .chat-options button{background:var(--th-accent);color:#fff;border-color:var(--th-accent);border-radius:var(--th-radius);box-shadow:var(--th-shadow)}
+body[data-theme] .btn.green{background:var(--th-accent2);border-color:var(--th-accent2)}
+body[data-theme] .tabbar button.active,body[data-theme] .game-back-btn{color:var(--th-accent)}
+body[data-theme] .tabbar button{color:var(--th-muted)}
+body[data-theme] .money,body[data-theme] .business-event{color:var(--th-accent2)}
+body[data-theme] input,body[data-theme] select,body[data-theme] textarea{background:var(--th-panel);color:var(--th-ink);border-color:var(--th-line)}
+body[data-theme] .modal{background:var(--th-panel);color:var(--th-ink);border-color:var(--th-line);border-radius:var(--th-radius)}
+body[data-theme] .games-menu{background:var(--th-bg)}
+body[data-theme] .game-hud{background:var(--th-head);color:var(--th-ink)}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.theme-option{position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:9px;background:var(--th-panel,#25252b);color:var(--th-ink,#fff);border:2px solid var(--th-line,#444);border-radius:13px;text-align:left;font-size:12px;cursor:pointer}
+.theme-option.on{border-color:var(--th-accent,#2f6fed);box-shadow:0 0 0 2px rgba(100,100,100,.18)}
+.theme-preview{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:grid;place-items:center;font-size:20px;border:1px solid rgba(127,127,127,.25)}
+.theme-name{flex:1;line-height:1.25;font-weight:600}.theme-check{display:none;color:var(--th-accent);font-weight:900}.theme-option.on .theme-check{display:block}
+
 </style>
 </head>
 <body class="nav-gesture">
@@ -372,78 +406,13 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 </div>
 </div>
 <div class="app" id="app-settingsapp"><div class="app-header">Настройки</div><div class="content">
-<div class="setting-row" id="perepyk-auth-card">
-<div class="title">🔐 Вход администратора</div>
-<div id="perepyk-auth-status" style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Проверяем подключение…</div>
-<div id="perepyk-auth-login">
-<input id="perepyk-admin-email" type="email" autocomplete="email" placeholder="Твой email" style="width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#17171b;color:#fff;font-size:15px;margin:0 0 9px">
-<button class="btn green" id="perepyk-send-link" style="margin:0;width:100%" onclick="sendPerepykMagicLink()">📩 Отправить ссылку для входа</button>
-</div>
-<div id="perepyk-auth-logout" style="display:none">
-<button class="btn gray" style="margin:0;width:100%" onclick="signOutPerepyk()">Выйти из аккаунта</button>
-</div>
-</div>
-<div class="setting-row" id="perepyk-admin-panel" style="display:none">
-<div class="title">🛡️ Центр управления Perepyk</div>
-<div style="color:#aaa;font-size:13px;line-height:1.45">Сервер подтвердил права единственного администратора. Все операции повторно проверяются сервером.</div>
-<div id="admin-console-status" style="margin:10px 0;color:#d7e7c8;font-size:13px">Загружаем данные…</div>
-<div class="seg" style="flex-wrap:wrap;margin:10px 0">
-<button onclick="showAdminSection('overview')">📊 Обзор</button>
-<button onclick="showAdminSection('wallet')">💰 Мой счёт</button>
-<button onclick="showAdminSection('players')">👥 Игроки</button>
-<button onclick="showAdminSection('settings')">⚙️ Игра</button>
-<button onclick="showAdminSection('announcements')">📢 Объявления</button>
-<button onclick="showAdminSection('logs')">📋 Журнал</button><button onclick="showAdminSection('tools')">🧰 Инструменты</button>
-</div>
-<div id="admin-section-overview">
-<div id="admin-overview-cards" style="font-size:13px;color:#ddd">Загрузка…</div>
-<button class="btn gray" style="margin:10px 0 0;width:100%" onclick="loadAdminOverview()">↻ Обновить обзор</button>
-</div>
-<div id="admin-section-wallet" style="display:none">
-<div class="dialog-box"><div style="font-size:12px;color:#aaa">ТВОЙ ЛИЧНЫЙ ИГРОВОЙ БАЛАНС</div><div id="admin-wallet-balance" style="font-size:32px;font-weight:bold;color:#4cd964;margin:8px 0">Загрузка…</div><div style="font-size:12px;color:#aaa">Счёт хранится в облаке и доступен после входа с твоего аккаунта. Изменения через панель записываются в историю.</div></div>
-<label style="display:block;font-size:13px;margin:10px 0 6px">Сумма (₽)</label><input id="admin-wallet-amount" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="Например, 5000" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
-<label style="display:block;font-size:13px;margin:10px 0 6px">Комментарий (необязательно)</label><input id="admin-wallet-note" maxlength="200" placeholder="Причина изменения" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
-<div class="seg" style="margin-top:10px;flex-wrap:wrap"><button onclick="adjustAdminWallet('credit')">➕ Начислить</button><button onclick="adjustAdminWallet('debit')">➖ Списать</button><button onclick="adjustAdminWallet('set')">Установить баланс</button></div>
-<button class="btn gray" style="width:100%;margin:10px 0 0" onclick="loadAdminWallet()">↻ Обновить счёт</button><div style="font-size:12px;color:#aaa;margin:14px 0 6px">Последние 100 операций</div><div id="admin-wallet-history"></div>
-</div>
-<div id="admin-section-players" style="display:none">
-<div style="font-size:13px;line-height:1.5;color:#d9d1c2">Управление игроками, блокировки, выдача валюты, просмотр и восстановление прогресса будут доступны после подключения облачных игровых профилей. Сейчас сохранения игроков остаются на их устройствах — список аккаунтов здесь не выдумывается.</div>
-</div>
-<div id="admin-section-settings" style="display:none">
-<div style="font-size:12px;color:#aaa;margin-bottom:8px">Настройки сохраняются на сервере. Пока облачная игровая синхронизация не подключена, они не меняют локальные сохранения игроков.</div>
-<label style="display:block;font-size:13px;margin:9px 0">Техническое обслуживание</label>
-<div class="seg"><button id="admin-maintenance-on" onclick="saveAdminSetting('maintenance_mode',true)">Включить</button><button id="admin-maintenance-off" onclick="saveAdminSetting('maintenance_mode',false)">Выключить</button></div>
-<label style="display:block;font-size:13px;margin:12px 0 6px">Общее объявление</label>
-<textarea id="admin-global-notice" maxlength="500" placeholder="Сообщение игрокам (до 500 символов)" style="width:100%;min-height:70px;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555"></textarea>
-<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('global_notice',document.getElementById('admin-global-notice').value)">Сохранить объявление</button>
-<label style="display:block;font-size:13px;margin:8px 0 6px">Множитель экономики (0.1–5)</label>
-<input id="admin-economy-multiplier" type="number" min="0.1" max="5" step="0.1" value="1" style="width:100%;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
-<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('economy_multiplier',Number(document.getElementById('admin-economy-multiplier').value))">Сохранить множитель</button>
-<label style="display:block;font-size:13px;margin:8px 0 6px">Максимальная цена на рынке (%)</label>
-<input id="admin-max-price" type="number" min="100" max="1000" step="10" value="300" style="width:100%;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
-<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('max_market_price_percent',Number(document.getElementById('admin-max-price').value))">Сохранить лимит цены</button>
-</div>
-<div id="admin-section-announcements" style="display:none">
-<div style="font-size:13px;color:#aaa;margin-bottom:8px">Создание и хранение серверных объявлений. Показ внутри игры подключим вместе с облачной синхронизацией.</div>
-<input id="admin-ann-title" maxlength="120" placeholder="Заголовок" style="width:100%;padding:10px;margin-bottom:7px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
-<textarea id="admin-ann-body" maxlength="2000" placeholder="Текст объявления" style="width:100%;min-height:70px;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555"></textarea>
-<button class="btn green" style="margin:8px 0;width:100%" onclick="createAdminAnnouncement()">Опубликовать объявление</button>
-<div id="admin-announcement-list"></div>
-</div>
-<div id="admin-section-tools" style="display:none"><div class="dialog-box"><b>🧰 Инструменты администратора</b><div style="font-size:12px;color:#aaa;margin-top:6px">Быстрая проверка сервера, обновление данных и экспорт резервной копии настроек.</div></div><button class="btn gray" style="width:100%;margin:4px 0" onclick="runAdminDiagnostics()">🩺 Проверить сервер</button><button class="btn gray" style="width:100%;margin:4px 0" onclick="refreshAdminAll()">↻ Обновить все данные</button><button class="btn gray" style="width:100%;margin:4px 0" onclick="exportAdminSettings()">💾 Скачать настройки JSON</button><div id="admin-diagnostics" style="font-size:12px;color:#aaa;margin-top:8px"></div></div>
-<div id="admin-section-logs" style="display:none">
-<div style="font-size:12px;color:#aaa;margin-bottom:8px">Последние 100 административных действий.</div>
-<div id="admin-audit-list"></div>
-<button class="btn gray" style="margin:8px 0;width:100%" onclick="loadAdminAudit()">↻ Обновить журнал</button>
-</div>
-</div>
 <div class="setting-row"><div class="title">Навигация</div>
 <div class="seg"><button id="nav-gesture-btn" onclick="setNav('gesture')">Полоска (iPhone)</button><button id="nav-buttons-btn" onclick="setNav('buttons')">Кнопки (Android)</button></div>
 </div>
 <div class="setting-row"><div class="title">Звук</div>
 <div class="seg"><button id="sound-on-btn" onclick="setSound(true)">🔊 Включён</button><button id="sound-off-btn" onclick="setSound(false)">🔇 Выключен</button></div>
 </div>
-<div class="setting-row"><div class="title">Обои</div><div class="wall-grid" id="wall-grid"></div></div>
+<div class="setting-row theme-picker"><div class="title">🎨 Оформление игры</div><div style="font-size:13px;color:var(--th-muted,#aaa);margin:-2px 0 12px">Выбирай любой стиль и меняй его когда захочешь. Тема меняет оформление всех экранов, а не только фон.</div><div class="theme-grid" id="theme-grid"></div></div>
 <div class="setting-row"><div class="title">Перенос сохранения</div>
 <div style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Сохрани весь прогресс в файл и перенеси его на другой Android-телефон. Файл можно хранить отдельно.</div>
 <button class="btn green" style="margin:0 0 8px;width:100%" onclick="exportSaveFile()">📤 Экспортировать сохранение</button>
@@ -553,7 +522,6 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script>
 /* ===== STORAGE ===== */
 const Storage=(function(){
@@ -812,7 +780,7 @@ const BUYER_STYLES={
 "Проверяющий дотошно":{greet:["Здравствуйте. Сначала отвечу на пару вопросов"],askPrice:["Цена и что по дефектам?"],tooExpensive:["При таком состоянии цена завышена"],maxOffer:["После проверки предложу {sum}"],howMuch:["Сначала хочу понять состояние"],accept:["Условия устраивают"],deal:["Спасибо, всё зафиксировали"],refuse:["Есть сомнения, откажусь"],bye:["До свидания"]},
 "Подарок к празднику":{greet:["Здравствуйте! Подбираю телефон в подарок"],askPrice:["Сколько хотите?"],tooExpensive:["Нужно ещё оставить деньги на подарок"],maxOffer:["Могу предложить {sum}"],howMuch:["Есть небольшой торг?"],accept:["Беру, спасибо"],deal:["Надеюсь, понравится!"],refuse:["Поищу вариант подешевле"],bye:["Хорошего дня"]}};
 const INSPECT=[{screen:"Без дефектов",btnScreen:"Цел",body:"Как из коробки"},{screen:"Микроцарапины",btnScreen:"Лёгкие потёртости",body:"Почти нет"},{screen:"Царапин нет",btnScreen:"Клавиши залоснены",body:"Заметные царапины"},{screen:"Трещина в углу",btnScreen:"Трещина",body:"Скол на рамке"},{screen:"Потёртости, без трещин",btnScreen:"Клавиши потёрты",body:"Заметный износ корпуса"}];
-const WALLPAPERS=[{name:"Закат",css:"linear-gradient(160deg,#1a2a4a,#3a1a5a,#5a1a3a)"},{name:"Ночь",css:"linear-gradient(180deg,#050510,#101030,#1a1a40)"},{name:"Изумруд",css:"linear-gradient(160deg,#0a2a1a,#1a5a3a)"},{name:"Огонь",css:"linear-gradient(160deg,#3a0a0a,#b04a10)"},{name:"Мятный",css:"linear-gradient(160deg,#0a3a3a,#2a9a8a)"},{name:"Графит",css:"linear-gradient(160deg,#1a1a1e,#42424e)"},{name:"Розовый",css:"linear-gradient(160deg,#3a0a2a,#b03a8a)"},{name:"Деньги",css:"linear-gradient(160deg,#0a2a0a,#2a7a2a)"}];
+const THEMES=[{"id":"vintage","name":"Винтажная барахолка","icon":"🪧","base":"#f3eddf","accent":"#e65d2f"},{"id":"3d","name":"Мультяшный 3D","icon":"🧸","base":"#fff0f7","accent":"#ff4fa3"},{"id":"underground","name":"Подпольный техно-рынок","icon":"💾","base":"#10151a","accent":"#39e6a5"},{"id":"street","name":"Уличный маркет","icon":"🎨","base":"#f4ead7","accent":"#f05a28"},{"id":"kingdom","name":"Королевство гаджетов","icon":"👑","base":"#211637","accent":"#f6c453"},{"id":"minimal","name":"Минималистичный техно-магазин","icon":"✨","base":"#f2f5f9","accent":"#246bdb"},{"id":"kawaii","name":"Японский кавайный магазин","icon":"🌸","base":"#fff0f6","accent":"#f17ab5"},{"id":"mall","name":"Большой торговый центр","icon":"🏬","base":"#edf3f8","accent":"#2477d4"},{"id":"arcade","name":"Ретро-аркада 90-х","icon":"🕹️","base":"#17102b","accent":"#ff4bd8"},{"id":"space","name":"Космическая торговая станция","icon":"🚀","base":"#10172e","accent":"#6c9dff"}];
 const START_MONEY=30000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
 const recentSellerNames=[],recentBuyerNames=[];
 function pickNpc(list,recent){
@@ -875,7 +843,7 @@ function refreshMarket(){
  market={...events[Math.floor(Math.random()*events.length)],updatedAt:Date.now()};
 }
 
-let settings={nav:"gesture",wallpaper:0,sound:true};
+let settings={nav:"gesture",theme:"vintage",sound:true};
 try{const s=JSON.parse(Storage.get("perekup_settings"));if(s&&typeof s==="object")settings={...settings,...s}}catch(e){}
 
 function saveSettings(){try{Storage.set("perekup_settings",JSON.stringify(settings))}catch(e){console.warn("saveSettings failed",e)}}
@@ -1183,21 +1151,21 @@ function applyTab(tab){currentTab=tab;document.querySelectorAll("#app-perekupapp
 
 /* ===== НАСТРОЙКИ ===== */
 function setNav(mode){settings.nav=mode;saveSettings();applySettings();toast(mode==="gesture"?"Жестовая навигация":"Кнопки Android");Sound.tap()}
-function setWallpaper(i){settings.wallpaper=i;saveSettings();applySettings();toast("Обои: "+WALLPAPERS[i].name);Sound.tap()}
+function setTheme(id){if(!THEMES.some(t=>t.id===id))return;settings.theme=id;saveSettings();applySettings();renderThemeGrid();toast("Тема: "+THEMES.find(t=>t.id===id).name);Sound.tap()}
 function setSound(on){settings.sound=!!on;saveSettings();applySettings();if(settings.sound)Sound.tap();else Sound.stopEngine()}
 function applySettings(){
 const wc=settings.nav==="buttons"?"nav-buttons":"nav-gesture";
 if(document.body.className!==wc)document.body.className=wc;
-const home=document.getElementById("home");const wall=WALLPAPERS[settings.wallpaper]||WALLPAPERS[0];if(home)home.style.background=wall.css;
+const theme=THEMES.some(t=>t.id===settings.theme)?settings.theme:"vintage";settings.theme=theme;document.body.dataset.theme=theme;
 const g=document.getElementById("nav-gesture-btn"),b=document.getElementById("nav-buttons-btn");
 if(g)g.classList.toggle("on",settings.nav==="gesture");if(b)b.classList.toggle("on",settings.nav==="buttons");
 const sOn=document.getElementById("sound-on-btn"),sOff=document.getElementById("sound-off-btn");
 if(sOn)sOn.classList.toggle("on",settings.sound!==false);if(sOff)sOff.classList.toggle("on",settings.sound===false);
 try{Sound.setMuted(settings.sound===false);}catch(e){}
-document.querySelectorAll(".wall").forEach((w,i)=>w.classList.toggle("on",i===settings.wallpaper));
+document.querySelectorAll(".theme-option").forEach(w=>w.classList.toggle("on",w.dataset.theme===settings.theme));
 const gb=document.querySelector(".gesture-bar"),an=document.querySelector(".android-nav");
 if(gb)gb.style.display=settings.nav==="buttons"?"none":"block";if(an)an.style.display=settings.nav==="buttons"?"flex":"none"}
-function renderWallGrid(){document.getElementById("wall-grid").innerHTML=WALLPAPERS.map((w,i)=>`<div class="wall" style="background:${w.css}" onclick="setWallpaper(${i})"></div>`).join("")}
+function renderThemeGrid(){const grid=document.getElementById("theme-grid");if(!grid)return;grid.innerHTML=THEMES.map(function(t){return '<button type="button" class="theme-option" data-theme="'+t.id+'" onclick="setTheme(\''+t.id+'\')"><span class="theme-preview" style="background:linear-gradient(135deg,'+t.base+' 50%,'+t.accent+' 50%)">'+t.icon+'</span><span class="theme-name">'+t.name+'</span><span class="theme-check">✓</span></button>'}).join("");applySettings()}
 
 /* ===== ОСМОТР ===== */
 function openInspect(p,resume){Sound.tap();inspectResume=resume||null;document.getElementById("insp-name").textContent=p.name;const det=INSPECT[p.condIdx]||INSPECT[0],kind=p.kind||"smart",canTest=!p.dead,rows=[];if(kind==="button")rows.push(["Управление","Только кнопки",canTest?"":"unknown"]);else if(kind==="fake")rows.push(["Управление",canTest?"Тач есть, но тормозит":"Не проверить",canTest?"warn":"unknown"]);else rows.push(["Управление",canTest?"Тачскрин чуткий":"Не проверить",canTest?"ok":"unknown"]);if(kind==="fold")rows.push(["Конструкция","Складной",""]);
@@ -2600,277 +2568,13 @@ async function spinCrazyTime() {
 }
 
 
-/* ===== PEREPYK SUPABASE AUTH ===== */
-const PEREPYK_SUPABASE_URL="https://otefbqxfeeoepasxmqzg.supabase.co";
-const PEREPYK_SUPABASE_KEY="sb_publishable_XROnCvLPy2yRGv-E-ta6hw_O3QuDWIP";
-const PEREPYK_AUTH_REDIRECT="perepyk://auth/callback";
-let perepykSupabaseClient=null;
-let perepykAuthReady=false;
-let perepykAdminCheckBusy=false;
-
-function setPerepykAuthStatus(message,isError){
- const el=document.getElementById("perepyk-auth-status");
- if(el){el.textContent=message;el.style.color=isError?"#ff8a80":"#aaa"}
-}
-function renderPerepykAuth(session){
- const loggedIn=!!(session&&session.user);
- const login=document.getElementById("perepyk-auth-login");
- const logout=document.getElementById("perepyk-auth-logout");
- if(login)login.style.display=loggedIn?"none":"block";
- if(logout)logout.style.display=loggedIn?"block":"none";
- if(loggedIn)setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Проверяем права администратора…");
- else {
-  const panel=document.getElementById("perepyk-admin-panel");
-  if(panel)panel.style.display="none";
-  if(perepykAuthReady)setPerepykAuthStatus("Войди по ссылке из письма. Гостевая игра и сохранения работают как раньше.");
- }
-}
-async function checkPerepykAdmin(){
- if(!perepykSupabaseClient||perepykAdminCheckBusy)return;
- perepykAdminCheckBusy=true;
- const panel=document.getElementById("perepyk-admin-panel");
- try{
-  const {data:{session},error:sessionError}=await perepykSupabaseClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(!session){if(panel)panel.style.display="none";renderPerepykAuth(null);return}
-  const {data,error}=await perepykSupabaseClient.functions.invoke("admin-check");
-  if(error)throw error;
-  const allowed=!!(data&&data.is_admin===true);
-  if(panel)panel.style.display=allowed?"block":"none";
-  if(allowed){setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Права администратора подтверждены.");initAdminConsole();}
-  else setPerepykAuthStatus("Аккаунт вошёл, но сервер не выдал права администратора.",true);
- }catch(e){
-  if(panel)panel.style.display="none";
-  setPerepykAuthStatus("Не удалось проверить права: "+(e&&e.message?e.message:"ошибка соединения"),true);
- }finally{perepykAdminCheckBusy=false}
-}
-async function sendPerepykMagicLink(){
- if(!perepykSupabaseClient){setPerepykAuthStatus("Сервис авторизации не загрузился. Проверь интернет и перезапусти игру.",true);return}
- const input=document.getElementById("perepyk-admin-email");
- const email=(input&&input.value||"").trim();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setPerepykAuthStatus("Введи корректный email.",true);return}
- const button=document.getElementById("perepyk-send-link");
- if(button){button.disabled=true;button.textContent="Отправляем…"}
- setPerepykAuthStatus("Отправляем письмо…");
- try{
-  const {error}=await perepykSupabaseClient.auth.signInWithOtp({
-   email:email,
-   options:{shouldCreateUser:false,emailRedirectTo:PEREPYK_AUTH_REDIRECT}
-  });
-  if(error)throw error;
-  setPerepykAuthStatus("Письмо отправлено. Открой ссылку на этом телефоне — Perepyk должен запуститься автоматически.");
- }catch(e){
-  setPerepykAuthStatus("Не удалось отправить письмо: "+(e&&e.message?e.message:"ошибка"),true);
- }finally{if(button){button.disabled=false;button.textContent="📩 Отправить ссылку для входа"}}
-}
-async function signOutPerepyk(){
- if(!perepykSupabaseClient)return;
- const {error}=await perepykSupabaseClient.auth.signOut();
- if(error){setPerepykAuthStatus("Ошибка выхода: "+error.message,true);return}
- const panel=document.getElementById("perepyk-admin-panel");
- if(panel)panel.style.display="none";
- renderPerepykAuth(null);
- toast("Выход выполнен");
-}
-window.PerepykAuth={
- handleCallback:async function(url){
-  try{
-   const parsed=new URL(url);
-   const params=new URLSearchParams((parsed.hash||"").replace(/^#/,""));
-   const errorText=params.get("error_description")||params.get("error");
-   if(errorText)throw new Error(decodeURIComponent(errorText.replace(/\+/g," ")));
-   const accessToken=params.get("access_token");
-   const refreshToken=params.get("refresh_token");
-   if(!accessToken||!refreshToken)throw new Error("В ссылке нет токена входа. Запроси новое письмо и открой его ссылку.");
-   if(!perepykSupabaseClient)throw new Error("Сервис авторизации ещё загружается. Открой игру и повтори переход.");
-   const {error}=await perepykSupabaseClient.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
-   if(error)throw error;
-   await checkPerepykAdmin();
-   toast("Вход выполнен");
-  }catch(e){setPerepykAuthStatus("Ошибка входа: "+(e&&e.message?e.message:"неверная ссылка"),true)}
- }
-};
-function initPerepykAuth(){
- try{
-  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Не удалось загрузить библиотеку авторизации");
-  perepykSupabaseClient=window.supabase.createClient(PEREPYK_SUPABASE_URL,PEREPYK_SUPABASE_KEY,{
-   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}
-  });
-  perepykAuthReady=true;
-  perepykSupabaseClient.auth.onAuthStateChange(function(event,session){
-   renderPerepykAuth(session);
-   if(session&&session.user)Promise.resolve().then(checkPerepykAdmin);
-  });
-  perepykSupabaseClient.auth.getSession().then(function(result){
-   if(result.error)throw result.error;
-   renderPerepykAuth(result.data.session);
-   if(result.data.session)checkPerepykAdmin();
-  }).catch(function(e){setPerepykAuthStatus("Ошибка проверки сессии: "+e.message,true)});
- }catch(e){setPerepykAuthStatus(e.message||"Авторизация недоступна",true)}
-}
-
-
-/* ===== PEREPYK OWNER ADMIN CONSOLE ===== */
-function adminEscape(value){
- return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]});
-}
-function adminStatus(message,isError){
- const el=document.getElementById("admin-console-status");
- if(el){el.textContent=message;el.style.color=isError?"#ff8a80":"#d7e7c8";}
-}
-async function adminApi(action,payload){
- if(!perepykSupabaseClient)throw new Error("Авторизация ещё не готова");
- const {data,error}=await perepykSupabaseClient.functions.invoke("admin-api",{body:{action:action,payload:payload||{}}});
- if(error)throw error;
- if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"Сервер не подтвердил операцию");
- return data.data;
-}
-
-async function initAdminConsole(){
- adminStatus("Загружаем защищённые данные…");
- await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements(),loadAdminWallet(true)]);
- adminStatus("Подключено. Сервер проверяет права при каждом запросе.");
-}
-async function loadAdminWallet(){
- try{
-  const d=await adminApi("wallet_get",{initial_balance:Math.max(0,Math.floor(money))});
-  adminWalletReady=true;money=Number(d.balance);
-  if(!Number.isSafeInteger(money)||money<0)throw new Error("Сервер вернул некорректный баланс");
-  saveGame();redraw();const el=document.getElementById("admin-wallet-balance");if(el)el.textContent=fmt(money);
-  await loadAdminWalletHistory();
- }catch(e){adminStatus("Не удалось загрузить личный счёт: "+(e.message||"ошибка"),true);}
-}
-async function adjustAdminWallet(mode){
- const amountEl=document.getElementById("admin-wallet-amount"),noteEl=document.getElementById("admin-wallet-note"),amount=Number(amountEl&&amountEl.value);
- if(!Number.isSafeInteger(amount)||amount<0||amount>1000000000000){adminStatus("Укажи целую сумму от 0 до 1 000 000 000 000 ₽.",true);return;}
- if(mode!=="set"&&amount===0){adminStatus("Сумма операции должна быть больше нуля.",true);return;}
- if(mode==="debit"&&amount>money){adminStatus("Нельзя списать больше текущего баланса.",true);return;}
- if(adminWalletSyncTimer){clearTimeout(adminWalletSyncTimer);adminWalletSyncTimer=null;}
- try{
-  const d=await adminApi("wallet_adjust",{mode:mode,amount:amount,note:noteEl?noteEl.value:""});
-  money=Number(d.balance);saveGame();redraw();
-  const el=document.getElementById("admin-wallet-balance");if(el)el.textContent=fmt(money);
-  if(amountEl)amountEl.value="";adminStatus("Баланс обновлён. Новая сумма: "+fmt(money));
-  await loadAdminWalletHistory();await loadAdminOverview();
- }catch(e){adminStatus("Операция не выполнена: "+(e.message||"ошибка"),true);}
-}
-async function refreshAdminAll(){
- await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements(),loadAdminWallet(),loadAdminAudit()]);
- adminStatus("Все доступные данные обновлены.");
-}
-async function runAdminDiagnostics(){
- const el=document.getElementById("admin-diagnostics");if(el)el.textContent="Проверяем сервер…";
- try{
-  const [o,s,w]=await Promise.all([adminApi("overview"),adminApi("get_settings"),adminApi("wallet_get",{})]);
-  if(el)el.textContent="Сервер доступен · права администратора подтверждены · личный счёт: "+w.balance+" ₽ · настроек: "+Object.keys(s).length+" · объявлений: "+o.active_announcements;
- }catch(e){if(el)el.textContent="Ошибка: "+(e.message||"сервер недоступен");}
-}
-async function exportAdminSettings(){
- try{const data=await adminApi("get_settings");const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),settings:data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="perepyk-settings-backup.json";a.click();URL.revokeObjectURL(url);adminStatus("Резервная копия настроек подготовлена.");}
- catch(e){adminStatus("Не удалось экспортировать настройки: "+(e.message||"ошибка"),true);}
-}
-async function loadAdminWalletHistory(){
- try{
-  const rows=await adminApi("wallet_history"),el=document.getElementById("admin-wallet-history");if(!el)return;
-  if(!rows.length){el.innerHTML='<div style="color:#aaa;font-size:13px">Операций пока нет.</div>';return;}
-  el.innerHTML=rows.map(function(x){
-   const positive=Number(x.amount)>=0,label={initialise:"Первичная настройка",credit:"Начисление",debit:"Списание",set:"Установка баланса",game_sync:"Синхронизация игры"}[x.operation]||x.operation;
-   return '<div class="dialog-box"><b>'+adminEscape(label)+'</b><div style="margin:5px 0;color:'+(positive?'#4cd964':'#ff8a80')+'">'+(positive?'+':'')+adminEscape(x.amount)+' ₽</div><div style="font-size:12px;color:#aaa">Баланс: '+adminEscape(x.balance_after)+' ₽ · '+adminEscape(new Date(x.created_at).toLocaleString())+'</div>'+(x.note?'<div style="font-size:12px;margin-top:4px">'+adminEscape(x.note)+'</div>':'')+'</div>';
-  }).join("");
- }catch(e){adminStatus("Не удалось загрузить историю счёта: "+(e.message||"ошибка"),true);}
-}
-async function loadAdminOverview(){
- try{
-  const d=await adminApi("overview");
-  const el=document.getElementById("admin-overview-cards");
-  if(el)el.innerHTML='<div class="dialog-box">🛡️ Администратор: <b style="color:#4cd964">подтверждён</b><br>👥 Облачные профили: '+(d.players_available?"подключены":"пока не подключены")+'<br>📢 Активные объявления: '+adminEscape(d.active_announcements)+'<br>⚙️ Сохранённых настроек: '+adminEscape(d.settings_count)+'<br>📋 Действий за 24 часа: '+adminEscape(d.recent_actions)+'<br>🕒 Время сервера: '+adminEscape(new Date(d.database_time).toLocaleString())+'</div>'+(d.players_note?'<div style="font-size:12px;color:#aaa">'+adminEscape(d.players_note)+'</div>':"");
- }catch(e){adminStatus("Ошибка загрузки обзора: "+(e.message||"ошибка"),true)}
-}
-async function loadAdminSettings(){
- try{
-  const s=await adminApi("get_settings");
-  const maintenance=s.maintenance_mode===true;
-  const on=document.getElementById("admin-maintenance-on"),off=document.getElementById("admin-maintenance-off");
-  if(on)on.classList.toggle("on",maintenance);
-  if(off)off.classList.toggle("on",!maintenance);
-  const notice=document.getElementById("admin-global-notice");
-  const economy=document.getElementById("admin-economy-multiplier");
-  const maxPrice=document.getElementById("admin-max-price");
-  if(notice)notice.value=typeof s.global_notice==="string"?s.global_notice:"";
-  if(economy)economy.value=typeof s.economy_multiplier==="number"?s.economy_multiplier:1;
-  if(maxPrice)maxPrice.value=typeof s.max_market_price_percent==="number"?s.max_market_price_percent:300;
- }catch(e){adminStatus("Не удалось загрузить настройки: "+(e.message||"ошибка"),true)}
-}
-async function saveAdminSetting(key,value){
- try{
-  if(key==="global_notice"&&String(value).length>500)throw new Error("Максимум 500 символов");
-  if(key==="economy_multiplier"&&(!Number.isFinite(value)||value<0.1||value>5))throw new Error("Допустимый множитель: от 0.1 до 5");
-  if(key==="max_market_price_percent"&&(!Number.isFinite(value)||value<100||value>1000))throw new Error("Допустимая цена: от 100% до 1000%");
-  await adminApi("save_setting",{key:key,value:value});
-  adminStatus("Настройка сохранена на сервере.");
-  await loadAdminSettings();
- }catch(e){adminStatus("Не удалось сохранить: "+(e.message||"ошибка"),true)}
-}
-async function loadAdminAnnouncements(){
- try{
-  const rows=await adminApi("list_announcements");
-  const el=document.getElementById("admin-announcement-list");
-  if(!el)return;
-  if(!rows.length){el.innerHTML='<div style="color:#aaa;font-size:13px;padding:10px 0">Объявлений пока нет.</div>';return}
-  el.innerHTML=rows.map(function(a){
-   return '<div class="dialog-box"><b>'+adminEscape(a.title)+'</b><div style="white-space:pre-wrap;margin:6px 0">'+adminEscape(a.body)+'</div><small style="color:#aaa">'+(a.is_active?"Активно":"Выключено")+' · '+adminEscape(new Date(a.created_at).toLocaleString())+'</small><div class="seg" style="margin-top:8px"><button onclick="toggleAdminAnnouncement(\''+adminEscape(a.id)+'\','+(!a.is_active)+')">'+(a.is_active?"Выключить":"Включить")+'</button><button onclick="deleteAdminAnnouncement(\''+adminEscape(a.id)+'\')">Удалить</button></div></div>';
-  }).join("");
- }catch(e){adminStatus("Не удалось загрузить объявления: "+(e.message||"ошибка"),true)}
-}
-async function createAdminAnnouncement(){
- const title=document.getElementById("admin-ann-title"),body=document.getElementById("admin-ann-body");
- try{
-  await adminApi("create_announcement",{title:title.value,body:body.value});
-  title.value="";body.value="";
-  adminStatus("Объявление сохранено.");
-  await loadAdminAnnouncements();await loadAdminOverview();
- }catch(e){adminStatus("Не удалось создать объявление: "+(e.message||"ошибка"),true)}
-}
-async function toggleAdminAnnouncement(id,isActive){
- try{await adminApi("toggle_announcement",{id:id,is_active:isActive});await loadAdminAnnouncements();await loadAdminOverview();adminStatus("Статус объявления изменён.");}
- catch(e){adminStatus("Ошибка изменения объявления: "+(e.message||"ошибка"),true)}
-}
-async function deleteAdminAnnouncement(id){
- if(!confirm("Удалить это объявление?"))return;
- try{await adminApi("delete_announcement",{id:id});await loadAdminAnnouncements();await loadAdminOverview();adminStatus("Объявление удалено.");}
- catch(e){adminStatus("Ошибка удаления: "+(e.message||"ошибка"),true)}
-}
-async function loadAdminAudit(){
- try{
-  const rows=await adminApi("audit_logs");
-  const el=document.getElementById("admin-audit-list");
-  if(!el)return;
-  if(!rows.length){el.innerHTML='<div style="color:#aaa">Записей пока нет.</div>';return}
-  el.innerHTML=rows.map(function(a){
-   return '<div class="dialog-box"><b>'+adminEscape(a.action)+'</b><div style="font-size:12px;color:#aaa">'+adminEscape(new Date(a.created_at).toLocaleString())+(a.target?" · "+adminEscape(a.target):"")+'</div><div style="font-size:12px;white-space:pre-wrap;margin-top:5px">'+adminEscape(JSON.stringify(a.details||{}))+'</div></div>';
-  }).join("");
- }catch(e){adminStatus("Не удалось загрузить журнал: "+(e.message||"ошибка"),true)}
-}
-function showAdminSection(name){
- ["overview","wallet","players","settings","announcements","logs","tools"].forEach(function(key){
-  const el=document.getElementById("admin-section-"+key);if(el)el.style.display=key===name?"block":"none";
- });
- if(name==="overview")loadAdminOverview();
- if(name==="wallet"){loadAdminWallet();loadAdminWalletHistory();}
- if(name==="settings")loadAdminSettings();
- if(name==="announcements")loadAdminAnnouncements();
- if(name==="logs")loadAdminAudit();
- if(name==="tools")runAdminDiagnostics();
-}
-
 /* ===== INIT ===== */
-renderWallGrid();
+renderThemeGrid();
 applySettings();
 updateBestCards();
 const gBtn=document.getElementById("nav-gesture-btn"),bBtn=document.getElementById("nav-buttons-btn");
 if(gBtn)gBtn.addEventListener("click",()=>setNav("gesture"));
 if(bBtn)bBtn.addEventListener("click",()=>setNav("buttons"));
-initPerepykAuth();
 startRestockTimerTick();
 const loaded=loadGame();
 if(loaded){
