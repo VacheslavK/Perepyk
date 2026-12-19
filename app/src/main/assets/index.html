@@ -391,6 +391,12 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <input id="perepyk-auth-password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" style="display:block;width:100%;background:#111;color:#fff;border:1px solid #444;border-radius:10px;padding:13px;margin:0 0 8px;font-size:15px">
 <button id="perepyk-email-signin" class="btn green" style="margin:0 0 8px;width:100%" onclick="PerepykAuth.signInWithEmail()">Войти</button>
 <button id="perepyk-email-signup" class="btn" style="margin:0 0 8px;width:100%" onclick="PerepykAuth.signUpWithEmail()">Создать аккаунт</button>
+<div id="perepyk-otp-form" style="display:none;margin-top:8px">
+<div style="font-size:13px;color:#bbb;margin:0 0 8px">Введи шестизначный код из письма:</div>
+<input id="perepyk-auth-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="display:block;width:100%;background:#111;color:#fff;border:1px solid #444;border-radius:10px;padding:13px;margin:0 0 8px;font-size:20px;letter-spacing:8px;text-align:center">
+<button class="btn green" style="margin:0 0 8px;width:100%" onclick="PerepykAuth.verifySignupCode()">Подтвердить код</button>
+<button class="btn gray" style="margin:0;width:100%" onclick="PerepykAuth.resendSignupCode()">Отправить код повторно</button>
+</div>
 </div>
 <button id="perepyk-email-logout" class="btn gray" style="display:none;margin:0;width:100%" onclick="PerepykAuth.signOut()">Выйти из аккаунта</button>
 <div id="perepyk-admin-panel" style="display:none;background:#17171b;border:1px solid #34343a;border-radius:12px;padding:12px;margin-top:12px">
@@ -2640,27 +2646,68 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
     if (password.length < 8) throw new Error("Пароль должен содержать не менее 8 символов.");
     return {email, password};
   }
+  let pendingEmail = "";
+  function showOtpForm(email) {
+    pendingEmail = email;
+    const otp = document.getElementById("perepyk-otp-form");
+    if (otp) otp.style.display = "block";
+    const input = document.getElementById("perepyk-auth-otp");
+    if (input) { input.value = ""; input.focus(); }
+  }
   async function signUpWithEmail() {
     if (busy) return;
     busy = true;
     try {
       const {email,password} = readCredentials();
-      status("Создаю аккаунт…", false);
+      status("Создаю аккаунт и отправляю код на почту…", false);
       const c = getClient();
-      const {data,error} = await c.auth.signUp({
-        email, password,
-        options: {}
-      });
+      const {data,error} = await c.auth.signUp({email,password,options:{}});
       if (error) throw error;
-      if (data && data.session) {
+      if (data && data.session && data.user) {
         setLoggedIn(data.user);
         status("Аккаунт создан, вход выполнен. Проверяю права…", false);
         await checkAdmin();
       } else {
-        status("Аккаунт создан. Проверь почту и подтверди адрес, затем вернись в игру и войди.", false);
+        showOtpForm(email);
+        status("Письмо отправлено. Введи шестизначный код здесь, в игре.", false);
       }
     } catch(e) {
       status("Не удалось создать аккаунт: " + (e && e.message ? e.message : "ошибка"), true);
+    } finally { busy = false; }
+  }
+  async function verifySignupCode() {
+    if (busy) return;
+    busy = true;
+    try {
+      const input = document.getElementById("perepyk-auth-otp");
+      const token = input ? input.value.trim().replace(/\\s/g,"") : "";
+      if (!pendingEmail) throw new Error("Сначала запроси код регистрации.");
+      if (!/^\\d{6}$/.test(token)) throw new Error("Введи все 6 цифр из письма.");
+      status("Проверяю код…", false);
+      const c = getClient();
+      const {data,error} = await c.auth.verifyOtp({email:pendingEmail,token,type:"signup"});
+      if (error) throw error;
+      if (!data || !data.session || !data.user) throw new Error("Код принят, но сессия не получена. Попробуй войти.");
+      setLoggedIn(data.user);
+      status("Почта подтверждена! Вход выполнен. Проверяю права администратора…", false);
+      await checkAdmin();
+    } catch(e) {
+      status("Не удалось подтвердить код: " + (e && e.message ? e.message : "ошибка"), true);
+    } finally { busy = false; }
+  }
+  async function resendSignupCode() {
+    if (busy) return;
+    busy = true;
+    try {
+      const email = pendingEmail || readCredentials().email;
+      if (!email) throw new Error("Введи адрес электронной почты.");
+      status("Отправляю новый код…", false);
+      const {error} = await getClient().auth.resend({type:"signup",email});
+      if (error) throw error;
+      showOtpForm(email);
+      status("Новый код отправлен. Проверь входящие и папку «Спам».", false);
+    } catch(e) {
+      status("Не удалось отправить код: " + (e && e.message ? e.message : "ошибка"), true);
     } finally { busy = false; }
   }
   async function signInWithEmail() {
@@ -2676,7 +2723,19 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
       setLoggedIn(data.user);
       await checkAdmin();
     } catch(e) {
-      status("Не удалось войти: " + (e && e.message ? e.message : "ошибка"), true);
+      if (e && (e.code === "email_not_confirmed" || /email not confirmed/i.test(e.message || ""))) {
+        try {
+          const email = readCredentials().email;
+          const {error} = await getClient().auth.resend({type:"signup",email});
+          if (error) throw error;
+          showOtpForm(email);
+          status("Почта ещё не подтверждена. Отправил новый код — введи его здесь.", false);
+        } catch(resendError) {
+          status("Почта не подтверждена, но код не удалось отправить: " + (resendError.message || "ошибка"), true);
+        }
+      } else {
+        status("Не удалось войти: " + (e && e.message ? e.message : "ошибка"), true);
+      }
     } finally { busy = false; }
   }
   async function signOut() {
@@ -2704,7 +2763,7 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
     }
   }
   window.PerepykAuth = {
-    signUpWithEmail, signInWithEmail, signOut, exchangeCode, checkAdmin
+    signUpWithEmail, signInWithEmail, signOut, exchangeCode, verifySignupCode, resendSignupCode, checkAdmin
   };
   try {
     const c = getClient();
