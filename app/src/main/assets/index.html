@@ -968,7 +968,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <div class="app" id="app-gamesapp"><div class="app-header">Игры</div><div class="games-content">
 <div id="games-menu" class="games-menu">
 <div class="game-card" onclick="startFlappyGame()"><div class="game-card-icon">🐦</div><div class="game-card-title">Flappy Phone</div><div class="game-card-best">🏆 Рекорд: <b id="flappy-best-card">0</b></div><div class="game-card-desc">Тапай, чтобы 📱 летел вверх, пролетай в щели между колонками.</div></div>
-<div class="game-card" onclick="startRacingGame()"><div class="game-card-icon">🏎</div><div class="game-card-title">Phone Race</div><div class="game-card-best">🏆 Рекорд: <b id="racing-best-card">0</b> м</div><div class="game-card-desc">Уклоняйся от встречных телефонов. Каждые 150 м — сложнее. Один краш — конец.</div></div>
+<div class="game-card" onclick="startRacingGame()"><div class="game-card-icon">🏎</div><div class="game-card-title">Phone Race</div><div class="game-card-best">🏆 Рекорд: <b id="racing-best-card">0</b> м</div><div class="game-card-desc">Обгоняй и объезжай попутные машины. Каждые 150 м — быстрее и сложнее. Один краш — конец.</div></div>
 <div class="game-card" onclick="startDiagnosticGame()"><div class="game-card-icon">🔬</div><div class="game-card-title">Мастер диагностики</div><div class="game-card-best">💰 До 4 500 ₽ за смену</div><div class="game-card-desc">Определи неисправности телефонов по симптомам. Время ограничено, серия правильных ответов повышает премию.</div></div>
 <div class="game-card" onclick="startDealerGame()"><div class="game-card-icon">🤝</div><div class="game-card-title">Охота за лотами</div><div class="game-card-best">💰 Прибыль за выгодные сделки</div><div class="game-card-desc">Оценивай объявления, сравнивай цену с рынком и решай, стоит ли выкупать телефон. Ошибки стоят денег.</div></div>
 </div>
@@ -3125,19 +3125,54 @@ function startFlappyGame(){
 function startRacingGame(){
  stopRacingGame(true);const gen=++racingGen;document.getElementById("games-menu").style.display="none";document.getElementById("flappy-game").classList.remove("active");document.getElementById("racing-game").classList.add("active");document.getElementById("racing-over").style.display="none";gamesState.menuVisible=false;Sound.startEngine();
  requestAnimationFrame(()=>{if(gen!==racingGen){Sound.stopEngine();return}const c=document.getElementById("racing-canvas"),r=c.getBoundingClientRect(),w=c.width=Math.max(300,Math.floor(r.width)),h=c.height=Math.max(400,Math.floor(r.height)),x=c.getContext("2d"),left=w*.13,right=w*.87,laneW=(right-left)/3;
- const st={cw:w,ch:h,roadL:left,roadR:right,player:{lane:1,x:0,y:h-105,w:40,h:58},obstacles:[],items:[],score:0,speed:250,level:1,lastTime:0,spawn:0,spawnCount:0,frameCount:0};gamesState.racing={running:true,state:st};
- const lane=n=>st.player.lane=Math.max(0,Math.min(2,n));const down=e=>{const px=e.clientX-r.left;if(px<w/3)lane(st.player.lane-1);else if(px>w*2/3)lane(st.player.lane+1);else st.speed=Math.min(520,st.speed+90)};
- const key=e=>{if(e.key==="ArrowLeft"||e.key==="a")lane(st.player.lane-1);if(e.key==="ArrowRight"||e.key==="d")lane(st.player.lane+1);if(e.key===" "||e.key==="ArrowUp")st.speed=Math.min(520,st.speed+100);if(e.key==="ArrowDown")st.speed=Math.max(130,st.speed-100)};
+ const st={cw:w,ch:h,roadL:left,roadR:right,player:{lane:1,x:0,y:h-105,w:40,h:58},obstacles:[],items:[],score:0,speed:220,level:1,lastTime:0,spawn:0,spawnCount:0,frameCount:0,roadOffset:0,levelSpeed:220};
+ gamesState.racing={running:true,state:st};
+ const lane=n=>st.player.lane=Math.max(0,Math.min(2,n));
+ const accelerate=amount=>{st.speed=Math.max(160,Math.min(560,st.speed+amount));};
+ const down=e=>{const px=e.clientX-r.left;if(px<w/3)lane(st.player.lane-1);else if(px>w*2/3)lane(st.player.lane+1);else accelerate(35)};
+ const key=e=>{if(e.key==="ArrowLeft"||e.key==="a")lane(st.player.lane-1);if(e.key==="ArrowRight"||e.key==="d")lane(st.player.lane+1);if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();accelerate(55)}if(e.key==="ArrowDown")accelerate(-45)};
  c.addEventListener("pointerdown",down);window.addEventListener("keydown",key);gamesState.racing.cleanup=()=>{c.removeEventListener("pointerdown",down);window.removeEventListener("keydown",key)};
- function frame(now){if(!gamesState.racing.running)return;if(!st.lastTime)st.lastTime=now;const dt=Math.min(.05,(now-st.lastTime)/1000);st.lastTime=now;const p=st.player,target=left+p.lane*laneW+laneW/2-p.w/2;p.x+=(target-p.x)*Math.min(1,dt*14);st.score+=st.speed*dt/10;st.level=1+Math.floor(st.score/150);st.speed=Math.min(480,245+st.level*9);st.frameCount++;
- st.spawn+=dt;if(st.spawn>Math.max(.48,1.05-st.level*.035)){st.spawn=0;const laneIndex=Math.floor(Math.random()*3),ow=Math.min(46,laneW*.68),oh=60,ox=left+laneIndex*laneW+(laneW-ow)/2;st.obstacles.push({x:ox,y:-oh-8,w:ow,h:oh,lane:laneIndex});st.spawnCount++;if(Math.random()<.4)st.items.push({lane:Math.floor(Math.random()*3),y:-20,kind:"🪙"})}
- st.obstacles.forEach(o=>o.y+=(st.speed-90)*dt);st.items.forEach(o=>o.y+=st.speed*dt);st.obstacles=st.obstacles.filter(o=>o.y<h+80);st.items=st.items.filter(o=>o.y<h+30);
- for(const o of st.obstacles){const pw=p.w*.62,ph=p.h*.68,ow=o.w*.62,oh=o.h*.68,px=p.x+(p.w-pw)/2,py=p.y+(p.h-ph)/2,ox=o.x+(o.w-ow)/2,oy=o.y+(o.h-oh)/2;if(px<ox+ow&&px+pw>ox&&py<oy+oh&&py+ph>oy){endRacingGame();return}}
- for(const q of st.items)if(q.lane===p.lane&&Math.abs(q.y-(p.y+25))<35){q.y=h+100;st.score+=30;Sound.money()}
- document.getElementById("racing-score").textContent=Math.floor(st.score);document.getElementById("racing-level").textContent=st.level;
- drawRaceScene(x,document.body.dataset.theme||"vintage",w,h,st,p,now);gamesState.racing.raf=requestAnimationFrame(frame)}gamesState.racing.raf=requestAnimationFrame(frame)});
+ function frame(now){
+  if(!gamesState.racing.running)return;
+  if(!st.lastTime)st.lastTime=now;
+  const dt=Math.min(.05,(now-st.lastTime)/1000);st.lastTime=now;
+  const p=st.player,target=left+p.lane*laneW+laneW/2-p.w/2;p.x+=(target-p.x)*Math.min(1,dt*14);
+  const oldLevel=st.level;
+  st.score+=st.speed*dt/10;
+  st.level=1+Math.floor(st.score/150);
+  // Player speed rises with each 150 m stage; the traffic has its own independent speeds.
+  st.levelSpeed=Math.min(500,220+(st.level-1)*22);
+  st.speed=Math.max(st.speed,st.levelSpeed);
+  if(st.level>oldLevel){Sound.levelup();const hud=document.getElementById("racing-level");if(hud)hud.textContent=st.level;}
+  st.roadOffset=(st.roadOffset+st.speed*dt)%58;
+  st.frameCount++;
+  st.spawn+=dt;
+  const spawnInterval=Math.max(.42,1.15-(st.level-1)*.075);
+  if(st.spawn>=spawnInterval){
+   st.spawn=0;
+   const laneIndex=Math.floor(Math.random()*3),ow=Math.min(46,laneW*.68),oh=60,ox=left+laneIndex*laneW+(laneW-ow)/2;
+   // Every vehicle travels forward. Slower cars enter ahead and drift down as
+   // the player catches them; faster cars enter behind and move up to overtake.
+   const trafficSpeed=Math.max(120,Math.min(620,st.speed+(Math.random()*180-85)));
+   const relative=st.speed-trafficSpeed;
+   const oy=relative>=0?-oh-8:h+oh+8;
+   st.obstacles.push({x:ox,y:oy,w:ow,h:oh,lane:laneIndex,trafficSpeed,relative});
+   st.spawnCount++;
+  }
+  for(const o of st.obstacles)o.y+=o.relative*dt;
+  st.obstacles=st.obstacles.filter(o=>o.y<h+90&&o.y>-o.h-90);
+  for(const o of st.obstacles){
+   const pw=p.w*.62,ph=p.h*.68,ow=o.w*.62,oh=o.h*.68,px=p.x+(p.w-pw)/2,py=p.y+(p.h-ph)/2,ox=o.x+(o.w-ow)/2,oy=o.y+(o.h-oh)/2;
+   if(px<ox+ow&&px+pw>ox&&py<oy+oh&&py+ph>oy){endRacingGame();return}
+  }
+  document.getElementById("racing-score").textContent=Math.floor(st.score);
+  document.getElementById("racing-level").textContent=st.level;
+  drawRaceScene(x,document.body.dataset.theme||"vintage",w,h,st,p,now);
+  gamesState.racing.raf=requestAnimationFrame(frame);
+ }
+ gamesState.racing.raf=requestAnimationFrame(frame);
+ });
 }
-
 
 /* PEREPYK 2.8 — interactive diagnostics and bargaining */
 function startDiagnosticGame(){stopSkillGame();skillMode="diagnostic";skillStartScreen("🔬 Мастер диагностики","Исследуй устройство с помощью инструментов. Сначала тесты, потом диагноз. Проверки занимают время, но помогают не гадать.","Открыть мастерскую","beginDiagnosticShift()")}
@@ -3278,7 +3313,7 @@ function drawRaceScene(c,t,w,h,st,p,now){
  c.fillStyle=q.road;c.fillRect(L,0,R-L,h);
  c.fillStyle=q.edge;c.fillRect(L-4,0,4,h);c.fillRect(R,0,4,h);
  c.setLineDash(t==="minimal"?[]:t==="arcade"?[8,7]:[25,24]);
- c.lineDashOffset=-(now/7);c.strokeStyle=q.mark;c.lineWidth=t==="arcade"?3:2;
+ c.lineDashOffset=-(st.roadOffset||0);c.strokeStyle=q.mark;c.lineWidth=t==="arcade"?3:2;
  for(let i=1;i<3;i++){c.beginPath();c.moveTo(L+i*lane,0);c.lineTo(L+i*lane,h);c.stroke()}
  c.setLineDash([]);
  function car(x,y,w0,h0,kind){
@@ -3317,20 +3352,7 @@ function drawRaceScene(c,t,w,h,st,p,now){
  // Draw the player first; traffic is rendered last with a bright outline so it
  // remains visible even against themed roads and decorative effects.
  car(p.x,p.y,p.w,p.h,"player");
- for(const o of st.obstacles){
-  // Traffic uses primitive canvas rectangles rather than the themed car renderer.
-  // This avoids disappearing vehicles on WebViews with incomplete roundRect support.
-  const x=o.x,y=o.y,w0=o.w,h0=o.h;
-  c.save();
-  c.fillStyle="#101116";c.fillRect(x-4,y-3,w0+8,h0+6);
-  c.fillStyle="#ff3b30";c.fillRect(x,y,w0,h0);
-  c.fillStyle="#ffe45c";c.fillRect(x+4,y+5,w0-8,5);
-  c.fillStyle="#bdeaff";c.fillRect(x+6,y+15,w0-12,12);
-  c.fillStyle="#263746";c.fillRect(x+6,y+34,w0-12,9);
-  c.fillStyle="#fff";c.fillRect(x+3,y+h0-9,7,5);c.fillRect(x+w0-10,y+h0-9,7,5);
-  c.strokeStyle="#ffffff";c.lineWidth=2;c.strokeRect(x-3,y-2,w0+6,h0+4);
-  c.restore();
- }
+ for(const o of st.obstacles)car(o.x,o.y,o.w,o.h,"traffic");
  // Temporary on-screen diagnostics: confirms the renderer and traffic state on-device.
  c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle="rgba(0,0,0,.82)";c.fillRect(6,6,Math.min(w-12,250),62);
  c.fillStyle="#ffe45c";c.font="bold 13px sans-serif";c.textAlign="left";
