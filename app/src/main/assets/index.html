@@ -3128,7 +3128,7 @@ function startRacingGame(){
  const st={cw:w,ch:h,roadL:left,roadR:right,player:{lane:1,x:0,y:h-105,w:40,h:58},obstacles:[],items:[],score:0,speed:220,level:1,lastTime:0,spawn:0,spawnCount:0,frameCount:0,roadOffset:0,levelSpeed:220};
  gamesState.racing={running:true,state:st};
  const lane=n=>st.player.lane=Math.max(0,Math.min(2,n));
- const accelerate=amount=>{st.speed=Math.max(160,Math.min(560,st.speed+amount));};
+ const accelerate=amount=>{st.speed=Math.max(220,st.speed+amount);};
  const down=e=>{const px=e.clientX-r.left;if(px<w/3)lane(st.player.lane-1);else if(px>w*2/3)lane(st.player.lane+1);else accelerate(35)};
  const key=e=>{if(e.key==="ArrowLeft"||e.key==="a")lane(st.player.lane-1);if(e.key==="ArrowRight"||e.key==="d")lane(st.player.lane+1);if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();accelerate(55)}if(e.key==="ArrowDown")accelerate(-45)};
  c.addEventListener("pointerdown",down);window.addEventListener("keydown",key);gamesState.racing.cleanup=()=>{c.removeEventListener("pointerdown",down);window.removeEventListener("keydown",key)};
@@ -3140,8 +3140,8 @@ function startRacingGame(){
   const oldLevel=st.level;
   st.score+=st.speed*dt/10;
   st.level=1+Math.floor(st.score/150);
-  // Player speed rises with each 150 m stage; the traffic has its own independent speeds.
-  st.levelSpeed=Math.min(500,220+(st.level-1)*22);
+  // Player speed rises without a ceiling; traffic remains in its fixed slower range.
+  st.levelSpeed=220+(st.level-1)*22;
   st.speed=Math.max(st.speed,st.levelSpeed);
   if(st.level>oldLevel){Sound.levelup();const hud=document.getElementById("racing-level");if(hud)hud.textContent=st.level;}
   st.roadOffset=(st.roadOffset+st.speed*dt)%58;
@@ -3150,14 +3150,18 @@ function startRacingGame(){
   const spawnInterval=Math.max(.42,1.15-(st.level-1)*.075);
   if(st.spawn>=spawnInterval){
    st.spawn=0;
-   const laneIndex=Math.floor(Math.random()*3),ow=Math.min(46,laneW*.68),oh=60,ox=left+laneIndex*laneW+(laneW-ow)/2;
-   // Every vehicle travels forward. Slower cars enter ahead and drift down as
-   // the player catches them; faster cars enter behind and move up to overtake.
-   const trafficSpeed=Math.max(120,Math.min(620,st.speed+(Math.random()*180-85)));
-   const relative=st.speed-trafficSpeed;
-   const oy=relative>=0?-oh-8:h+oh+8;
-   st.obstacles.push({x:ox,y:oy,w:ow,h:oh,lane:laneIndex,trafficSpeed,relative});
-   st.spawnCount++;
+   const ow=Math.min(46,laneW*.68),oh=60;
+   // Traffic is always slower than the player and only spawns ahead.
+   // Keep a clear safety gap in each lane so cars never overlap.
+   const available=[0,1,2].filter(li=>st.obstacles.every(o=>o.lane!==li||o.y>oh+160));
+   if(available.length){
+    const laneIndex=available[Math.floor(Math.random()*available.length)];
+    const ox=left+laneIndex*laneW+(laneW-ow)/2;
+    const trafficSpeed=80+Math.random()*100;
+    const relative=st.speed-trafficSpeed;
+    st.obstacles.push({x:ox,y:-oh-12,w:ow,h:oh,lane:laneIndex,trafficSpeed,relative});
+    st.spawnCount++;
+   }
   }
   for(const o of st.obstacles)o.y+=o.relative*dt;
   st.obstacles=st.obstacles.filter(o=>o.y<h+90&&o.y>-o.h-90);
