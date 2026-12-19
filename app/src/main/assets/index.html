@@ -2239,9 +2239,11 @@ st.lastSpawn+=dt*1000;
 const spawnInt=Math.max(320,900-(st.level-1)*110);
 if(st.lastSpawn>spawnInt){
 st.lastSpawn=0;
-const ow=30+Math.random()*30;
-const ox=st.roadL+Math.random()*(st.roadR-st.roadL-ow);
-st.obstacles.push({x:ox,y:-70,w:ow,h:50});
+const laneW=(st.roadR-st.roadL)/3;
+const laneIndex=Math.floor(Math.random()*3);
+const ow=Math.min(46,laneW-12),oh=60;
+const ox=st.roadL+laneIndex*laneW+(laneW-ow)/2;
+st.obstacles.push({x:ox,y:-oh-8,w:ow,h:oh,lane:laneIndex});
 }
 for(const o of st.obstacles)o.y+=st.speed*dt;
 st.obstacles=st.obstacles.filter(o=>o.y<ch+100);
@@ -3314,10 +3316,17 @@ function drawRaceScene(c,t,w,h,st,p,now){
  // remains visible even against themed roads and decorative effects.
  car(p.x,p.y,p.w,p.h,"player");
  for(const o of st.obstacles){
-  car(o.x,o.y,o.w,o.h,"obstacle");
+  // Traffic uses primitive canvas rectangles rather than the themed car renderer.
+  // This avoids disappearing vehicles on WebViews with incomplete roundRect support.
+  const x=o.x,y=o.y,w0=o.w,h0=o.h;
   c.save();
-  c.strokeStyle="#ffffff";c.lineWidth=3;c.setLineDash([]);
-  c.strokeRect(o.x-2,o.y-2,o.w+4,o.h+4);
+  c.fillStyle="#101116";c.fillRect(x-4,y-3,w0+8,h0+6);
+  c.fillStyle="#ff3b30";c.fillRect(x,y,w0,h0);
+  c.fillStyle="#ffe45c";c.fillRect(x+4,y+5,w0-8,5);
+  c.fillStyle="#bdeaff";c.fillRect(x+6,y+15,w0-12,12);
+  c.fillStyle="#263746";c.fillRect(x+6,y+34,w0-12,9);
+  c.fillStyle="#fff";c.fillRect(x+3,y+h0-9,7,5);c.fillRect(x+w0-10,y+h0-9,7,5);
+  c.strokeStyle="#ffffff";c.lineWidth=2;c.strokeRect(x-3,y-2,w0+6,h0+4);
   c.restore();
  }
 }
