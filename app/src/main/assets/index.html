@@ -1129,8 +1129,8 @@ botSay(detail,600+Math.random()*900,sellAskOptions);
 function sellAskOptions(){
 if(!deal)return;
 setOptions([
-{t:`Оставить цену ${fmt(deal.ask)}`,f:()=>sellOffer(deal.ask)},
-{t:`Небольшая скидка: ${fmt(pct(deal.ask,.96))}`,f:()=>sellOffer(pct(deal.ask,.96))},
+{t:`Моя цена — ${fmt(deal.ask)}`,f:()=>sellOffer(deal.ask)},
+{t:`Готов уступить до ${fmt(pct(deal.ask,.96))}`,f:()=>sellOffer(pct(deal.ask,.96))},
 {t:"Спросить о бюджете",f:askBuyerBudget}
 ]);
 }
@@ -1156,7 +1156,7 @@ const compromise=Math.max(counter,Math.round(((ask+counter)/2)/100)*100);
 setOptions([
 {t:`Согласиться на ${fmt(counter)}`,f:()=>completeSell(counter)},
 {t:`Предложить компромисс: ${fmt(compromise)}`,f:()=>sellCounterOffer(compromise)},
-{t:"Оставить цену окончательной",f:sellHoldPrice}
+{t:"Нет, цена окончательная",f:sellHoldPrice}
 ]);
 }
 function sellCounterOffer(amount){
@@ -1220,7 +1220,7 @@ deal.finalOfferShown=true;
 const counter=Math.max(100,Math.min(limit,deal.counterAmount||limit));
 botSay("Я уже предложил максимум — "+fmt(counter)+". Выше не получится.",750,()=>setOptions([
 {t:`Согласиться на ${fmt(counter)}`,f:()=>completeSell(counter)},
-{t:"Оставить цену окончательной",f:sellHoldPrice},
+{t:"Нет, цена окончательная",f:sellHoldPrice},
 {t:"Завершить разговор",f:()=>{botSay(rnd(st.refuse),650,buyerGone)}}
 ]));
 return;
