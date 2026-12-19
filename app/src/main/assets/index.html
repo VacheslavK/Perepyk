@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перекуп — расширенное издание</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}html,body{height:100%}body{background:#000;color:#eee}
+.screen{height:100vh;width:100vw;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.statusbar{display:flex;justify-content:space-between;font-size:13px;color:#999;padding:6px 14px;background:#0a0a0c;flex-shrink:0}
+.home{position:absolute;inset:0;z-index:20;background:linear-gradient(160deg,#1a2a4a,#3a1a5a,#5a1a3a);display:flex;flex-direction:column}
+.home.hidden{display:none}
+.home-clock{text-align:center;margin-top:8vh;color:#fff}
+.home-clock .time{font-size:64px;font-weight:200;letter-spacing:2px}
+.home-clock .date{font-size:16px;color:rgba(255,255,255,.7);margin-top:4px}
+.apps-grid{margin-top:auto;margin-bottom:8vh;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:0 6vw;max-width:640px;width:100%;margin-left:auto;margin-right:auto}
+.app-icon{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;user-select:none;position:relative}
+.app-icon:active{transform:scale(.92)}
+.app-icon .icon{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.4);position:relative}
+.app-icon .label{font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.badge{position:absolute;top:-6px;right:-6px;background:#ff3b30;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid rgba(0,0,0,.3)}
+.home-dots{text-align:center;padding-bottom:16px;color:rgba(255,255,255,.5);font-size:10px;letter-spacing:4px}
+.app{position:absolute;inset:0;z-index:10;background:#000;display:none;flex-direction:column}
+.app.open{display:flex}
+.app-header{padding:16px 20px;font-size:22px;font-weight:bold;background:#121215;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.home-btn-in-app{background:none;border:none;color:#2f6fed;font-size:15px;cursor:pointer;padding:4px 8px}
+.money{color:#4cd964;font-size:18px}
+.content{flex:1;overflow-y:auto;padding:14px 16px}
+.tab-page{display:none}.tab-page.active{display:block}
+.tabbar{display:flex;background:#121215;border-top:1px solid #2a2a2e;flex-shrink:0}
+.tabbar button{flex:1;background:none;border:none;color:#888;padding:12px 0;font-size:22px;cursor:pointer;position:relative}
+.tabbar button.active{color:#2f6fed}
+.tabbar button span{display:block;font-size:11px}
+.tabbar .tab-badge{position:absolute;top:4px;right:calc(50% - 30px);background:#ff3b30;color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.card{background:#1f1f23;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .info{flex:1;min-width:0}.card .name{font-weight:bold;font-size:16px}
+.card .cond{font-size:12px;color:#aaa;margin-top:2px}
+.card .price{font-size:16px;font-weight:bold;text-align:right}
+.card .btn-col{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.card .btn-col .btn{margin:0}
+
+/* Визуализация товара на белом фоне */
+.card{align-items:stretch}
+.card .info{display:flex;flex-direction:column;gap:5px}
+.product-photo{width:100%;height:142px;background:#fff;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:5px;box-shadow:inset 0 0 0 1px #e7e7e7}
+.product-photo svg{display:block;width:100%;height:100%}
+.product-photo-label{font-size:10px;color:#777;text-align:center;margin-top:-3px}
+.card .name{line-height:1.25}
+
+.btn{background:#2f6fed;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;margin-left:10px}
+.btn:active{opacity:.7}.btn.green{background:#2ea44f}.btn.gray{background:#3a3a3f}.btn.red{background:#c0392b}
+.dialog-box{background:#232328;border-radius:14px;padding:16px;margin-bottom:12px;font-size:14px;line-height:1.5}
+.stat{color:#4cd964;font-weight:bold}
+.chat-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#121215;border-bottom:1px solid #2a2a2e;flex-shrink:0}
+.chat-header .avatar{width:44px;height:44px;border-radius:50%;background:#3a3a45;display:flex;align-items:center;justify-content:center;font-size:22px}
+.chat-header .cname{font-weight:bold;font-size:16px}.chat-header .cstatus{font-size:11px;color:#888}
+.chat-header .cstatus.typing{color:#2f6fed}
+.deal-screen{position:absolute;inset:0;background:#000;z-index:15;display:none;flex-direction:column}
+.deal-screen.open{display:flex}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:72%;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word}
+.msg.bot{background:#232328;align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:#2f6fed;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-options{padding:10px 16px;display:flex;flex-direction:column;gap:8px;background:#121215;border-top:1px solid #2a2a2e;flex-shrink:0}
+.chat-options button{background:#2f6fed;color:#fff;border:none;border-radius:12px;padding:13px 16px;font-size:14px;cursor:pointer;text-align:left}
+.chat-options button:active{opacity:.7}.chat-options button.gray{background:#3a3a3f}.chat-options button.green{background:#2ea44f}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.75);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#1f1f23;border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:85%;overflow-y:auto;border:1px solid #33343a}
+.modal-title{font-size:17px;font-weight:bold;margin-bottom:12px}
+.insp-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2b2b30;font-size:13px}
+.insp-row:last-of-type{border-bottom:none}.insp-row .lbl{color:#999;flex-shrink:0}.insp-row .val{text-align:right}
+.val.ok{color:#4cd964}.val.warn{color:#ff9f0a}.val.bad{color:#ff453a}.val.unknown{color:#888}
+.modal .btn{width:100%;margin:14px 0 0}.modal .btn + .btn{margin-top:8px}
+input[type="range"]{-webkit-appearance:none;width:100%;height:6px;background:#3a3a3f;border-radius:3px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:#2f6fed;border-radius:50%;cursor:pointer;border:2px solid #fff}
+.gesture-bar{position:absolute;bottom:0;left:0;right:0;z-index:30;padding:4px 0;text-align:center;cursor:pointer}
+.gesture-bar .pill{display:inline-block;width:110px;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}
+.android-nav{position:absolute;bottom:0;left:0;right:0;z-index:30;background:rgba(10,10,12,.85);display:none;justify-content:space-around;padding:6px 0 8px}
+.android-nav button{background:none;border:none;cursor:pointer;padding:4px 22px;display:flex;align-items:center;justify-content:center}
+.android-nav .tri{width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:13px solid #ccc}
+.android-nav .circ{width:24px;height:24px;border-radius:50%;border:3px solid #ccc}
+.android-nav .sq{width:19px;height:19px;border-radius:4px;border:3px solid #ccc}
+body.nav-gesture .gesture-bar{display:block}body.nav-gesture .android-nav{display:none}
+body.nav-buttons .gesture-bar{display:none}body.nav-buttons .android-nav{display:flex}
+body.nav-buttons .apps-grid{margin-bottom:44px}body.nav-buttons .tabbar{margin-bottom:28px}
+body.nav-buttons .chat-options{margin-bottom:34px}
+.setting-row{background:#1f1f23;border-radius:14px;padding:14px;margin-bottom:10px}
+.setting-row .title{font-weight:bold;font-size:15px;margin-bottom:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1;background:#3a3a3f;color:#ccc;border:none;border-radius:10px;padding:10px 6px;font-size:13px;cursor:pointer}
+.seg button.on{background:#2f6fed;color:#fff}
+.wall-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wall{height:52px;border-radius:10px;cursor:pointer;border:3px solid transparent}.wall.on{border-color:#2f6fed}
+.cond{font-size:12px;color:#aaa}
+.toast{position:absolute;bottom:40px;left:20px;right:20px;z-index:70;background:#2a2a30;border-left:3px solid #4cd964;padding:12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.games-content{flex:1;position:relative;overflow:hidden}
+.games-menu{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:30px 20px;overflow-y:auto;background:linear-gradient(160deg,#0a1a2a,#1a0a2a)}
+.game-card{background:#1f1f23;border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:2px solid #2a2a30}
+.game-card:active{transform:scale(.97);border-color:#2f6fed}
+.game-card-icon{font-size:56px}.game-card-title{font-size:20px;font-weight:bold;color:#fff}
+.game-card-best{font-size:14px;color:#4cd964;font-weight:bold;letter-spacing:.3px}
+.game-card-best b{color:#4cd964}
+.game-card-desc{font-size:13px;color:#aaa;text-align:center;line-height:1.4}
+.game-fullscreen{position:absolute;inset:0;display:none;flex-direction:column;background:#000}
+.game-fullscreen.active{display:flex}
+.game-hud{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#121215;border-bottom:1px solid #2a2a2e;flex-shrink:0;font-size:14px;color:#eee}
+.game-hud b{color:#4cd964;font-size:16px}
+.game-back-btn{background:none;border:none;color:#2f6fed;font-size:22px;cursor:pointer;padding:4px 10px;line-height:1}
+.game-canvas{flex:1;display:block;width:100%;touch-action:none;cursor:pointer;background:#0a0a15}
+.game-over{position:absolute;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 20px;z-index:10}
+.game-over-title{font-size:24px;font-weight:bold;color:#fff}
+.game-over-score,.game-over-best{font-size:15px;color:#ccc}
+.game-over-score b,.game-over-best b{color:#4cd964;font-size:20px}
+.game-over .btn{width:200px;margin:0}
+
+/* ===== ДОПОЛНИТЕЛЬНЫЕ ИГРЫ ===== */
+.skill-panel{background:#1f1f23;border:1px solid #34343b;border-radius:14px;padding:16px;margin-bottom:12px}
+.skill-muted{color:#aaa;font-size:13px;line-height:1.45}
+.skill-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.skill-choice{background:#2b3548;color:#fff;border:1px solid #43516a;border-radius:11px;padding:13px 9px;font-size:14px;cursor:pointer;text-align:left}
+.skill-choice:active{transform:scale(.98)}
+.skill-choice:disabled{opacity:.55}
+.skill-primary{background:#2f6fed;color:#fff;border:0;border-radius:11px;padding:13px 16px;font-weight:bold;width:100%;margin-top:12px}
+.skill-good{color:#4cd964;font-weight:bold}.skill-bad{color:#ff6b6b;font-weight:bold}
+.skill-price{font-size:25px;font-weight:bold;color:#4cd964;margin:8px 0}
+.skill-progress{height:8px;background:#38383e;border-radius:8px;overflow:hidden;margin:12px 0}
+.skill-progress>i{display:block;height:100%;background:#2f6fed}
+.skill-tag{display:inline-block;background:#30303a;border-radius:7px;padding:5px 8px;font-size:12px;margin:3px 3px 3px 0}
+/* ===== КАЗИНО ===== */
+#app-casinoapp { background: #0a0a0c; }
+.casino-tabs { display: flex; gap: 5px; padding: 10px; background: #121215; overflow-x: auto; flex-shrink: 0; }
+.casino-tabs button { flex: 0 0 auto; background: #1f1f23; border: 1px solid #2a2a2e; color: #aaa; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+.casino-tabs button.active { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+.casino-content { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 40px; }
+body.nav-buttons .casino-content { padding-bottom: 60px; }
+.casino-page { display: none; flex-direction: column; gap: 12px; }
+.casino-page.active { display: flex; }
+.bet-controls { display: flex; gap: 8px; align-items: center; background: #1f1f23; padding: 10px; border-radius: 12px; }
+.bet-controls input { flex: 1; background: #0a0a0c; border: 1px solid #333; color: #fff; padding: 10px; border-radius: 8px; font-size: 16px; text-align: center; min-width: 0; }
+.bet-controls button { background: #2ea44f; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.bet-controls button:disabled { background: #3a3a3f; color: #666; cursor: not-allowed; }
+.bet-controls button:active:not(:disabled) { transform: scale(0.95); }
+
+/* Sweet Bonanza */
+.sb-grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; background: #1a0a2a; padding: 8px; border-radius: 12px; aspect-ratio: 6/5; }
+.sb-cell { display: flex; align-items: center; justify-content: center; font-size: 24px; background: #2a1040; border-radius: 8px; transition: transform 0.2s, opacity 0.2s; }
+.sb-cell.win { animation: sb-pulse 0.5s ease infinite alternate; z-index: 2; }
+@keyframes sb-pulse { from { transform: scale(1); } to { transform: scale(1.15); background: #ffcc00; } }
+
+/* Aviator */
+.aviator-canvas-wrap { position: relative; height: 250px; background: #0a0a15; border-radius: 12px; overflow: hidden; }
+.aviator-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.aviator-multiplier { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; font-weight: bold; color: #fff; text-shadow: 0 0 20px rgba(76, 217, 100, 0.8); pointer-events: none; }
+.aviator-status { text-align: center; font-size: 14px; color: #aaa; }
+
+/* Roulette */
+.roulette-wheel-wrap { display: flex; justify-content: center; padding: 10px; }
+.roulette-wheel { width: 200px; height: 200px; transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 1); }
+.roulette-bets { display: flex; flex-direction: column; gap: 4px; }
+.roulette-bets .roulette-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.roulette-bets button { background: #2a2a30; border: 1px solid #444; color: #fff; padding: 6px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.1s; }
+.roulette-bets button.red { background: #c0392b; }
+.roulette-bets button.black { background: #222; }
+.roulette-bets button.green { background: #2ea44f; }
+.roulette-bets button.selected { border-color: #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.5); }
+
+/* Crazy Time */
+.ct-top-slot { text-align: center; font-size: 16px; font-weight: bold; color: #ffcc00; background: #1f1f23; padding: 8px; border-radius: 8px; }
+.ct-wheel-wrap { display: flex; justify-content: center; }
+.ct-wheel { width: 200px; height: 200px; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 1); }
+.ct-bets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ct-bets button { background: #2a2a30; border: 1px solid #444; color: #fff; padding: 10px 5px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.1s; }
+.ct-bets button.selected { border-color: #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.5); }
+
+/* Общие стили для казино */
+
+.business-panel{background:linear-gradient(145deg,#182338,#20202a);border:1px solid #34415a;border-radius:15px;padding:14px;margin:0 0 13px}
+.business-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:12px}
+.business-head span{font-size:12px;color:#8fb5ff;background:#263957;padding:5px 9px;border-radius:20px}
+.business-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.business-stats>div{background:#111923;border-radius:10px;padding:9px 7px;min-width:0}
+.business-stats small{display:block;color:#9aa8bc;font-size:10px;margin-bottom:5px}
+.business-stats strong{display:block;color:#62df8b;font-size:13px;overflow-wrap:anywhere}
+.business-progress{height:7px;background:#111923;border-radius:8px;overflow:hidden;margin:11px 0 8px}
+.business-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fed,#4cd964);transition:width .25s}
+.business-task{font-size:12px;color:#e6eaf2;line-height:1.45;padding:9px;background:#111923;border-radius:9px}
+.business-achievements{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.business-achievements span{font-size:10px;padding:5px 7px;border-radius:7px;background:#30303a;color:#aeb6c4}
+.business-achievements span.unlocked{background:#254b37;color:#8af0ad}
+.business-event{font-size:11px;color:#ffd27a;margin-top:9px}
+
+.casino-result { text-align: center; padding: 10px; font-weight: bold; font-size: 16px; min-height: 30px; color: #fff; }
+@media(max-width:360px){.business-stats strong{font-size:11px}.business-head{font-size:14px}.business-panel{padding:11px}}
+button{touch-action:manipulation}
+</style>
+</head>
+<body class="nav-gesture">
+<div class="screen">
+<div class="statusbar"><span id="clock">9:41</span><span>ПЕРЕКУП</span></div>
+<div class="home" id="home">
+<div class="home-clock"><div class="time" id="home-time">9:41</div><div class="date" id="home-date"></div></div>
+<div class="apps-grid">
+<div class="app-icon" onclick="openApp('perekupapp')"><div class="icon" style="background:linear-gradient(135deg,#2f6fed,#1a4fd0)">🛒<span class="badge" id="stock-badge" style="display:none">0</span></div><div class="label">Перекуп</div></div>
+<div class="app-icon" onclick="openApp('settingsapp')"><div class="icon" style="background:linear-gradient(135deg,#8e8e93,#55555a)">⚙️</div><div class="label">Настройки</div></div>
+<div class="app-icon" onclick="openApp('gamesapp')"><div class="icon" style="background:linear-gradient(135deg,#bf5af2,#8e2fd0)">🎮</div><div class="label">Игры</div></div>
+<div class="app-icon" onclick="openApp('workshopapp')"><div class="icon" style="background:linear-gradient(135deg,#ff9f0a,#e07800)">🛠️<span class="badge" id="workshop-badge" style="display:none">0</span></div><div class="label">Мастерская</div></div>
+<div class="app-icon" onclick="openApp('casinoapp')"><div class="icon" style="background:linear-gradient(135deg,#e63946,#f4a261)">🎰</div><div class="label">Казино</div></div>
+</div>
+<div class="home-dots">● ○ ○</div>
+</div>
+<div class="app" id="app-perekupapp"><div class="app-header">Перекуп<span class="money" id="money1">0 ₽</span></div>
+<div class="content">
+<div class="tab-page active" id="tab-shop">
+<div class="dialog-box">151 модель телефона. Объявления под твой кошелёк — торгуйся, проверяй и зарабатывай.</div>
+<div class="business-panel" id="business-panel">
+  <div class="business-head"><b>📊 Твой бизнес</b><span id="business-level">Уровень 1</span></div>
+  <div class="business-stats">
+    <div><small>Репутация</small><strong id="business-reputation">0</strong></div>
+    <div><small>Сделки</small><strong id="business-deals">0</strong></div>
+    <div><small>Общая прибыль</small><strong id="business-profit">0 ₽</strong></div>
+  </div>
+  <div class="business-progress"><i id="business-progress-fill"></i></div>
+  <div class="business-task" id="business-task">Загрузка задания…</div>
+  <div class="business-achievements" id="business-achievements"></div>
+  <div class="business-event" id="market-event">📈 Рынок: обычный спрос</div>
+</div>
+<div id="shop-list"></div>
+<button class="btn gray" style="width:100%;margin-top:6px" id="restock-btn" onclick="openRestockConfirm()">Обновить</button>
+<div class="cond" style="text-align:center;margin-top:6px" id="restock-timer"></div>
+</div>
+<div class="tab-page" id="tab-stock"><div id="stock-list"></div><div id="stock-empty" style="text-align:center;color:#666;padding:40px 0">Склад пуст.</div></div>
+<div class="tab-page" id="tab-sell"><div class="dialog-box">Выставляй сам и назначай цену ползунком.</div><div id="sell-list"></div><div id="sell-empty" style="text-align:center;color:#666;padding:40px 0">Продавать нечего.</div></div>
+</div>
+<div class="tabbar">
+<button class="active" id="tabbtn-shop" onclick="switchTab('shop')">🛒<span>Покупка</span></button>
+<button id="tabbtn-stock" onclick="switchTab('stock')">📦<span>Склад</span><span class="tab-badge" id="tab-stock-badge" style="display:none">0</span></button>
+<button id="tabbtn-sell" onclick="switchTab('sell')">💰<span>Продажа</span><span class="tab-badge" id="tab-sell-badge" style="display:none">✉</span></button>
+</div>
+</div>
+<div class="app" id="app-settingsapp"><div class="app-header">Настройки</div><div class="content">
+<div class="setting-row"><div class="title">Навигация</div>
+<div class="seg"><button id="nav-gesture-btn" onclick="setNav('gesture')">Полоска (iPhone)</button><button id="nav-buttons-btn" onclick="setNav('buttons')">Кнопки (Android)</button></div>
+</div>
+<div class="setting-row"><div class="title">Звук</div>
+<div class="seg"><button id="sound-on-btn" onclick="setSound(true)">🔊 Включён</button><button id="sound-off-btn" onclick="setSound(false)">🔇 Выключен</button></div>
+</div>
+<div class="setting-row"><div class="title">Обои</div><div class="wall-grid" id="wall-grid"></div></div>
+<div class="setting-row"><div class="title">Сброс</div><button class="btn red" style="margin:0;width:100%" onclick="openResetConfirm()">Сбросить прогресс</button></div>
+</div></div>
+<div class="app" id="app-workshopapp"><div class="app-header">Мастерская<span class="money" id="money2">0 ₽</span></div>
+<div class="content">
+<div class="dialog-box">Починка девайсов. Автоматически ставит состояние «Хорошее». Стоимость — 40% от прироста рыночной цены.</div>
+<div id="workshop-list"></div>
+<div id="workshop-empty" style="text-align:center;color:#666;padding:40px 0">Нечего чинить.</div>
+</div></div>
+<div class="app" id="app-gamesapp"><div class="app-header">Игры</div><div class="games-content">
+<div id="games-menu" class="games-menu">
+<div class="game-card" onclick="startFlappyGame()"><div class="game-card-icon">🐦</div><div class="game-card-title">Flappy Phone</div><div class="game-card-best">🏆 Рекорд: <b id="flappy-best-card">0</b></div><div class="game-card-desc">Тапай, чтобы 📱 летел вверх, пролетай в щели между колонками.</div></div>
+<div class="game-card" onclick="startRacingGame()"><div class="game-card-icon">🏎</div><div class="game-card-title">Phone Race</div><div class="game-card-best">🏆 Рекорд: <b id="racing-best-card">0</b> м</div><div class="game-card-desc">Уклоняйся от встречных телефонов. Каждые 150 м — сложнее. Один краш — конец.</div></div>
+<div class="game-card" onclick="startDiagnosticGame()"><div class="game-card-icon">🔬</div><div class="game-card-title">Мастер диагностики</div><div class="game-card-best">💰 До 4 500 ₽ за смену</div><div class="game-card-desc">Определи неисправности телефонов по симптомам. Время ограничено, серия правильных ответов повышает премию.</div></div>
+<div class="game-card" onclick="startDealerGame()"><div class="game-card-icon">🤝</div><div class="game-card-title">Охота за лотами</div><div class="game-card-best">💰 Прибыль за выгодные сделки</div><div class="game-card-desc">Оценивай объявления, сравнивай цену с рынком и решай, стоит ли выкупать телефон. Ошибки стоят денег.</div></div>
+</div>
+<div id="flappy-game" class="game-fullscreen">
+<div class="game-hud"><button class="game-back-btn" onclick="exitGameToMenu()">←</button><div>Счёт: <b id="flappy-score">0</b></div><div>Рекорд: <b id="flappy-best-hud">0</b></div></div>
+<canvas id="flappy-canvas" class="game-canvas"></canvas>
+<div id="flappy-over" class="game-over" style="display:none"><div class="game-over-title">💥 Врезался!</div><div class="game-over-score">Счёт: <b id="flappy-final">0</b></div><div class="game-over-best">Рекорд: <b id="flappy-best">0</b></div><button class="btn green" onclick="startFlappyGame()">Ещё раз</button><button class="btn gray" onclick="exitGameToMenu()">В меню</button></div>
+</div>
+<div id="racing-game" class="game-fullscreen">
+<div class="game-hud"><button class="game-back-btn" onclick="exitGameToMenu()">←</button><div>Дистанция: <b id="racing-score">0</b> м</div><div>Уровень: <b id="racing-level">1</b></div></div>
+<canvas id="racing-canvas" class="game-canvas"></canvas>
+<div id="racing-over" class="game-over" style="display:none"><div class="game-over-title">💥 Авария!</div><div class="game-over-score">Дистанция: <b id="racing-final">0</b> м</div><div class="game-over-best">Рекорд: <b id="racing-best">0</b> м</div><button class="btn green" onclick="startRacingGame()">Ещё раз</button><button class="btn gray" onclick="exitGameToMenu()">В меню</button></div>
+</div>
+<div id="skill-game" class="game-fullscreen" style="z-index:5">
+  <div class="game-hud"><button class="game-back-btn" onclick="exitSkillGame()">←</button><div id="skill-title">Игра</div><div id="skill-stats"></div></div>
+  <div id="skill-body" style="flex:1;overflow-y:auto;padding:16px;background:linear-gradient(160deg,#101827,#171020)"></div>
+</div>
+</div></div>
+<div class="app" id="app-casinoapp">
+  <div class="app-header">Казино<span class="money" id="casino-money">0 ₽</span></div>
+  <div class="casino-tabs">
+    <button class="active" id="ct-btn-bonanza" onclick="switchCasinoTab('bonanza')">🍬 Бонанза</button>
+    <button id="ct-btn-aviator" onclick="switchCasinoTab('aviator')">✈️ Aviator</button>
+    <button id="ct-btn-roulette" onclick="switchCasinoTab('roulette')">🎡 Рулетка</button>
+    <button id="ct-btn-crazy" onclick="switchCasinoTab('crazy')">🎪 Crazy</button>
+  </div>
+  <div class="casino-content">
+    <!-- Sweet Bonanza -->
+    <div class="casino-page active" id="cp-bonanza">
+      <div class="bet-controls">
+        <input type="number" id="sb-bet" value="100" min="10" step="10">
+        <button id="sb-play" onclick="playBonanza()">Крутить</button>
+      </div>
+      <div class="sb-grid" id="sb-grid"></div>
+      <div class="casino-result" id="sb-result"></div>
+    </div>
+    
+    <!-- Aviator -->
+    <div class="casino-page" id="cp-aviator">
+      <div class="bet-controls">
+        <input type="number" id="av-bet" value="100" min="10" step="10">
+        <button id="av-play" onclick="startAviatorRound()">Взлёт</button>
+        <button id="av-cashout" onclick="cashOutAviator()" style="display:none; background:#e63946">Забрать</button>
+      </div>
+      <div class="aviator-canvas-wrap">
+        <canvas id="av-canvas"></canvas>
+        <div class="aviator-multiplier" id="av-mult">1.00x</div>
+      </div>
+      <div class="aviator-status" id="av-status">Ожидание ставки...</div>
+    </div>
+    
+    <!-- Roulette -->
+    <div class="casino-page" id="cp-roulette">
+      <div class="bet-controls">
+        <input type="number" id="rl-bet" value="100" min="10" step="10">
+        <button id="rl-play" onclick="spinRoulette()">Спин</button>
+      </div>
+      <div class="roulette-wheel-wrap">
+        <svg class="roulette-wheel" id="rl-wheel" viewBox="0 0 200 200"></svg>
+      </div>
+      <div class="roulette-bets" id="rl-bets"></div>
+      <div class="casino-result" id="rl-result"></div>
+    </div>
+    
+    <!-- Crazy Time -->
+    <div class="casino-page" id="cp-crazy">
+      <div class="bet-controls">
+        <input type="number" id="ct-bet" value="100" min="10" step="10">
+        <button id="ct-play" onclick="spinCrazyTime()">Спин</button>
+      </div>
+      <div class="ct-top-slot" id="ct-top-slot">🎰 Множитель: x1</div>
+      <div class="ct-wheel-wrap">
+        <svg class="ct-wheel" id="ct-wheel" viewBox="0 0 200 200"></svg>
+      </div>
+      <div class="ct-bets" id="ct-bets"></div>
+      <div class="casino-result" id="ct-result"></div>
+    </div>
+  </div>
+</div>
+<div class="deal-screen" id="deal-screen">
+<div class="chat-header"><button class="home-btn-in-app" onclick="navBack()">‹ Назад</button><div class="avatar" id="chat-avatar">👤</div><div><div class="cname" id="chat-title">Чат</div><div class="cstatus" id="chat-status">в сети</div></div></div>
+<div class="chat-msgs" id="chat-msgs"></div><div class="chat-options" id="chat-options"></div>
+</div>
+<div class="modal-overlay" id="inspect-modal"><div class="modal"><div class="modal-title">🔍 Осмотр: <span id="insp-name"></span></div><div id="insp-body"></div><button class="btn green" onclick="closeInspect()">Закрыть</button></div></div>
+<div class="modal-overlay" id="reset-modal"><div class="modal"><div class="modal-title">⚠️ Сбросить?</div><div class="cond" style="font-size:14px">Деньги обнулятся до 30 000 ₽, склад и магазин очистятся.</div><button class="btn red" onclick="doReset()">Да</button><button class="btn gray" onclick="closeResetConfirm()">Отмена</button></div></div>
+<div class="modal-overlay" id="restock-modal"><div class="modal"><div class="modal-title">🔄 Обновить объявления?</div><div class="cond" style="font-size:14px" id="restock-modal-text">Стоимость: 0 ₽</div><button class="btn green" onclick="confirmRestock()">Обновить</button><button class="btn gray" onclick="closeRestockConfirm()">Отмена</button></div></div>
+<div class="modal-overlay" id="price-modal"><div class="modal"><div class="modal-title">💰 Назначить цену</div><div class="cond" id="price-phone-name" style="margin-bottom:14px;color:#eee"></div><div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="cond">Твоя цена:</span><span style="color:#4cd964;font-weight:bold;font-size:22px" id="price-value">0 ₽</span></div><input type="range" id="price-slider" min="0" max="100" value="50" oninput="updatePriceDisplay()"><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cond" id="price-min"></span><span class="cond" id="price-max"></span></div><div class="cond" style="margin-top:14px">Рынок: <span id="price-market" style="color:#eee"></span><br>Дороже 130% → покупатель не придёт.</div><button class="btn green" onclick="confirmAdPrice()">Выставить</button><button class="btn gray" onclick="closePriceModal()">Отмена</button></div></div>
+<div class="gesture-bar" onclick="goHome()"><div class="pill"></div></div>
+<div class="android-nav"><button onclick="navBack()"><div class="tri"></div></button><button onclick="goHome()"><div class="circ"></div></button><button onclick="recents()"><div class="sq"></div></button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== STORAGE ===== */
+const Storage=(function(){
+let mem={},ls=null,ss=null;
+try{if(typeof localStorage!=="undefined"){localStorage.setItem("__pk_t","1");localStorage.removeItem("__pk_t");ls=localStorage}}catch(e){ls=null}
+try{if(typeof sessionStorage!=="undefined"){sessionStorage.setItem("__pk_t","1");sessionStorage.removeItem("__pk_t");ss=sessionStorage}}catch(e){ss=null}
+return{
+hasLS:!!ls,
+get:function(k){
+if(ls){try{const v=ls.getItem(k);if(v!==null)return v}catch(e){}}
+if(ss){try{const v=ss.getItem(k);if(v!==null)return v}catch(e){}}
+return (k in mem)?mem[k]:null;
+},
+set:function(k,v){
+mem[k]=String(v);
+if(ls){try{ls.setItem(k,v)}catch(e){}}
+if(ss){try{ss.setItem(k,v)}catch(e){}}
+},
+remove:function(k){
+delete mem[k];
+if(ls){try{ls.removeItem(k)}catch(e){}}
+if(ss){try{ss.removeItem(k)}catch(e){}}
+}
+};
+})();
+
+/* ===== ЗВУК ===== */
+const Sound=(function(){
+let ctx=null,master=null,muted=false,engineNode=null;
+function ensure(){if(ctx)return ctx;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();master.gain.value=0.35;master.connect(ctx.destination);}catch(e){ctx=null;}return ctx;}
+function resume(){const c=ensure();if(c&&c.state==="suspended"){try{c.resume();}catch(e){}}}
+function tone(o){if(muted)return;const c=ensure();if(!c)return;resume();const t0=c.currentTime+(o.delay||0);const osc=c.createOscillator();const g=c.createGain();osc.type=o.type||"sine";osc.frequency.setValueAtTime(o.freq,t0);if(o.freqEnd!==undefined)osc.frequency.exponentialRampToValueAtTime(Math.max(1,o.freqEnd),t0+o.dur);const vol=o.vol!==undefined?o.vol:0.15;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+o.dur);osc.connect(g);g.connect(master);osc.start(t0);osc.stop(t0+o.dur+0.03);}
+function noise(o){if(muted)return;const c=ensure();if(!c)return;resume();const t0=c.currentTime+(o.delay||0);const dur=o.dur||0.2;const buf=c.createBuffer(1,Math.max(1,Math.floor(c.sampleRate*dur)),c.sampleRate);const data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const src=c.createBufferSource();src.buffer=buf;const filt=c.createBiquadFilter();filt.type="lowpass";filt.frequency.value=o.filterFreq||1000;const g=c.createGain();g.gain.setValueAtTime(o.vol||0.25,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);src.connect(filt);filt.connect(g);g.connect(master);src.start(t0);src.stop(t0+dur+0.02);}
+return{
+ensure:ensure,resume:resume,
+setMuted:function(m){muted=!!m;if(muted)this.stopEngine();},
+isMuted:function(){return muted;},
+tap:function(){tone({freq:640,freqEnd:520,dur:0.05,type:"triangle",vol:0.09});},
+msg:function(){tone({freq:880,dur:0.06,type:"sine",vol:0.13});tone({freq:1180,dur:0.07,type:"sine",vol:0.11,delay:0.07});},
+notify:function(){tone({freq:660,dur:0.12,type:"sine",vol:0.16});tone({freq:880,dur:0.12,type:"sine",vol:0.16,delay:0.12});tone({freq:1100,dur:0.16,type:"sine",vol:0.16,delay:0.24});},
+buy:function(){[523,659,784,1047].forEach(function(f,i){tone({freq:f,dur:0.11,type:"triangle",vol:0.18,delay:i*0.06});});},
+sell:function(){[1047,1319,1568].forEach(function(f,i){tone({freq:f,dur:0.1,type:"triangle",vol:0.18,delay:i*0.05});});},
+money:function(){tone({freq:1200,dur:0.08,type:"sine",vol:0.18});tone({freq:1600,dur:0.12,type:"sine",vol:0.15,delay:0.06});},
+error:function(){tone({freq:220,freqEnd:110,dur:0.25,type:"sawtooth",vol:0.18});},
+flap:function(){tone({freq:520,freqEnd:780,dur:0.06,type:"triangle",vol:0.1});},
+score:function(){tone({freq:1000,dur:0.06,type:"sine",vol:0.16});},
+crash:function(){noise({dur:0.35,vol:0.28,filterFreq:800});tone({freq:180,freqEnd:55,dur:0.4,type:"sawtooth",vol:0.22});},
+levelup:function(){[523,659,784,1047].forEach(function(f,i){tone({freq:f,dur:0.13,type:"square",vol:0.12,delay:i*0.08});});},
+charge:function(){tone({freq:400,freqEnd:1200,dur:0.35,type:"sine",vol:0.13});},
+startEngine:function(){if(muted)return;const c=ensure();if(!c)return;resume();if(engineNode)return;const osc=c.createOscillator();const filt=c.createBiquadFilter();const g=c.createGain();osc.type="triangle";osc.frequency.value=100;filt.type="lowpass";filt.frequency.value=400;g.gain.value=0.035;osc.connect(filt);filt.connect(g);g.connect(master);osc.start();engineNode={osc:osc,g:g};},
+setEngineSpeed:function(level){if(!engineNode)return;try{engineNode.osc.frequency.value=100+level*14;}catch(e){}},
+stopEngine:function(){if(!engineNode)return;try{engineNode.osc.stop();}catch(e){}engineNode=null;}
+};})();
+document.addEventListener("pointerdown",function(){Sound.ensure();Sound.resume();},{passive:true});
+document.addEventListener("keydown",function(){Sound.ensure();Sound.resume();});
+
+/* ===== КОНСТАНТЫ ===== */
+const CONDITIONS=["Идеальное","Хорошее","Царапины на корпусе","Треснут экран","Изношен, но рабочий"];
+const QUALITY=[1.0,0.9,0.8,0.55,0.65];
+const MODELS=[
+/* Apple: ориентир для исправного аппарата в хорошем состоянии, ₽ */
+{name:"iPhone SE (2020)",base:7000},{name:"iPhone XR",base:8000},{name:"iPhone 11",base:11000},{name:"iPhone 12",base:13000},{name:"iPhone 13",base:20000},{name:"iPhone Duo",base:190000,kind:"fold"},
+/* Samsung */
+{name:"Samsung Galaxy A05",base:5500},{name:"Samsung Galaxy A14",base:9000},{name:"Samsung Galaxy A54",base:14000},{name:"Samsung Galaxy S21",base:19000},{name:"Samsung Galaxy S23",base:24000},{name:"Samsung Galaxy Note 10",base:7000},{name:"Samsung Galaxy Z Flip 4",base:18000,kind:"fold"},
+/* Xiaomi, POCO и другие Android */
+{name:"Xiaomi Redmi 9A",base:3000},{name:"Xiaomi Redmi Note 12",base:8000},{name:"Xiaomi 13",base:25000},{name:"POCO X5 Pro",base:10000},{name:"Realme C55",base:7000},{name:"Honor X8",base:6000},{name:"HUAWEI nova Y61",base:5000},{name:"Tecno Spark 10",base:5000},{name:"Google Pixel 7",base:18000},{name:"Sony Xperia 5 III",base:12000},
+
+/* Ещё 30 реальных моделей с ориентировочной стоимостью на вторичном рынке, ₽ */
+{name:"iPhone 12 Pro",base:18000},
+{name:"iPhone 12 Pro Max",base:21000},
+{name:"iPhone 13 mini",base:14500},
+{name:"iPhone 13 Pro",base:25000},
+{name:"iPhone 13 Pro Max",base:30000},
+{name:"iPhone 14",base:20000},
+{name:"iPhone 14 Pro",base:32000},
+{name:"iPhone 14 Pro Max",base:34000},
+{name:"iPhone 15",base:34000},
+{name:"iPhone 15 Pro",base:47000},
+{name:"iPhone 15 Pro Max",base:52000},
+{name:"iPhone 16",base:43000},
+{name:"iPhone 16 Pro",base:57000},
+{name:"iPhone 16 Pro Max",base:65000},
+{name:"Samsung Galaxy A32",base:5000},
+{name:"Samsung Galaxy A52s",base:8000},
+{name:"Samsung Galaxy A55",base:21000},
+{name:"Samsung Galaxy A56",base:23000},
+{name:"Samsung Galaxy S22",base:18000},
+{name:"Samsung Galaxy S22 Ultra",base:27000},
+{name:"Samsung Galaxy S23 FE",base:24000},
+{name:"Samsung Galaxy S24",base:30000},
+{name:"Samsung Galaxy S24 Ultra",base:51000},
+{name:"Samsung Galaxy S25",base:54000},
+{name:"Xiaomi Redmi Note 13",base:9000},
+{name:"POCO X6 Pro",base:13000},
+{name:"POCO X7 Pro",base:25000},
+{name:"Xiaomi 13T Pro",base:32000},
+{name:"OnePlus 12",base:34000},
+{name:"HONOR Magic6 Pro",base:32000},
+
+
+/* Ещё 40 смартфонов: ориентировочная цена исправного устройства, ₽ */
+{name:"iPhone 11 Pro",base:14000},
+{name:"iPhone 11 Pro Max",base:16000},
+{name:"iPhone 12 mini",base:12000},
+{name:"iPhone SE (2022)",base:11000},
+{name:"iPhone 14 Plus",base:28000},
+{name:"iPhone 15 Plus",base:40000},
+{name:"iPhone 16 Plus",base:54500},
+{name:"iPhone 16e",base:42000},
+{name:"iPhone 17",base:60000},
+{name:"iPhone 17 Pro",base:85000},
+{name:"Samsung Galaxy S20 FE",base:9000},
+{name:"Samsung Galaxy S21 FE",base:18000},
+{name:"Samsung Galaxy S21 Ultra",base:22000},
+{name:"Samsung Galaxy S22+",base:19000},
+{name:"Samsung Galaxy S23+",base:31000},
+{name:"Samsung Galaxy S23 Ultra",base:43000},
+{name:"Samsung Galaxy S24+",base:40000},
+{name:"Samsung Galaxy S24 FE",base:26000},
+{name:"Samsung Galaxy S25+",base:56000},
+{name:"Samsung Galaxy Z Fold5",base:43000},
+{name:"Xiaomi 14",base:30000},
+{name:"Xiaomi 14T",base:23000},
+{name:"Xiaomi 14T Pro",base:28000},
+{name:"Xiaomi Redmi Note 14",base:11000},
+{name:"Xiaomi Redmi Note 14 Pro",base:15000},
+{name:"Xiaomi Redmi Note 14 Pro+",base:19000},
+{name:"POCO F6",base:18000},
+{name:"POCO F7",base:25000},
+{name:"POCO X6",base:12000},
+{name:"POCO M6 Pro",base:9000},
+{name:"Google Pixel 8",base:24000},
+{name:"Google Pixel 8 Pro",base:30000},
+{name:"Google Pixel 8a",base:22000},
+{name:"Google Pixel 9",base:40000},
+{name:"Google Pixel 9 Pro",base:44000},
+{name:"Motorola Edge 50 Pro",base:22000},
+{name:"Motorola Razr 50",base:25000,kind:"fold"},
+{name:"Nothing Phone (2a)",base:18500},
+{name:"Nothing Phone (3a)",base:25000},
+{name:"OPPO Reno12 5G",base:16000},
+
+/* Реплика Samsung Galaxy S23 Ultra и кнопочные телефоны */
+{name:"Samsung Galaxy S23 Ultra (реплика)",base:2000,kind:"fake"},
+{name:"Nokia 105",base:1000,kind:"button"},
+{name:"Nokia 3310",base:1500,kind:"button"},
+{name:"Samsung E1200",base:1000,kind:"button"},
+{name:"BQ-2432 Tank",base:1200,kind:"button"},
+{name:"Vertex D514",base:1000,kind:"button"},
+{name:"Philips Xenium E181",base:1500,kind:"button"},
+
+/* Дополнительная коллекция: ещё 50 моделей */
+{name:"iPhone 8",base:4500},
+{name:"iPhone X",base:6500},
+{name:"iPhone XS",base:7500},
+{name:"iPhone XS Max",base:9000},
+{name:"iPhone  XR 128 ГБ",base:8500},
+{name:"iPhone 17 Pro Max",base:105000},
+{name:"Samsung Galaxy S10",base:6500},
+{name:"Samsung Galaxy S10+",base:8000},
+{name:"Samsung Galaxy S20",base:8500},
+{name:"Samsung Galaxy S20 Ultra",base:13000},
+{name:"Samsung Galaxy Note 20",base:11000},
+{name:"Samsung Galaxy Note 20 Ultra",base:16000},
+{name:"Samsung Galaxy Z Flip 5",base:26000,kind:"fold"},
+{name:"Samsung Galaxy Z Flip 6",base:39000,kind:"fold"},
+{name:"Samsung Galaxy Z Fold 4",base:33000,kind:"fold"},
+{name:"Samsung Galaxy Z Fold 6",base:65000,kind:"fold"},
+{name:"Xiaomi Redmi 10",base:4500},
+{name:"Xiaomi Redmi 12",base:6500},
+{name:"Xiaomi Redmi 13C",base:5500},
+{name:"Xiaomi Redmi Note 10 Pro",base:7500},
+{name:"Xiaomi Redmi Note 11",base:6000},
+{name:"Xiaomi Redmi Note 11 Pro",base:8500},
+{name:"Xiaomi Redmi Note 12 Pro",base:10500},
+{name:"Xiaomi Redmi Note 13 Pro",base:13500},
+{name:"Xiaomi 12",base:15000},
+{name:"Xiaomi 12T Pro",base:19000},
+{name:"Xiaomi 14 Ultra",base:52000},
+{name:"POCO F5",base:15000},
+{name:"POCO F5 Pro",base:18000},
+{name:"POCO X5",base:8500},
+{name:"Google Pixel 6",base:13000},
+{name:"Google Pixel 6 Pro",base:16000},
+{name:"Google Pixel 7a",base:16000},
+{name:"Google Pixel Fold",base:48000,kind:"fold"},
+{name:"OnePlus 10 Pro",base:19000},
+{name:"OnePlus 11",base:27000},
+{name:"OnePlus Nord 3",base:14000},
+{name:"HONOR 90",base:15000},
+{name:"HONOR X9b",base:14000},
+{name:"HONOR Magic5 Pro",base:26000},
+{name:"HUAWEI P30 Pro",base:9000},
+{name:"HUAWEI P40 Pro",base:13000},
+{name:"HUAWEI Mate 40 Pro",base:16000},
+{name:"OPPO Find X5 Pro",base:20000},
+{name:"OPPO Reno 10",base:14000},
+{name:"Vivo V29",base:15000},
+{name:"Vivo X90 Pro",base:26000},
+{name:"Sony Xperia 1 IV",base:22000},
+{name:"ASUS ROG Phone 6",base:25000},
+{name:"ASUS Zenfone 10",base:28000},
+{name:"Nothing Phone (2)",base:21000}
+];
+const SELLERS=[
+"Дядя Ашот","Аноним с Авито","Студент перед сессией","Бабушка (телефон внучки)","Странный тип в капюшоне","Курьер, срочно нужны деньги",
+"Мастер из сервиса","Молодой папа","Коллекционер техники","Таксист на смене","Переезжающий сосед","Фотограф-фрилансер",
+"Менеджер в командировке","Геймер после апгрейда","Пенсионер-радиолюбитель","Предприниматель на бегу"
+];
+const BUYERS=[
+"Витёк с района","Осторожный Макс","Тётя Люба","Серёга-барыга","Настя с Авито","Анонимный покупатель","Школьник с накопками",
+"Мастер по ремонту","Мама двоих детей","Офисный прагматик","Коллекционер","Геймер","Студент-айтишник",
+"Таксист","Фанат фотографии","Покупатель-торопыга","Торгаш","Проверяющий дотошно","Подарок к празднику"
+];
+const SELLER_STYLES={
+"Дядя Ашот":{greet:["Здарова, брат! Да, продаю","Салют! По телефону пишешь?"],tell:["{phone}, {cond}. {charge}. {extras}."],deadReply:["Аккум сдох, на зарядку поставь"],askLast:["Последняя — {ask}"],whyExpensive:["Он же как новый!"],lowball:["Мало, брат. Скину до {ask}"],final:["Всё, крайняя цена {ask}"],accept:["По рукам"],acceptLow:["Ладно, уговорил"],inspectReply:["Смотри, всё живое"],wait:["Жду"],sold:["По рукам!"],noMoney:["У тебя ж денег нет 🙂"],bye:["Удачи"]},
+"Аноним с Авито":{greet:["Здравствуйте"],tell:["{phone}, {cond}. {charge}. {extras}."],deadReply:["Телефон разряжен"],askLast:["Цена окончательная: {ask}"],whyExpensive:["Цена соответствует"],lowball:["Максимум {ask}"],final:["{ask} и ни рублём меньше"],accept:["Договорились"],acceptLow:["Согласен"],inspectReply:["Смотрите"],wait:["Адрес скинул"],sold:["Сделка состоялась"],noMoney:["Средств недостаточно"],bye:["Всего доброго"]},
+"Студент перед сессией":{greet:["Привет! На связи 😅"],tell:["{phone}! {cond} 😅 {charge}"],deadReply:["Забыл зарядить 😅"],askLast:["{ask} — последний прайс 😩"],whyExpensive:["Он топчик!"],lowball:["Ну ок, {ask} 😅"],final:["{ask}, умоляю"],accept:["Ура!"],acceptLow:["Ладно, бери 😩"],inspectReply:["Гляди, всё чётко"],wait:["После пар"],sold:["Спасибо!"],noMoney:["Эх, никак"],bye:["Удачи!"]},
+"Бабушка (телефон внучки)":{greet:["Здравствуйте, милок!"],tell:["Внучка оставила — {phone}, {cond}. {charge}"],deadReply:["Ой, не заряжен, милок"],askLast:["{ask} — крайняя цена"],whyExpensive:["Он же совсем новый!"],lowball:["Ну пусть {ask}"],final:["Больше {ask} не уступлю"],accept:["Бери, милок"],acceptLow:["Ну ладно, бог с тобой"],inspectReply:["Смотри, целенькое"],wait:["Приезжай"],sold:["Спасибо, милый!"],noMoney:["Приходи с денежкой"],bye:["Всего доброго!"]},
+"Странный тип в капюшоне":{greet:["На связи"],tell:["{phone}, {cond}. {charge}. {extras}."],deadReply:["Не включён"],askLast:["{ask}. Последнее"],whyExpensive:["Цена обоснована"],lowball:["Нет. {ask}"],final:["{ask}. Финал"],accept:["Принято"],acceptLow:["...ладно"],inspectReply:["Смотри"],wait:["Жду"],sold:["Забирай"],noMoney:["Без денег не приходи"],bye:["Конец связи"]},
+"Курьер, срочно нужны деньги":{greet:["Здравствуйте! Слушаю"],tell:["{phone}, {cond}. {charge}"],deadReply:["Разряжен, простите"],askLast:["{ask} — крайняя"],whyExpensive:["Деньги завтра нужны"],lowball:["{ask}, срочно"],final:["{ask}, простите"],accept:["Слава богу!"],acceptLow:["Беру, надо"],inspectReply:["Смотрите, быстро"],wait:["После семи"],sold:["Спасибо!"],noMoney:["Эх, буду искать"],bye:["Удачи"]},
+"Мастер из сервиса":{greet:["Добрый день. Аппарат ещё продаётся?"],tell:["Модель {phone}, состояние: {cond}. {charge}"],deadReply:["Аккумулятор разряжен, проверю позже"],askLast:["Назовите окончательную цену: {ask}"],whyExpensive:["За эти деньги есть варианты лучше"],lowball:["Могу предложить {ask}, учитывая состояние"],final:["Мой предел — {ask}"],accept:["Подходит"],acceptLow:["Согласен, забираю"],inspectReply:["Дайте спокойно проверить экран и разъёмы"],wait:["Напишите, когда будете готовы"],sold:["Договорились"],noMoney:["Сейчас такой суммы нет"],bye:["Удачных продаж"]},
+"Молодой папа":{greet:["Здравствуйте! Да, телефон ещё продаётся"],tell:["{phone}, {cond}. {charge}"],deadReply:["Ой, не включается? Тогда сначала зарядим"],askLast:["А дешевле никак? {ask}"],whyExpensive:["Для ребёнка дороговато выходит"],lowball:["Могу забрать за {ask}"],final:["Больше {ask} семейный бюджет не позволяет"],accept:["Берём, спасибо"],acceptLow:["Ладно, договорились"],inspectReply:["Главное, чтобы камера и связь работали"],wait:["После работы подъеду"],sold:["Спасибо, выручили"],noMoney:["Надо согласовать дома"],bye:["Хорошего дня"]},
+"Коллекционер техники":{greet:["Приветствую. Да, экземпляр ещё в продаже"],tell:["{phone}. Состояние: {cond}. {charge}"],deadReply:["Без проверки питания не обойтись"],askLast:["Интересно. Финальная цена {ask}?"],whyExpensive:["Для этой модели цена завышена"],lowball:["Предложу {ask}, если комплект полный"],final:["Готов отдать {ask}"],accept:["Забираю в коллекцию"],acceptLow:["Сойдёмся на этом"],inspectReply:["Проверю корпус, маркировку и комплект"],wait:["Дайте время подумать"],sold:["Отличное пополнение"],noMoney:["Сейчас бюджет занят другим лотом"],bye:["До новых встреч"]},
+"Таксист на смене":{greet:["Здорово, быстро продашь?"],tell:["{phone}, {cond}. {charge}"],deadReply:["Мне рабочий нужен, без зарядки никак"],askLast:["Сколько по последней? {ask}"],whyExpensive:["За смену столько не заработать"],lowball:["Заберу за {ask}, прямо сейчас"],final:["{ask}, и я выезжаю"],accept:["Погнали"],acceptLow:["Ладно, беру"],inspectReply:["Проверю звонки и навигацию"],wait:["Освобожусь через час"],sold:["Спасибо, удачи на дорогах"],noMoney:["Касса пока пустая"],bye:["На связи"]},
+"Переезжающий сосед":{greet:["Привет! Да, ещё продаю, пока не переехал"],tell:["Продаю {phone}, {cond}. {charge}"],deadReply:["После переезда зарядка где-то затерялась"],askLast:["Может, уступишь? {ask}"],whyExpensive:["Мне бы побыстрее продать"],lowball:["Забирай за {ask} без долгих встреч"],final:["Ниже {ask} уже не хочу"],accept:["Отлично, договорились"],acceptLow:["Хорошо, пусть будет так"],inspectReply:["Смотри, всё как написал"],wait:["Буду дома вечером"],sold:["Спасибо, что быстро забрал"],noMoney:["Тогда подожду другого"],bye:["Увидимся"]},
+"Фотограф-фрилансер":{greet:["Здравствуйте! Да, телефон ещё продаётся"],tell:["{phone}, {cond}. {charge}"],deadReply:["Без заряда камеру не проверить"],askLast:["Если камера без дефектов, {ask}?"],whyExpensive:["За такую цену уже смотрю флагманы"],lowball:["Предлагаю {ask} после проверки камеры"],final:["Мой максимум {ask}"],accept:["Подходит, беру"],acceptLow:["Согласен"],inspectReply:["Проверю фокус, стабилизацию и объективы"],wait:["Напишите ближе к вечеру"],sold:["Спасибо, отличных кадров"],noMoney:["Пока не укладываюсь"],bye:["Хорошего света"]},
+"Менеджер в командировке":{greet:["Добрый день. Да, объявление актуально"],tell:["{phone}, {cond}. {charge}"],deadReply:["Поставлю на зарядку и вернусь"],askLast:["Подскажите финальную стоимость: {ask}"],whyExpensive:["Нужно уложиться в лимит расходов"],lowball:["Могу перевести {ask} сегодня"],final:["Утверждённый бюджет — {ask}"],accept:["Согласовано"],acceptLow:["Хорошо, оформим"],inspectReply:["Проверю документы и состояние"],wait:["Буду на месте после 18:00"],sold:["Благодарю за оперативность"],noMoney:["Платёж сейчас не проходит"],bye:["Всего доброго"]},
+"Геймер после апгрейда":{greet:["Йо, да, ещё продаю"],tell:["{phone}, {cond}. {charge}"],deadReply:["Без питания тест не запустить"],askLast:["Какой прайс на финише? {ask}"],whyExpensive:["За эти деньги лучше взять модель мощнее"],lowball:["Мой оффер {ask}, заберу сегодня"],final:["{ask}, дальше не потяну"],accept:["Залетаю, беру"],acceptLow:["Окей, по рукам"],inspectReply:["Проверю нагрев, экран и производительность"],wait:["После катки отвечу"],sold:["Красава, спасибо"],noMoney:["Баланс ушёл на апгрейд ПК"],bye:["Удачи, GG"]},
+"Пенсионер-радиолюбитель":{greet:["Здравствуйте, молодой человек"],tell:["Телефон {phone}, состояние {cond}. {charge}"],deadReply:["Надо дать аккумулятору немного времени"],askLast:["А окончательная цена какая, {ask}?"],whyExpensive:["Для меня это существенная сумма"],lowball:["Предлагаю честные {ask}"],final:["Больше {ask} не могу предложить"],accept:["Договорились, благодарю"],acceptLow:["Пусть будет по-вашему"],inspectReply:["Проверю звук, кнопки и зарядку"],wait:["Позвоню завтра"],sold:["Спасибо за терпение"],noMoney:["Пенсию ещё не получил"],bye:["Здоровья вам"]},
+"Предприниматель на бегу":{greet:["Добрый. Да, телефон ещё в продаже"],tell:["{phone}, {cond}. {charge}"],deadReply:["Поставь заряжаться, вернусь к вопросу"],askLast:["Финальная цена? {ask}"],whyExpensive:["Маржа не сходится"],lowball:["Закрываемся на {ask}"],final:["{ask}, предложение действует сейчас"],accept:["Закрыли вопрос"],acceptLow:["Принимаю"],inspectReply:["Быстро проверю основные функции"],wait:["Ответь до обеда"],sold:["Оперативно, спасибо"],noMoney:["Платёж завис"],bye:["Удачи в делах"]}};
+const BUYER_STYLES={
+"Витёк с района":{greet:["Здарова! Телефон в наличии?"],askPrice:["Сколько хочешь?"],tooExpensive:["Дороговато"],maxOffer:["Максимум {sum}"],howMuch:["Ты называй"],accept:["Чётко"],deal:["Спасибо!"],refuse:["Пас"],bye:["До связи"]},
+"Осторожный Макс":{greet:["Здравствуйте. Актуально?"],askPrice:["Какая цена?"],tooExpensive:["Дороговато"],maxOffer:["Мой максимум {sum}"],howMuch:["Озвучьте сами"],accept:["Согласен"],deal:["Спасибо"],refuse:["Не по бюджету"],bye:["Всего доброго"]},
+"Тётя Люба":{greet:["Здравствуйте, солнышко!"],askPrice:["Почём?"],tooExpensive:["Дорого-то как"],maxOffer:["Больше {sum} нет"],howMuch:["Ты скажи"],accept:["Спасибо, милый!"],deal:["Договорились"],refuse:["Поищу подешевле"],bye:["Всего доброго"]},
+"Серёга-барыга":{greet:["Актуален?"],askPrice:["Последнюю цену"],tooExpensive:["Много хочешь"],maxOffer:["{sum} и точка"],howMuch:["Давай цифру"],accept:["Гуд"],deal:["Работаем"],refuse:["Не интересно"],bye:["Удачи"]},
+"Настя с Авито":{greet:["Привееет! 💕"],askPrice:["Сколько хотите?"],tooExpensive:["Дороговато 🙈"],maxOffer:["Максимум {sum} 🙏"],howMuch:["Не умею торговаться 😅"],accept:["Беру! 💕"],deal:["Спасибо! 😊"],refuse:["Поищу ещё"],bye:["Хорошего дня!"]},
+"Анонимный покупатель":{greet:["Актуально?"],askPrice:["Цена?"],tooExpensive:["Дорого"],maxOffer:["{sum}. Финально"],howMuch:["Ваша цена?"],accept:["Беру"],deal:["Сделка"],refuse:["Пас"],bye:["До связи"]},
+"Школьник с накопками":{greet:["Здарова, бро! 👀"],askPrice:["Сколько хочешь?"],tooExpensive:["Дорогооо 😭"],maxOffer:["{sum} накоплено 😅"],howMuch:["Я не шарю 😅"],accept:["Ура!! 🙌"],deal:["Спасибо!"],refuse:["Жалко 😔"],bye:["Пока!"]},
+"Мастер по ремонту":{greet:["Здравствуйте. Телефон ещё доступен?"],askPrice:["Сколько просите?"],tooExpensive:["Для такого состояния дороговато"],maxOffer:["Могу дать {sum}, ремонт учитываю"],howMuch:["Назовите вашу цену"],accept:["Подходит"],deal:["Удачной сделки"],refuse:["Не возьму, риски высокие"],bye:["Всего доброго"]},
+"Мама двоих детей":{greet:["Здравствуйте! Ищу телефон на замену"],askPrice:["Сколько будет стоить?"],tooExpensive:["Немного выше моего бюджета"],maxOffer:["Есть только {sum}"],howMuch:["А сколько вы готовы уступить?"],accept:["Хорошо, беру"],deal:["Спасибо большое"],refuse:["Пока не потяну"],bye:["До свидания"]},
+"Офисный прагматик":{greet:["Добрый день. Объявление актуально?"],askPrice:["Уточните цену"],tooExpensive:["Не соответствует рынку"],maxOffer:["Моё предложение: {sum}"],howMuch:["Какова ваша минимальная цена?"],accept:["Согласен"],deal:["Сделка закрыта"],refuse:["Не укладывается в бюджет"],bye:["Хорошего дня"]},
+"Коллекционер":{greet:["Привет. Ищу эту модель в коллекцию"],askPrice:["Сколько хотите за экземпляр?"],tooExpensive:["Для такого состояния дороговато"],maxOffer:["Предложу {sum} с учётом состояния"],howMuch:["Какую сумму рассматриваете?"],accept:["Забираю"],deal:["Спасибо, давно искал"],refuse:["Поищу экземпляр получше"],bye:["Удачи"]},
+"Геймер":{greet:["Йо, аппарат ещё свободен?"],askPrice:["Прайс какой?"],tooExpensive:["За эти деньги невыгодно"],maxOffer:["Могу кинуть {sum}"],howMuch:["Давай свой лучший оффер"],accept:["Залетаю"],deal:["GG, спасибо"],refuse:["Пасс, не мой вариант"],bye:["Пока"]},
+"Студент-айтишник":{greet:["Здравствуйте! Ещё продаёте?"],askPrice:["Сколько стоит?"],tooExpensive:["Чуть выше, чем рассчитывал"],maxOffer:["Мой студенческий максимум {sum}"],howMuch:["Может, договоримся дешевле?"],accept:["Договорились"],deal:["Спасибо!"],refuse:["Подожду стипендию"],bye:["Удачи"]},
+"Таксист":{greet:["Здорово, телефон есть?"],askPrice:["Почём отдаёшь?"],tooExpensive:["Дороговато для рабочего телефона"],maxOffer:["Заберу за {sum} сегодня"],howMuch:["Сколько скинешь?"],accept:["Беру, некогда тянуть"],deal:["Спасибо, выручил"],refuse:["Поищу другой"],bye:["На связи"]},
+"Фанат фотографии":{greet:["Добрый день! Камера в порядке?"],askPrice:["Какая цена?"],tooExpensive:["За эти деньги камера должна быть идеальной"],maxOffer:["Готов предложить {sum}"],howMuch:["Что по нижней границе?"],accept:["Отлично, беру"],deal:["Спасибо, проверю при встрече"],refuse:["Не подходит по бюджету"],bye:["Хорошего дня"]},
+"Покупатель-торопыга":{greet:["Привет! Могу забрать прямо сейчас"],askPrice:["Цена? Быстро"],tooExpensive:["Дорого"],maxOffer:["Есть {sum}, решаем?"],howMuch:["Сколько минимум?"],accept:["Погнали"],deal:["Всё, спасибо"],refuse:["Тогда не успеваю"],bye:["Пока"]},
+"Торгаш":{greet:["Здорово. Потолкуем по цене?"],askPrice:["Почём отдаёшь?"],tooExpensive:["Ты рынок видел?"],maxOffer:["{sum}, и оба довольны"],howMuch:["Давай уступай"],accept:["По рукам"],deal:["Работаем"],refuse:["Не срослось"],bye:["Бывай"]},
+"Проверяющий дотошно":{greet:["Здравствуйте. Сначала отвечу на пару вопросов"],askPrice:["Цена и что по дефектам?"],tooExpensive:["При таком состоянии цена завышена"],maxOffer:["После проверки предложу {sum}"],howMuch:["Сначала хочу понять состояние"],accept:["Условия устраивают"],deal:["Спасибо, всё зафиксировали"],refuse:["Есть сомнения, откажусь"],bye:["До свидания"]},
+"Подарок к празднику":{greet:["Здравствуйте! Подбираю телефон в подарок"],askPrice:["Сколько хотите?"],tooExpensive:["Нужно ещё оставить деньги на подарок"],maxOffer:["Могу предложить {sum}"],howMuch:["Есть небольшой торг?"],accept:["Беру, спасибо"],deal:["Надеюсь, понравится!"],refuse:["Поищу вариант подешевле"],bye:["Хорошего дня"]}};
+const INSPECT=[{screen:"Без дефектов",btnScreen:"Цел",body:"Как из коробки"},{screen:"Микроцарапины",btnScreen:"Лёгкие потёртости",body:"Почти нет"},{screen:"Царапин нет",btnScreen:"Клавиши залоснены",body:"Заметные царапины"},{screen:"Трещина в углу",btnScreen:"Трещина",body:"Скол на рамке"},{screen:"Потёртости, без трещин",btnScreen:"Клавиши потёрты",body:"Заметный износ корпуса"}];
+const WALLPAPERS=[{name:"Закат",css:"linear-gradient(160deg,#1a2a4a,#3a1a5a,#5a1a3a)"},{name:"Ночь",css:"linear-gradient(180deg,#050510,#101030,#1a1a40)"},{name:"Изумруд",css:"linear-gradient(160deg,#0a2a1a,#1a5a3a)"},{name:"Огонь",css:"linear-gradient(160deg,#3a0a0a,#b04a10)"},{name:"Мятный",css:"linear-gradient(160deg,#0a3a3a,#2a9a8a)"},{name:"Графит",css:"linear-gradient(160deg,#1a1a1e,#42424e)"},{name:"Розовый",css:"linear-gradient(160deg,#3a0a2a,#b03a8a)"},{name:"Деньги",css:"linear-gradient(160deg,#0a2a0a,#2a7a2a)"}];
+const START_MONEY=30000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
+const recentSellerNames=[],recentBuyerNames=[];
+function pickNpc(list,recent){
+  const fresh=list.filter(name=>!recent.includes(name));
+  const pool=fresh.length?fresh:list;
+  const chosen=rnd(pool);
+  recent.push(chosen);
+  if(recent.length>Math.min(7,list.length-1))recent.shift();
+  return chosen;
+}
+const REPAIR_TIME={2:30000,3:60000,4:45000};
+const REPAIR_COST_SHARE=0.4;
+let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="shop",inspectResume=null,nextPhoneId=1,priceModalPhoneId=null,autoUpdateTimer=null,autoUpdateAt=0;
+
+let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
+let market={label:"Обычный спрос",factor:1,updatedAt:0};
+const ACHIEVEMENTS=[
+ {id:"first",name:"Первая сделка",test:b=>b.deals>=1},
+ {id:"five",name:"Опытный продавец",test:b=>b.deals>=5},
+ {id:"ten",name:"Десять сделок",test:b=>b.deals>=10},
+ {id:"profit",name:"Первая прибыль",test:b=>b.totalProfit>=5000},
+ {id:"big",name:"Крупная сделка",test:b=>b.bestProfit>=10000},
+ {id:"rep",name:"Хорошая репутация",test:b=>b.reputation>=50},
+ {id:"pro",name:"Профи рынка",test:b=>b.reputation>=100&&b.deals>=25}
+];
+function dayStamp(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function ensureDailyTask(){const today=dayStamp();if(business.dayKey!==today){business.dayKey=today;business.dailySales=0}}
+function businessLevel(){return 1+Math.floor(Math.max(0,business.reputation)/25)}
+function updateBusinessUI(){
+ ensureDailyTask();
+ const level=businessLevel(),progress=(business.reputation%25)/25*100;
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ set("business-level","Уровень "+level);set("business-reputation",business.reputation);
+ set("business-deals",business.deals);set("business-profit",fmt(business.totalProfit));
+ const fill=document.getElementById("business-progress-fill");if(fill)fill.style.width=progress+"%";
+ const task=document.getElementById("business-task");
+ if(task)task.textContent=business.dailySales>=3?"✅ Ежедневное задание выполнено! Награда получена.":"🎯 Задание дня: заключи 3 продажи. Выполнено: "+business.dailySales+"/3 · Награда: 1 500 ₽ и +5 репутации";
+ const badges=document.getElementById("business-achievements");
+ if(badges)badges.innerHTML=ACHIEVEMENTS.map(a=>'<span class="'+(business.achievements.includes(a.id)?"unlocked":"")+'">'+(business.achievements.includes(a.id)?"🏆 ":"🔒 ")+a.name+"</span>").join("");
+ const ev=document.getElementById("market-event");if(ev)ev.textContent="📈 Рынок: "+market.label;
+}
+function checkAchievements(){
+ ACHIEVEMENTS.forEach(a=>{if(!business.achievements.includes(a.id)&&a.test(business)){business.achievements.push(a.id);toast("🏆 Достижение: "+a.name)}});
+}
+function registerSale(profit){
+ ensureDailyTask();
+ business.deals++;business.totalProfit+=profit;business.bestProfit=Math.max(business.bestProfit,profit);
+ business.reputation=Math.max(0,business.reputation+(profit>=0?3:1));business.dailySales++;
+ if(business.dailySales===3){money+=1500;business.reputation+=5;toast("🎯 Задание выполнено: +1 500 ₽ и +5 репутации")}
+ checkAchievements();
+}
+function refreshMarket(){
+ const events=[
+  {label:"Покупательский спрос вырос",factor:1.08},
+  {label:"Покупатели торгуются активнее",factor:.94},
+  {label:"Сезон подарков — спрос высокий",factor:1.12},
+  {label:"Рынок спокойный",factor:1},
+  {label:"Предложений много — спрос немного ниже",factor:.96}
+ ];
+ market={...events[Math.floor(Math.random()*events.length)],updatedAt:Date.now()};
+}
+
+let settings={nav:"gesture",wallpaper:0,sound:true};
+try{const s=JSON.parse(Storage.get("perekup_settings"));if(s&&typeof s==="object")settings={...settings,...s}}catch(e){}
+
+function saveSettings(){try{Storage.set("perekup_settings",JSON.stringify(settings))}catch(e){console.warn("saveSettings failed",e)}}
+
+/* ===== SAVE/LOAD ===== */
+let saveTimer=null;
+function saveGame(){
+if(saveTimer){clearTimeout(saveTimer);saveTimer=null}
+try{
+Storage.set("perekup_save",JSON.stringify({
+v:3,
+money:money,
+shop:shop,
+stock:stock,
+business:business,
+market:market,
+currentTab:currentTab,
+autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL)
+}));
+}catch(e){console.warn("saveGame failed",e)}
+}
+function scheduleSave(){
+if(saveTimer)return;
+saveTimer=setTimeout(function(){saveTimer=null;saveGame()},150);
+}
+
+function loadGame(){
+try{
+const raw=Storage.get("perekup_save");
+if(!raw)return false;
+const s=JSON.parse(raw);
+if(!s||typeof s!=="object")return false;
+money=(typeof s.money==="number"&&isFinite(s.money))?s.money:START_MONEY;
+if(s.business&&typeof s.business==="object"){
+const b=s.business;
+business={
+reputation:Number.isFinite(b.reputation)?Math.max(0,Math.floor(b.reputation)):0,
+deals:Number.isFinite(b.deals)?Math.max(0,Math.floor(b.deals)):0,
+totalProfit:Number.isFinite(b.totalProfit)?b.totalProfit:0,
+bestProfit:Number.isFinite(b.bestProfit)?Math.max(0,b.bestProfit):0,
+dayKey:typeof b.dayKey==="string"?b.dayKey:"",
+dailySales:Number.isFinite(b.dailySales)?Math.max(0,Math.min(3,Math.floor(b.dailySales))):0,
+achievements:Array.isArray(b.achievements)?b.achievements.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)):[]
+};
+}
+if(s.market&&typeof s.market==="object"){
+const m=s.market;
+market={
+label:typeof m.label==="string"&&m.label.length<100?m.label:"Обычный спрос",
+factor:Number.isFinite(m.factor)?Math.max(0.8,Math.min(1.2,m.factor)):1,
+updatedAt:Number.isFinite(m.updatedAt)?m.updatedAt:0
+};
+}
+ensureDailyTask();
+shop=(Array.isArray(s.shop)?s.shop:[]).filter(function(p){return p&&typeof p==="object"});
+stock=(Array.isArray(s.stock)?s.stock:[]).filter(function(p){return p&&typeof p==="object"});
+currentTab=["shop","stock","sell"].includes(s.currentTab)?s.currentTab:"shop";
+if(typeof s.autoUpdateAt==="number"&&isFinite(s.autoUpdateAt))autoUpdateAt=s.autoUpdateAt;
+let m=0;
+[...shop,...stock].forEach(function(p){if(typeof p.id==="number"&&p.id>m)m=p.id});
+nextPhoneId=m+1;
+[...shop,...stock].forEach(function(p){
+if(typeof p.id!=="number")p.id=nextPhoneId++;
+if(typeof p.condIdx!=="number"||p.condIdx<0||p.condIdx>=CONDITIONS.length)p.condIdx=1;
+if(!p.cond)p.cond=CONDITIONS[p.condIdx];
+if(typeof p.kind!=="string")p.kind="smart";
+if(typeof p.waiting!=="boolean")p.waiting=false;
+if(typeof p.waitEnd!=="number")p.waitEnd=0;
+if(p.buyer===undefined)p.buyer=null;
+if(typeof p.chargingAt!=="number")p.chargingAt=0;
+if(typeof p.repairEnd!=="number")p.repairEnd=0;
+if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
+if(p.adPrice===undefined)p.adPrice=null;
+});
+return true;
+}catch(e){console.warn("loadGame failed",e);return false}
+}
+
+function flushSave(){try{saveGame()}catch(e){}}
+window.addEventListener("pagehide",flushSave);
+window.addEventListener("beforeunload",flushSave);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushSave()});
+
+/* ===== УТИЛИТЫ ===== */
+function fmt(n){return n.toLocaleString("ru-RU")+" ₽"}
+function pct(n,r){return Math.max(1,Math.round(n*r/10)*10)}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}function between(a,b){return Math.round(a+Math.random()*(b-a))}
+function tpl(s,m){return s.replace(/\{(\w+)\}/g,(x,k)=>m[k]!==undefined?m[k]:x)}
+function findStock(id){return stock.find(p=>p.id===id)}
+function roundRectPath(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
+function drawPhone(c,x,y,w,h,bodyColor,screenColor,eyesType){
+const r=Math.min(w,h)*0.22;
+c.fillStyle="rgba(0,0,0,0.35)";roundRectPath(c,x+2,y+2,w,h,r);c.fill();
+c.fillStyle=bodyColor;roundRectPath(c,x,y,w,h,r);c.fill();
+const pad=Math.max(2,w*0.09),sr=Math.min(w,h)*0.12;
+c.fillStyle=screenColor;roundRectPath(c,x+pad,y+pad,w-pad*2,h-pad*2,sr);c.fill();
+const nw=w*0.35,nh=Math.max(2,h*0.055);
+c.fillStyle="rgba(0,0,0,0.9)";roundRectPath(c,x+w/2-nw/2,y+pad+Math.max(1,h*0.04),nw,nh,nh/2);c.fill();
+const barW=w*0.4,barH=Math.max(1.5,h*0.035);
+c.fillStyle="rgba(255,255,255,0.5)";roundRectPath(c,x+w/2-barW/2,y+h-pad-barH-Math.max(1,h*0.04),barW,barH,barH/2);c.fill();
+const eyeY=y+h*0.4,eyeR=Math.max(1.5,w*0.09),eyeGap=w*0.18;
+if(eyesType==="happy"){
+c.fillStyle="#fff";c.beginPath();c.arc(x+w/2-eyeGap,eyeY,eyeR,0,Math.PI*2);c.arc(x+w/2+eyeGap,eyeY,eyeR,0,Math.PI*2);c.fill();
+c.fillStyle="#000";c.beginPath();c.arc(x+w/2-eyeGap,eyeY+eyeR*0.15,eyeR*0.55,0,Math.PI*2);c.arc(x+w/2+eyeGap,eyeY+eyeR*0.15,eyeR*0.55,0,Math.PI*2);c.fill();
+}else if(eyesType==="angry"){
+c.strokeStyle="#ff6b6b";c.lineWidth=Math.max(1.5,w*0.05);c.lineCap="round";
+const e1=x+w/2-eyeGap,e2=x+w/2+eyeGap;
+c.beginPath();
+c.moveTo(e1-eyeR,eyeY-eyeR);c.lineTo(e1+eyeR,eyeY+eyeR);
+c.moveTo(e1+eyeR,eyeY-eyeR);c.lineTo(e1-eyeR,eyeY+eyeR);
+c.moveTo(e2-eyeR,eyeY-eyeR);c.lineTo(e2+eyeR,eyeY+eyeR);
+c.moveTo(e2+eyeR,eyeY-eyeR);c.lineTo(e2-eyeR,eyeY+eyeR);
+c.stroke();}}
+
+function randomPhone(){
+const m=rnd(MODELS),ci=Math.floor(Math.random()*CONDITIONS.length),wear=QUALITY[ci],kind=m.kind||"smart";
+const fair=Math.round(m.base*wear/100)*100;
+const isDummy=kind!=="button"&&Math.random()<DUMMY_CHANCE;
+const dead=isDummy?true:Math.random()<DEAD_CHANCE;
+const battery=between(kind==="button"?80:kind==="fake"?60:72,100);
+const memory=kind==="button"?"—":rnd(["64 ГБ","128 ГБ","256 ГБ","512 ГБ"]);
+const colors=kind==="button"?["Чёрный","Синий"]:["Чёрный","Белый","Серый","Синий","Зелёный","Фиолетовый","Золотой"];
+const icloudLocked=kind!=="button"&&kind!=="fake"&&!isDummy&&Math.random()<0.025;
+const stolen=kind!=="button"&&kind!=="fake"&&!isDummy&&!icloudLocked&&Math.random()<0.025;
+const repaired=kind!=="button"&&ci>=2&&Math.random()<0.22;
+const real=Math.round(fair*(0.94+Math.random()*0.12)/100)*100;
+return{id:nextPhoneId++,name:m.name,cond:CONDITIONS[ci],condIdx:ci,kind,fair,
+ask:Math.round(real*(0.88+Math.random()*0.30)/100)*100,real,
+seller:pickNpc(SELLERS,recentSellerNames),stolen,icloudLocked,battery,memory,
+color:rnd(colors),box:Math.random()<0.38,receipt:Math.random()<0.24,repaired,
+isDummy,dead,revealed:false,chargingAt:0,waiting:false,waitEnd:0,buyer:null,
+adPrice:null,repairEnd:0,listedAt:Date.now()};
+}
+function randomPhoneForBalance(){
+ if(money<10)return null;
+ const minPrice=Math.max(1,Math.floor(money*.03));
+ const maxPrice=Math.floor(money*.95);
+ for(let i=0;i<150;i++){
+  const p=randomPhone();
+  if(p.ask<=maxPrice&&p.ask>=minPrice)return p;
+ }
+ // Не подменяем реальную цену искусственно заниженной: если подходящего
+ // объявления нет, магазин покажет пустое состояние вместо фиктивной сделки.
+ return null;
+}
+function kindTag(p){if(p.kind==="button")return"кнопочный · ";if(p.kind==="fold")return"складной · ";if(p.kind==="fake")return"реплика? · ";return""}
+
+/* ===== АВТООБНОВЛЕНИЕ / РЕСТОК ===== */
+function startAutoUpdate(){
+if(autoUpdateTimer)clearTimeout(autoUpdateTimer);
+if(!autoUpdateAt)autoUpdateAt=Date.now()+AUTO_UPDATE_INTERVAL;
+const d=Math.max(100,autoUpdateAt-Date.now());
+autoUpdateTimer=setTimeout(function(){
+const didRestock=restock(true);
+if(didRestock&&currentApp==="perekupapp")toast("Объявления обновлены");
+},d);
+}
+
+function restock(isAuto){
+if(isAuto&&deal&&deal.type==="buy"){autoUpdateAt=Date.now()+60000;startAutoUpdate();return false}
+if(!isAuto){
+const cost=Math.floor(money*0.30);
+if(cost<10){autoUpdateAt=Date.now()+AUTO_UPDATE_INTERVAL;startAutoUpdate();toast("Недостаточно денег");return false}
+money-=cost;toast(`Обновлены за ${fmt(cost)}`);Sound.tap();
+}
+shop=Array.from({length:5},randomPhoneForBalance).filter(Boolean);
+refreshMarket();
+autoUpdateAt=Date.now()+AUTO_UPDATE_INTERVAL;
+startAutoUpdate();
+render();
+return true;
+}
+
+function openRestockConfirm(){const cost=Math.floor(money*0.30);if(cost<10){toast("Недостаточно денег");return}Sound.tap();document.getElementById("restock-modal-text").textContent=`Стоимость: ${fmt(cost)}. Текущие объявления будут заменены.`;document.getElementById("restock-modal").classList.add("open")}
+function closeRestockConfirm(){document.getElementById("restock-modal").classList.remove("open")}
+function confirmRestock(){closeRestockConfirm();restock(false)}
+
+let restockTimerInterval=null;
+function startRestockTimerTick(){
+if(restockTimerInterval)clearInterval(restockTimerInterval);
+restockTimerInterval=setInterval(function(){
+const el=document.getElementById("restock-timer");
+if(!el)return;
+const s=Math.max(0,Math.ceil((autoUpdateAt-Date.now())/1000));
+el.textContent=autoUpdateTimer?`Авто через ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+},1000);
+}
+
+/* ===== СБРОС ===== */
+function openResetConfirm(){Sound.tap();document.getElementById("reset-modal").classList.add("open")}
+function closeResetConfirm(){document.getElementById("reset-modal").classList.remove("open")}
+function doReset(){
+closeResetConfirm();
+if(document.getElementById("deal-screen").classList.contains("open"))closeChat();
+closeInspect();
+money=START_MONEY;
+stock=[];
+deal=null;
+business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
+market={label:"Обычный спрос",factor:1,updatedAt:Date.now()};
+currentTab="shop";
+autoUpdateAt=0;
+restock(true);
+goHome();
+toast("Сброшено");
+Sound.error();
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+function openApp(id,tab){
+Sound.tap();
+currentApp=id;
+document.getElementById("home").classList.add("hidden");
+document.querySelectorAll(".app").forEach(a=>a.classList.remove("open"));
+document.getElementById("app-"+id).classList.add("open");
+
+if(id==="perekupapp"){applyTab(tab||currentTab)}
+if(id==="gamesapp")showGamesMenu();
+if(id==="workshopapp")renderWorkshop();
+if(id==="casinoapp"){
+  updateCasinoMoney();
+  if(!document.getElementById('rl-bets').innerHTML) initRouletteUI();
+  if(!document.getElementById('rl-wheel').innerHTML) initRouletteWheel();
+  if(!document.getElementById('ct-bets').innerHTML) initCrazyTime();
+  if(!document.getElementById('sb-grid').innerHTML) renderSBGrid(generateGrid());
+}
+render();
+}
+function goHome(){
+Sound.tap();
+closeInspect();closeResetConfirm();closePriceModal();closeRestockConfirm();
+if(document.getElementById("deal-screen").classList.contains("open"))closeChat();
+stopAllGames();
+if(typeof stopAviator === 'function') stopAviator();
+document.querySelectorAll(".app").forEach(a=>a.classList.remove("open"));
+document.getElementById("home").classList.remove("hidden");
+currentApp=null;
+render();
+}
+function navBack(){if(document.getElementById("reset-modal").classList.contains("open")){closeResetConfirm();return}if(document.getElementById("restock-modal").classList.contains("open")){closeRestockConfirm();return}if(document.getElementById("price-modal").classList.contains("open")){closePriceModal();return}if(document.getElementById("inspect-modal").classList.contains("open")){closeInspect();return}if(document.getElementById("deal-screen").classList.contains("open")){closeChat();return}if(currentApp==="gamesapp"){if(gamesState.menuVisible){goHome();return}exitGameToMenu();return}if(currentApp)goHome()}
+function recents(){if(currentApp)toast("Недавние: "+currentApp);else toast("Нет недавних")}
+function switchTab(tab){Sound.tap();currentTab=tab;applyTab(tab);render()}
+function applyTab(tab){currentTab=tab;document.querySelectorAll("#app-perekupapp .tab-page").forEach(p=>p.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active");["shop","stock","sell"].forEach(t=>document.getElementById("tabbtn-"+t).classList.toggle("active",t===tab));document.querySelector("#app-perekupapp .content").scrollTop=0}
+
+/* ===== НАСТРОЙКИ ===== */
+function setNav(mode){settings.nav=mode;saveSettings();applySettings();toast(mode==="gesture"?"Жестовая навигация":"Кнопки Android");Sound.tap()}
+function setWallpaper(i){settings.wallpaper=i;saveSettings();applySettings();toast("Обои: "+WALLPAPERS[i].name);Sound.tap()}
+function setSound(on){settings.sound=!!on;saveSettings();applySettings();if(settings.sound)Sound.tap();else Sound.stopEngine()}
+function applySettings(){
+const wc=settings.nav==="buttons"?"nav-buttons":"nav-gesture";
+if(document.body.className!==wc)document.body.className=wc;
+const home=document.getElementById("home");const wall=WALLPAPERS[settings.wallpaper]||WALLPAPERS[0];if(home)home.style.background=wall.css;
+const g=document.getElementById("nav-gesture-btn"),b=document.getElementById("nav-buttons-btn");
+if(g)g.classList.toggle("on",settings.nav==="gesture");if(b)b.classList.toggle("on",settings.nav==="buttons");
+const sOn=document.getElementById("sound-on-btn"),sOff=document.getElementById("sound-off-btn");
+if(sOn)sOn.classList.toggle("on",settings.sound!==false);if(sOff)sOff.classList.toggle("on",settings.sound===false);
+try{Sound.setMuted(settings.sound===false);}catch(e){}
+document.querySelectorAll(".wall").forEach((w,i)=>w.classList.toggle("on",i===settings.wallpaper));
+const gb=document.querySelector(".gesture-bar"),an=document.querySelector(".android-nav");
+if(gb)gb.style.display=settings.nav==="buttons"?"none":"block";if(an)an.style.display=settings.nav==="buttons"?"flex":"none"}
+function renderWallGrid(){document.getElementById("wall-grid").innerHTML=WALLPAPERS.map((w,i)=>`<div class="wall" style="background:${w.css}" onclick="setWallpaper(${i})"></div>`).join("")}
+
+/* ===== ОСМОТР ===== */
+function openInspect(p,resume){Sound.tap();inspectResume=resume||null;document.getElementById("insp-name").textContent=p.name;const det=INSPECT[p.condIdx]||INSPECT[0],kind=p.kind||"smart",canTest=!p.dead,rows=[];if(kind==="button")rows.push(["Управление","Только кнопки",canTest?"":"unknown"]);else if(kind==="fake")rows.push(["Управление",canTest?"Тач есть, но тормозит":"Не проверить",canTest?"warn":"unknown"]);else rows.push(["Управление",canTest?"Тачскрин чуткий":"Не проверить",canTest?"ok":"unknown"]);if(kind==="fold")rows.push(["Конструкция","Складной",""]);
+rows.push(["Память",p.memory||"Неизвестно",""]);
+rows.push(["Цвет",p.color||"Неизвестно",""]);
+rows.push(["Комплект",p.box?"Коробка есть":"Без коробки",""]);
+rows.push(["Чек",p.receipt?"Есть":"Нет",""]);
+if(p.repaired)rows.push(["История ремонта","Ранее ремонтировался","warn"]);
+rows.push(["Состояние",p.cond,p.condIdx<=1?"ok":p.condIdx===2||p.condIdx===4?"warn":"bad"]);rows.push(["Экран",kind==="button"?det.btnScreen:det.screen,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);rows.push(["Корпус",det.body,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);if(canTest){rows.push(["Батарея",p.battery+"%",p.battery>=88?"ok":p.battery>=75?"warn":"bad"]);if(kind==="button")rows.push(["Камера","Нет",""]);else if(kind==="fake")rows.push(["Камера","Есть, снимает плохо","warn"]);else rows.push(["Камера",p.condIdx===3?"Смазывает":"Работает",p.condIdx===3?"warn":"ok"]);if(kind==="fake")rows.push(["IMEI","Не пробивается","bad"]);else rows.push(["IMEI",p.stolen?"Есть проблема":"Совпадает",p.stolen?"bad":"ok"]);if(p.icloudLocked)rows.push(["Учётная запись","Есть блокировка","bad"]);else rows.push(["Учётная запись","Выход выполнен","ok"])}else{rows.push(["Батарея","Не проверить","unknown"]);rows.push(["Камера","Не проверить","unknown"]);rows.push(["IMEI","Не проверить","unknown"])}document.getElementById("insp-body").innerHTML=rows.map(r=>`<div class="insp-row"><span class="lbl">${r[0]}</span><span class="val ${r[2]}">${r[1]}</span></div>`).join("");document.getElementById("inspect-modal").classList.add("open")}
+function closeInspect(){const wo=document.getElementById("inspect-modal").classList.contains("open");document.getElementById("inspect-modal").classList.remove("open");if(wo&&inspectResume){const f=inspectResume;inspectResume=null;if(deal)f()}else inspectResume=null}
+function describePhone(p){
+const k=p.kind||"smart",type=k==="button"?"кнопочный":k==="fold"?"складной":"смартфон";
+const charge=p.dead?"Сейчас разряжен, при встрече можно проверить после зарядки":`Батарея ${p.battery}%`;
+const extras=[p.memory&&p.memory!=="—"?p.memory:null,p.color?`цвет ${p.color.toLowerCase()}`:null,p.box?"коробка в комплекте":null,p.receipt?"чек сохранился":null].filter(Boolean).join(", ");
+return{type,charge,extras:extras||"комплект обычный"};
+}
+
+/* ===== ЧАТ ===== *//* ===== ЧАТ ===== */
+function openChat(title,avatar){document.getElementById("deal-screen").classList.add("open");document.getElementById("chat-title").textContent=title;document.getElementById("chat-avatar").textContent=avatar||"👤";document.getElementById("chat-msgs").innerHTML="";document.getElementById("chat-options").innerHTML="";setStatus("")}
+function setStatus(t,ty){const s=document.getElementById("chat-status");s.textContent=t||"в сети";s.classList.toggle("typing",!!ty)}
+function pushMsg(text,who){const b=document.getElementById("chat-msgs"),d=document.createElement("div");d.className="msg "+(who||"bot");d.textContent=text;b.appendChild(d);b.scrollTop=b.scrollHeight;if((who||"bot")==="me")Sound.tap();else Sound.msg();}
+function botSay(text,delay,cb){if(!deal)return;setStatus("печатает...",true);const id=setTimeout(()=>{if(!deal)return;setStatus("");pushMsg(text,"bot");if(cb)cb()},delay);deal.timers.push(id)}
+function setOptions(opts){if(!deal)return;const box=document.getElementById("chat-options");box.innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;if(o.gray)b.className="gray";if(o.green)b.className="green";b.onclick=()=>{clearOptions();pushMsg(o.t,"me");o.f()};box.appendChild(b)})}
+function clearOptions(){document.getElementById("chat-options").innerHTML=""}
+function closeChat(){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);if(deal&&deal.type==="sell"&&deal.p.buyer){deal.p.buyer=null;deal.p.waiting=false;deal.p.waitEnd=0;deal.p.adPrice=null;toast("Собеседник ушёл")}document.getElementById("deal-screen").classList.remove("open");deal=null;render()}
+function endChat(msg){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);document.getElementById("deal-screen").classList.remove("open");deal=null;if(msg)toast(msg);render()}
+
+/* ===== ПОКУПКА ===== */
+function startDeal(id){const p=shop.find(x=>x.id===id);if(!p)return;deal={type:"buy",p,ask:p.ask,tries:2,timers:[],haggleChance:0.15+Math.random()*0.55,priceMood:Math.random(),reserve:Math.round(p.real*(0.86+Math.random()*0.12)/100)*100};const st=SELLER_STYLES[p.seller]||SELLER_STYLES["Аноним с Авито"];openChat(p.seller,"👤");pushMsg(`Здравствуйте! Пишу по вашему объявлению о ${p.name}. Телефон ещё продаётся?`,"me");botSay(rnd(st.greet),1200,buyIntroOptions)}
+function buyIntroOptions(){if(!deal)return;const st=SELLER_STYLES[deal.p.seller];setOptions([
+{t:"Расскажи про телефон",f:()=>{if(!deal)return;const info=describePhone(deal.p);botSay(tpl(rnd(st.tell),{phone:deal.p.name,cond:deal.p.cond.toLowerCase(),charge:info.charge}),1300,()=>{pushMsg(`Тип: ${info.type}. ${info.charge}`,"bot");buyIntroOptions()})}},
+{t:"Сколько последняя?",f:()=>{if(!deal)return;if(Math.random()<deal.haggleChance){deal.ask=pct(deal.ask,0.93+Math.random()*0.05);botSay(tpl(rnd(st.lowball),{ask:fmt(deal.ask)}),1100,buyOfferOptions)}else botSay(tpl(rnd(st.askLast),{ask:fmt(deal.ask)}),1100,buyOfferOptions)}},
+{t:"А чего так дорого?",f:()=>botSay(rnd(st.whyExpensive),1300,buyOfferOptions)},
+{t:"Дай осмотрю",f:()=>{if(!deal)return;if(deal.p.dead)botSay(rnd(st.deadReply),1200,()=>{if(!deal)return;openInspect(deal.p,()=>botSay(rnd(st.inspectReply),800,buyOfferOptions))});else openInspect(deal.p,()=>botSay(rnd(st.inspectReply),800,buyOfferOptions))}},
+{t:"Адрес где?",f:()=>botSay(rnd(st.wait),1100,buyOfferOptions)}])}
+function buyOfferOptions(){if(!deal)return;setOptions([
+{t:`Дам ${fmt(pct(deal.ask,0.7))}`,f:()=>buyOffer(0.7)},
+{t:`Дам ${fmt(pct(deal.ask,0.85))}`,f:()=>buyOffer(0.85)},
+{t:`Дам ${fmt(pct(deal.ask,0.95))}`,f:()=>buyOffer(0.95)},
+{t:`Беру за ${fmt(deal.ask)}`,f:()=>buyOffer(1),gray:true}])}
+function buyOffer(r){
+if(!deal)return;
+const st=SELLER_STYLES[deal.p.seller]||SELLER_STYLES["Аноним с Авито"];
+const amount=pct(deal.ask,r);
+const thr=deal.reserve?Math.min(0.99,deal.reserve/Math.max(1,deal.ask)):0.86;
+if(r>=1||r>=thr){
+if(amount>money){Sound.error();botSay(rnd(st.noMoney),900,()=>endChat("Не хватило денег"));return}
+botSay(rnd(r>=1?st.accept:st.acceptLow),1000,()=>completeBuy(amount));
+return;
+}
+if(deal.tries>0){
+deal.tries--;
+if(Math.random()<deal.haggleChance){
+deal.ask=Math.max(deal.reserve||0,pct(deal.ask,0.96+Math.random()*0.03));
+botSay(tpl(rnd(st.lowball),{ask:fmt(deal.ask)}),1000,buyOfferOptions);
+}else{
+botSay(rnd(st.whyExpensive),1000,()=>{if(!deal)return;setOptions([
+{t:`Попробую ещё: ${fmt(pct(deal.ask,0.85))}`,f:()=>buyOffer(0.85)},
+{t:`Предложить ${fmt(pct(deal.ask,0.95))}`,f:()=>buyOffer(0.95)},
+{t:"Тогда не договоримся",f:()=>botSay(rnd(st.bye),800,sellerGone)}
+])});
+}
+}else{
+botSay(tpl(rnd(st.final),{ask:fmt(deal.ask)}),1100,()=>{if(!deal)return;setOptions([
+{t:`Ладно, беру за ${fmt(deal.ask)}`,f:()=>completeBuy(deal.ask)},
+{t:"Нет, дорого",f:()=>botSay(rnd(st.bye),800,sellerGone)}
+])});
+}
+}
+function completeBuy(amount){if(!deal||deal.type!=="buy"||!deal.p)return;const st=SELLER_STYLES[deal.p.seller]||SELLER_STYLES["Аноним с Авито"],p=deal.p;if(!Number.isFinite(amount)||amount<=0||amount>money){Sound.error();botSay(rnd(st.noMoney),900,()=>endChat("Не хватило денег"));return}botSay(rnd(st.sold),800,()=>{if(!deal)return;money-=amount;stock.push({...p,paid:amount,waiting:false,waitEnd:0,buyer:null,chargingAt:0,adPrice:null,repairEnd:0});const idx=shop.indexOf(p);if(idx>=0)shop.splice(idx,1);Sound.buy();let note="";if(p.dead)note=" Телефон разряжен — на зарядку.";if(p.stolen)note=" Странное ощущение...";endChat("Сделка! На складе 📦"+note)})}
+function sellerGone(){if(!deal)return;const idx=shop.indexOf(deal.p);if(idx>=0)shop.splice(idx,1);Sound.error();endChat("Продавец ушёл")}
+
+/* ===== СКЛАД ===== */
+function chargePhone(id){const p=findStock(id);if(!p||!p.dead||p.chargingAt||p.revealed)return;p.chargingAt=Date.now();Sound.charge();toast(`🔌 ${p.name} на зарядке...`);setTimeout(()=>resolveCharge(id),CHARGE_TIME);render()}
+function resolveCharge(id){const p=findStock(id);if(!p||!p.chargingAt)return;p.chargingAt=0;if(p.isDummy){p.revealed=true;Sound.error();toast(`🎭 Это муляж!`)}else{p.dead=false;Sound.money();toast(`⚡ ${p.name} включился!`)}render()}
+function discardPhone(id){const idx=stock.findIndex(p=>p.id===id);if(idx<0)return;const p=stock[idx];stock.splice(idx,1);toast(`🗑 ${p.name} выброшен`);Sound.tap();render()}
+
+/* ===== МАСТЕРСКАЯ ===== */
+function startRepair(id){
+const p=findStock(id);
+if(!p||p.dead||p.revealed||p.condIdx<2||(p.repairEnd>Date.now())||p.buyer){
+toast("Нельзя чинить этот телефон прямо сейчас");return;
+}
+const newReal=Math.round((p.real*QUALITY[1]/QUALITY[p.condIdx])/100)*100;
+const increase=newReal-p.real;
+const cost=Math.round(increase*REPAIR_COST_SHARE/10)*10;
+if(money<cost){toast("Недостаточно денег");return;}
+money-=cost;
+if(p.waiting){p.waiting=false;p.waitEnd=0;p.adPrice=null;}
+p.repairEnd=Date.now()+REPAIR_TIME[p.condIdx];
+Sound.tap();
+toast(`🛠 ${p.name} в ремонте`);
+render();
+}
+function resolveRepair(id){
+const p=findStock(id);
+if(!p||!p.repairEnd)return;
+const newReal=Math.round((p.real*QUALITY[1]/QUALITY[p.condIdx])/100)*100;
+p.real=newReal;
+p.fair=Math.round(newReal/1.02);
+p.condIdx=1;
+p.cond=CONDITIONS[1];
+p.repairEnd=0;
+Sound.money();
+toast(`✅ ${p.name} отремонтирован!`);
+render();
+}
+
+/* ===== ЦЕНА ===== */
+function openPriceModal(id){const p=findStock(id);if(!p||p.waiting||p.buyer||p.dead||p.revealed||p.repairEnd>Date.now())return;Sound.tap();priceModalPhoneId=id;const min=Math.max(100,Math.round(p.real*0.5/100)*100),max=Math.max(min+100,Math.round(p.real*1.4/100)*100),slider=document.getElementById("price-slider");slider.min=min;slider.max=max;slider.step=100;const sv=p.adPrice||Math.round(p.real*1.05/100)*100;slider.value=Math.max(min,Math.min(max,sv));document.getElementById("price-phone-name").textContent=p.name+" · "+p.cond;document.getElementById("price-market").textContent=fmt(p.real);updatePriceDisplay();document.getElementById("price-modal").classList.add("open")}
+function updatePriceDisplay(){const s=document.getElementById("price-slider"),v=Number(s.value);document.getElementById("price-value").textContent=fmt(v);document.getElementById("price-min").textContent=fmt(Number(s.min));document.getElementById("price-max").textContent=fmt(Number(s.max))}
+function closePriceModal(){priceModalPhoneId=null;document.getElementById("price-modal").classList.remove("open")}
+function confirmAdPrice(){
+const p=findStock(priceModalPhoneId);
+if(!p){closePriceModal();return}
+const price=Number(document.getElementById("price-slider").value);
+const ratio=price/p.real;
+closePriceModal();
+Sound.tap();
+if(ratio>1.3){p.adPrice=null;toast(`📵 ${p.name}: покупателей не будет`);render();return;}
+p.adPrice=price;
+p.waiting=true;
+let delay;
+if(ratio<=0.85)delay=3000+Math.random()*5000;
+else if(ratio<=1.05)delay=6000+Math.random()*9000;
+else delay=15000+Math.random()*20000;
+p.waitEnd=Date.now()+delay;
+toast(`Объявление за ${fmt(price)}. Ждём...`);
+render();
+}
+function cancelAd(id){const p=findStock(id);if(!p)return;p.waiting=false;p.waitEnd=0;p.adPrice=null;Sound.tap();toast("Объявление снято");render()}
+
+/* ===== ПОКУПАТЕЛИ ===== */
+function spawnBuyer(id){
+const p=findStock(id);if(!p||!p.waiting||p.dead||p.revealed)return;
+p.waiting=false;p.waitEnd=0;
+const name=pickNpc(BUYERS,recentBuyerNames);
+const profiles={
+"Осторожный Макс":{budget:.94,patience:.8,check:true},"Тётя Люба":{budget:1.02,patience:.55,check:false},
+"Серёга-барыга":{budget:.88,patience:.9,check:true},"Настя с Авито":{budget:1.04,patience:.45,check:false},
+"Мастер по ремонту":{budget:.91,patience:.95,check:true},"Мама двоих детей":{budget:.96,patience:.7,check:true},
+"Офисный прагматик":{budget:.99,patience:.8,check:true},"Коллекционер":{budget:1.08,patience:.85,check:true},
+"Геймер":{budget:.97,patience:.7,check:true},"Студент-айтишник":{budget:.90,patience:.6,check:true},
+"Таксист":{budget:.93,patience:.45,check:false},"Фанат фотографии":{budget:1.06,patience:.8,check:true},
+"Покупатель-торопыга":{budget:1.02,patience:.25,check:false},"Торгаш":{budget:.87,patience:.95,check:true},
+"Проверяющий дотошно":{budget:.98,patience:1,check:true},"Подарок к празднику":{budget:1.03,patience:.5,check:true}
+};
+const profile=profiles[name]||{budget:.96,patience:.65,check:true};
+// p.real уже учитывает состояние телефона, поэтому повторно снижать цену за condIdx нельзя.
+const riskFactor=(p.icloudLocked||p.stolen)?.25:1;
+const maxPay=Math.round(p.real*profile.budget*riskFactor*(market.factor||1)*(.96+Math.random()*.08)/100)*100;
+const ratio=(p.adPrice||p.real)/Math.max(1,p.real);
+const interest=ratio<=.9?.92:ratio<=1.05?.72:ratio<=1.2?.38:.12;
+p.buyer={name,maxPay,patience:profile.patience,check:profile.check,interest,contactedAt:Date.now()};
+Sound.notify();toast(`📩 ${name} написал по объявлению`);render();
+}
+function resumeWaiting(){
+stock.forEach(p=>{
+if(p.chargingAt){const left=p.chargingAt+CHARGE_TIME-Date.now();if(left<=0)resolveCharge(p.id);else setTimeout(()=>resolveCharge(p.id),left);}
+if(p.repairEnd){const left=p.repairEnd-Date.now();if(left<=0)resolveRepair(p.id);else setTimeout(()=>resolveRepair(p.id),left);}
+});
+}
+
+setInterval(()=>{
+if(!stock.length)return;
+let sp=false;
+stock.forEach(p=>{
+if(p.waiting&&!p.buyer&&p.waitEnd&&Date.now()>=p.waitEnd){spawnBuyer(p.id);sp=true;}
+if(p.repairEnd&&Date.now()>=p.repairEnd){resolveRepair(p.id);}
+});
+if(sp)return;
+if(!deal&&currentApp){
+if(currentApp==="workshopapp")renderWorkshop();
+if(currentApp==="perekupapp"&&currentTab!=="shop"){renderStock();renderSell();}
+updateBadges();
+}
+},1000);
+
+/* ===== ПРОДАЖА ===== */
+function openSellChat(id){
+const p=findStock(id);if(!p||!p.buyer)return;
+Sound.tap();
+const st=BUYER_STYLES[p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+deal={type:"sell",p,tries:2,timers:[],buyerMood:Math.random(),buyerProfile:p.buyer};
+openChat(p.buyer.name,"🧑");
+deal.ask=p.adPrice||Math.round(p.real*(1.15+Math.random()*.25)/100)*100;
+deal.maxPay=p.buyer.maxPay;
+botSay(rnd(st.greet),700+Math.random()*1100,()=>{
+if(!deal)return;
+const detail=p.buyer.check?`Подскажите, ${p.name}: батарея ${p.battery}%, ${p.memory||"память неизвестна"}, коробка ${p.box?"есть":"нет"}. Ремонтировался?`:rnd(st.askPrice);
+botSay(detail,600+Math.random()*900,sellAskOptions);
+});
+}
+function sellAskOptions(){if(!deal)return;setOptions([
+{t:`Оставить цену ${fmt(deal.ask)}`,f:()=>sellOffer(deal.ask)},
+{t:`Небольшая скидка: ${fmt(pct(deal.ask,.96))}`,f:()=>sellOffer(pct(deal.ask,.96))},
+{t:"Спросить о бюджете",f:askBuyerBudget}
+])}
+function askBuyerBudget(){
+if(!deal)return;
+const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+const questions=["На какой бюджет рассчитываете?","Подскажите, пожалуйста, в какую сумму планируете уложиться?","Сколько готовы выделить на покупку?","Какой у вас ориентировочный бюджет?","На какую сумму рассчитываете?"];
+pushMsg(rnd(questions),"me");
+botSay(tpl(rnd(st.maxOffer),{sum:fmt(deal.maxPay)}),850,sellAskOptions);
+}
+function sellOffer(amount){
+if(!deal)return;
+const st=BUYER_STYLES[deal.p.buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+const buyer=deal.p.buyer||{},fair=deal.p.real,limit=deal.maxPay;
+const withinBudget=amount<=limit;
+const interest=Math.max(0,Math.min(1,Number(buyer.interest)||0));
+const reasonable=amount<=fair*(1.02+interest*.08);
+if(withinBudget&&reasonable&&(amount<=fair*1.02||Math.random()<(buyer.patience||.6))){
+botSay(rnd(st.accept),650+Math.random()*700,()=>completeSell(amount));return;
+}
+if(deal.tries>0){
+deal.tries--;
+const counter=Math.min(limit,Math.round(Math.min(amount*.97,Math.max(fair*.78,amount*(.91+Math.random()*.04)))/100)*100);
+botSay(rnd(st.tooExpensive),650,()=>{
+if(!deal)return;
+botSay(tpl(rnd(st.maxOffer),{sum:fmt(counter)}),700,()=>{
+if(!deal)return;
+setOptions([
+{t:`Согласиться на ${fmt(counter)}`,f:()=>completeSell(counter)},
+{t:"Нет, цена окончательная",f:()=>{if(Math.random()<(buyer.patience||.6))botSay(rnd(st.howMuch),650,sellAskOptions);else botSay(rnd(st.refuse),700,buyerGone)}}
+]);
+});
+});
+}else botSay(rnd(st.refuse),700,buyerGone);
+}
+function buyerGone(){if(!deal)return;const p=deal.p;p.buyer=null;p.waiting=false;p.waitEnd=0;p.adPrice=null;Sound.error();endChat("Покупатель ушёл")}
+function completeSell(amount){
+if(!deal||deal.type!=="sell"||!deal.p||!deal.p.buyer)return;
+const p=deal.p,buyer=p.buyer,limit=Number(deal.maxPay)||0;
+if(!Number.isFinite(amount)||amount<=0||amount>limit){
+toast("Покупатель не согласен на такую сумму");
+return;
+}
+const st=BUYER_STYLES[buyer.name]||BUYER_STYLES["Анонимный покупатель"];
+botSay(rnd(st.deal),800,()=>{
+if(!deal||deal.type!=="sell"||deal.p!==p)return;
+const profit=amount-(p.paid||0);
+registerSale(profit);
+money+=amount;
+const idx=stock.indexOf(p);
+if(idx>=0)stock.splice(idx,1);
+Sound.sell();
+endChat(profit>=0?`Продал за ${fmt(amount)}. Прибыль: +${fmt(profit)} 🤑`:`Продал. Убыток: ${fmt(profit)} 😬`);
+});
+}
+
+
+let phoneSvgCounter=0;
+function phoneImage(p){
+const name=p.name||"Smartphone",kind=p.kind||"smart",uid="phone-visual-"+(++phoneSvgCounter);
+const isApple=/iPhone|Apple/i.test(name),isSamsung=/Samsung|Galaxy/i.test(name),isXiaomi=/Xiaomi|Redmi|POCO/i.test(name),isPixel=/Pixel/i.test(name);
+const palette={"Чёрный":"#25272b","Белый":"#e8e9eb","Серый":"#9da3aa","Синий":"#526f9b","Зелёный":"#718879","Фиолетовый":"#8a789e","Золотой":"#bca77e"};
+const body=palette[p.color]|| (isApple?"#aeb4bb":isSamsung?"#8d9aa8":isXiaomi?"#858b92":"#777f89");
+const edge="#555b63", glass="#171b22";
+let backX=23,backY=12,backW=54,backH=119,frontX=55,frontY=20,frontW=48,frontH=108;
+let devices='';
+if(kind==="button"){
+ devices=`<rect x="34" y="10" width="52" height="128" rx="8" fill="${body}" stroke="${edge}" stroke-width="2"/><rect x="39" y="19" width="42" height="37" rx="3" fill="#d9e3e8"/><rect x="43" y="63" width="34" height="4" rx="2" fill="#d6d9dc"/><circle cx="60" cy="82" r="8" fill="#c7cbd0"/><g fill="#d4d7da">${[0,1,2].map(r=>[0,1,2].map(c=>`<circle cx="49" cy="101" r="3" transform="translate(${c*11} ${r*10})"/>`).join('')).join('')}</g>`;
+}else if(kind==="fold"){
+ devices=`<rect x="17" y="17" width="42" height="112" rx="9" fill="${body}" stroke="${edge}" stroke-width="2"/><rect x="61" y="17" width="42" height="112" rx="9" fill="${body}" stroke="${edge}" stroke-width="2"/><path d="M60 22V124" stroke="#343941" stroke-width="2"/><rect x="22" y="22" width="32" height="102" rx="5" fill="#20252c"/><rect x="66" y="22" width="32" height="102" rx="5" fill="#20252c"/><path d="M27 27h22v92H27z" fill="#384655" opacity=".55"/>`;
+}else{
+ const cameraCount=isApple?3:(isSamsung?3:(isPixel?2:2));
+ let cams='';
+ if(isApple){cams=`<rect x="28" y="18" width="28" height="31" rx="7" fill="#777e86" opacity=".8"/>`+[[36,26],[48,26],[36,39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="#20252c" stroke="#c5cbd0" stroke-width="1.3"/>`).join('')}
+ else if(isSamsung){cams=[[35,25],[35,39],[35,53]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#20252c" stroke="#bfc5ca" stroke-width="1.2"/>`).join('')}
+ else if(isPixel){cams=`<rect x="26" y="20" width="45" height="17" rx="8" fill="#555d66"/>`+[[39,28],[58,28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#1e242b" stroke="#cbd0d4"/>`).join('')}
+ else{cams=`<rect x="27" y="18" width="27" height="38" rx="7" fill="#59616a"/>`+[[35,27],[46,27],[35,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.2" fill="#20252c" stroke="#cbd0d4"/>`).join('')}
+ devices=`<rect x="${backX}" y="${backY}" width="${backW}" height="${backH}" rx="10" fill="${body}" stroke="${edge}" stroke-width="2"/><rect x="${backX+3}" y="${backY+3}" width="${backW-6}" height="${backH-6}" rx="8" fill="${body}"/>${cams}<circle cx="66" cy="28" r="2" fill="#e6d9a8"/><rect x="${frontX}" y="${frontY}" width="${frontW}" height="${frontH}" rx="10" fill="#242a32" stroke="#858b92" stroke-width="1.5"/><rect x="${frontX+3}" y="${frontY+4}" width="${frontW-6}" height="${frontH-8}" rx="7" fill="url(#${uid}-screen)"/><path d="M${frontX+8} ${frontY+82} Q${frontX+23} ${frontY+50} ${frontX+40} ${frontY+74} V${frontY+102} H${frontX+8}Z" fill="#526b83" opacity=".65"/><rect x="${frontX+17}" y="${frontY+5}" width="14" height="3" rx="2" fill="#080a0d"/>`;
+}
+let damage='';
+const ci=Number(p.condIdx||0);
+if(ci===2){
+ damage=`<g stroke="#6e4b35" stroke-width="1.5" stroke-linecap="round" opacity=".9"><path d="M30 78l13 -8m-8 14l17 -12m-5 17l13 -10"/><path d="M70 87l9 -7m-6 15l11 -7"/></g><g stroke="#fff" stroke-width="1" opacity=".65"><path d="M31 78l13 -8m-8 14l17 -12"/></g>`;
+}else if(ci===3){
+ damage=`<g fill="none" stroke="#e9f2f7" stroke-width="1.5" opacity=".95"><path d="M78 26l-8 20 9 10-13 12 9 14-13 17m8-53l-13 7-7 18 9 9-10 18m28-36l12 8-8 14 7 11"/><path d="M70 46l-10-4m19 14l11-6m-25 28l-9 13"/></g><path d="M75 26l-8 20 9 10-13 12 9 14-13 17" fill="none" stroke="#8eb0c5" stroke-width=".8"/>`;
+}else if(ci===4){
+ damage=`<g stroke="#a8a8a8" stroke-width="2" opacity=".85"><path d="M26 61l7 -4m-6 9l8 -3M28 115l7 -3m-6 7l7 -2M70 118l8 -2"/></g><g stroke="#b8b8b8" stroke-width="1" opacity=".8"><path d="M34 70l12 -5m-8 12l14 -6M72 91l8 -4"/></g>`;
+}
+const crackFront=ci===3?`<g stroke="#dceaf2" stroke-width="1.2" fill="none"><path d="M81 36l-7 17 9 9-10 15 7 11-8 18m2-53l-10 8m19 6l9-5m-19 27l-9 9"/></g>`:'';
+const badge=kind==="fold"?'<text x="60" y="146" font-size="7" text-anchor="middle" fill="#555">складной</text>':kind==="button"?'<text x="60" y="146" font-size="7" text-anchor="middle" fill="#555">кнопочный</text>':'';
+return `<div class="product-photo" role="img" aria-label="Визуализация ${name}, состояние: ${p.cond||'не указано'}"><svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263b50"/><stop offset=".55" stop-color="#647f98"/><stop offset="1" stop-color="#1c2938"/></linearGradient><filter id="${uid}-shadow"><feGaussianBlur stdDeviation="2"/></filter></defs><rect width="120" height="150" fill="#fff"/><ellipse cx="61" cy="136" rx="38" ry="4" fill="#000" opacity=".12" filter="url(#${uid}-shadow)"/>${devices}${damage}${crackFront}${badge}</svg></div>`;
+}
+function productPhoto(p){return phoneImage(p)}
+
+/* ===== РЕНДЕР ===== */
+function renderShop(){const el=document.getElementById("shop-list");el.innerHTML=shop.length?shop.map(p=>`<div class="card"><div class="info">${productPhoto(p)}<div class="name">${p.name}</div><div class="cond">${p.cond}</div></div><div class="btn-col"><div class="price">${fmt(p.ask)}</div><button class="btn" onclick="startDeal(${p.id})">Написать</button></div></div>`).join(""):'<div class="dialog-box">Сейчас нет подходящих объявлений под твой баланс. Попробуй позже или пополни кошелёк.</div>'}
+function renderStock(){const el=document.getElementById("stock-list");document.getElementById("stock-empty").style.display=stock.length?"none":"block";el.innerHTML=stock.map(p=>{let state,btn;if(p.revealed){state=`<span style="color:#ff453a">🎭 Муляж</span>`;btn=`<button class="btn red" onclick="discardPhone(${p.id})">🗑</button>`}else if(p.repairEnd>Date.now()){const left=Math.ceil((p.repairEnd-Date.now())/1000);state=`🛠 Ремонт... ${left}с`;btn=`<button class="btn gray" disabled>...</button>`}else if(p.dead){if(p.chargingAt){const left=Math.max(0,Math.ceil((p.chargingAt+CHARGE_TIME-Date.now())/1000));state=`🔌 ${left}с`;btn=`<button class="btn gray" disabled>... </button>`}else{state=`Разряжен`;btn=`<button class="btn" onclick="chargePhone(${p.id})">🔌 Зарядить</button>`}}else{state=`${p.cond} · куплено за ${fmt(p.paid||0)}`;btn=`<button class="btn green" onclick="openApp('perekupapp','sell')">Продать</button>`}return`<div class="card"><div class="info">${productPhoto(p)}<div class="name">${p.name}</div><div class="cond">${kindTag(p)}${p.cond}</div><div class="cond">Куплено: <span class="stat">${fmt(p.paid||0)}</span> · рынок ≈ ${fmt(p.real)}</div><div class="cond">${state}</div></div><div class="btn-col">${btn}</div></div>`}).join("")}
+function renderSell(){const el=document.getElementById("sell-list");document.getElementById("sell-empty").style.display=stock.length?"none":"block";el.innerHTML=stock.map(p=>{let state,btn;if(p.revealed){state=`<span style="color:#ff453a">🎭 Муляж</span>`;btn=`<button class="btn red" onclick="discardPhone(${p.id})">🗑</button>`}else if(p.repairEnd>Date.now()){const left=Math.ceil((p.repairEnd-Date.now())/1000);state=`🛠 Ремонт... ${left}с`;btn=`<button class="btn gray" disabled>...</button>`}else if(p.dead){if(p.chargingAt){const left=Math.max(0,Math.ceil((p.chargingAt+CHARGE_TIME-Date.now())/1000));state=`🔌 ${left}с`;btn=`<button class="btn gray" disabled>...</button>`}else{state=`Сначала зарядить`;btn=`<button class="btn" onclick="chargePhone(${p.id})">🔌 Зарядить</button>`}}else if(p.buyer){state=`<span class="stat">📩 ${p.buyer.name}!</span>`;btn=`<button class="btn green" onclick="openSellChat(${p.id})">Открыть</button>`}else if(p.waiting){const s=Math.max(0,Math.ceil((p.waitEnd-Date.now())/1000));state=`За ${fmt(p.adPrice)} · ~${s}с`;btn=`<button class="btn gray" onclick="cancelAd(${p.id})">Снять</button>`}else{state=`${p.cond} · куплено за ${fmt(p.paid||0)}`;btn=`<button class="btn green" onclick="openPriceModal(${p.id})">Выставить</button>`}return`<div class="card"><div class="info">${productPhoto(p)}<div class="name">${p.name}</div><div class="cond">${kindTag(p)}${state}</div></div><div class="btn-col">${btn}</div></div>`}).join("")}
+function renderWorkshop(){
+const el=document.getElementById("workshop-list");
+if(!el)return;
+const empty=document.getElementById("workshop-empty");
+const repairable=stock.filter(p=>!p.dead&&!p.revealed&&p.condIdx>=2);
+empty.style.display=repairable.length?"none":"block";
+el.innerHTML=repairable.map(p=>{
+const isRepairing=p.repairEnd>Date.now();
+const left=isRepairing?Math.ceil((p.repairEnd-Date.now())/1000):0;
+const newReal=Math.round((p.real*QUALITY[1]/QUALITY[p.condIdx])/100)*100;
+const increase=newReal-p.real;
+const cost=Math.round(increase*REPAIR_COST_SHARE/10)*10;
+let btn="";
+if(isRepairing){
+btn=`<button class="btn gray" disabled>🛠 ${left}с</button>`;
+}else{
+btn=`<button class="btn ${money>=cost?'green':'gray'}" onclick="startRepair(${p.id})">Починить (${fmt(cost)})</button>`;
+}
+return`<div class="card"><div class="info">${productPhoto(p)}<div class="name">${p.name}</div><div class="cond">${p.cond} → <span style="color:#4cd964">Хорошее</span></div><div class="cond">Цена: ${fmt(p.real)} → ${fmt(newReal)}</div></div><div class="btn-col">${btn}</div></div>`;
+}).join("");
+}
+function updateBadges(){
+const b=document.getElementById("stock-badge"),tb=document.getElementById("tab-stock-badge");
+if(stock.length){b.textContent=stock.length;b.style.display="flex";tb.textContent=stock.length;tb.style.display="flex"}else{b.style.display="none";tb.style.display="none"}
+const mb=document.getElementById("tab-sell-badge");
+mb.style.display=stock.some(p=>p.buyer)?"flex":"none";
+const wb=document.getElementById("workshop-badge");
+if(wb){
+const repairableCount=stock.filter(p=>!p.dead&&!p.revealed&&(p.condIdx>=2||p.repairEnd>Date.now())).length;
+if(repairableCount>0){wb.textContent=repairableCount;wb.style.display="flex";}else{wb.style.display="none";}
+}
+}
+function updateRestockBtn(){const cost=Math.floor(money*0.30),btn=document.getElementById("restock-btn");if(!btn)return;if(cost<10){btn.textContent="Мало денег";btn.disabled=true}else{btn.textContent=`Обновить (${fmt(cost)})`;btn.disabled=false}}
+function redraw(){
+document.getElementById("money1").textContent=fmt(money);
+const m2=document.getElementById("money2");
+if(m2)m2.textContent=fmt(money);
+const m3=document.getElementById("casino-money");
+if(m3)m3.textContent=fmt(money);
+
+renderShop();
+updateBusinessUI();
+renderStock();
+renderSell();
+if(currentApp==="workshopapp")renderWorkshop();
+updateBadges();
+updateRestockBtn();
+}
+function render(){redraw();scheduleSave()}
+
+let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2500)}
+function updateClock(){const d=new Date(),hm=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");document.getElementById("clock").textContent=hm;document.getElementById("home-time").textContent=hm;const days=["вс","пн","вт","ср","чт","пт","сб"];document.getElementById("home-date").textContent=days[d.getDay()]+", "+d.getDate()}
+setInterval(updateClock,1000);updateClock();
+
+/* ===== ИГРЫ (Flappy / Race) ===== */
+const gamesState={menuVisible:true,flappy:{running:false,state:null},racing:{running:false,state:null}};
+const bestCache={};
+let flappyGen=0, racingGen=0;
+function getBest(k){try{const v=parseInt(Storage.get("perekup_best_"+k)||"0",10)||0;bestCache[k]=v;return v}catch(e){return bestCache[k]||0}}
+function setBest(k,v){bestCache[k]=v;try{Storage.set("perekup_best_"+k,String(v))}catch(e){}}
+function updateBestCards(){const f=document.getElementById("flappy-best-card"),r=document.getElementById("racing-best-card");if(f)f.textContent=getBest("flappy");if(r)r.textContent=getBest("racing")}
+function showGamesMenu(){stopAllGames();gamesState.menuVisible=true;updateBestCards();document.getElementById("games-menu").style.display="flex";document.getElementById("flappy-game").classList.remove("active");document.getElementById("racing-game").classList.remove("active");document.getElementById("skill-game").classList.remove("active");document.getElementById("flappy-over").style.display="none";document.getElementById("racing-over").style.display="none"}
+function exitGameToMenu(){showGamesMenu()}
+function stopAllGames(){stopFlappyGame(true);stopRacingGame(true);stopSkillGame()}
+
+/* FLAPPY PHONE */
+function startFlappyGame(){
+stopFlappyGame(true);
+const myGen=++flappyGen;
+document.getElementById("games-menu").style.display="none";
+document.getElementById("racing-game").classList.remove("active");
+document.getElementById("flappy-game").classList.add("active");
+document.getElementById("flappy-over").style.display="none";
+gamesState.menuVisible=false;
+requestAnimationFrame(()=>{
+if(myGen!==flappyGen)return;
+const canvas=document.getElementById("flappy-canvas");if(!canvas)return;
+const rect=canvas.getBoundingClientRect();
+const cw=Math.max(300,Math.floor(rect.width||window.innerWidth));
+const ch=Math.max(400,Math.floor(rect.height||window.innerHeight-60));
+canvas.width=cw;canvas.height=ch;
+const ctx=canvas.getContext("2d");
+const GRAVITY=1400,FLAP=-430,OBS_W=70,GAP=170,SPAWN_INT=1.5;
+const st={cw,ch,player:{x:70,y:ch/2,vy:0,w:36,h:36},obstacles:[],score:0,speed:170,spawnTimer:0,lastTime:0,best:getBest("flappy")};
+gamesState.flappy={running:true,state:st};
+document.getElementById("flappy-best-hud").textContent=st.best;
+document.getElementById("flappy-score").textContent="0";
+function flap(){if(!gamesState.flappy.running)return;st.player.vy=FLAP;Sound.flap();}
+const onP=e=>{e.preventDefault();flap()};
+const onK=e=>{if(e.key===" "||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();flap()}};
+canvas.addEventListener("pointerdown",onP);
+window.addEventListener("keydown",onK);
+gamesState.flappy.cleanup=()=>{canvas.removeEventListener("pointerdown",onP);window.removeEventListener("keydown",onK)};
+function loop(now){
+if(!gamesState.flappy.running)return;
+if(!st.lastTime)st.lastTime=now;
+const dt=Math.min(0.05,(now-st.lastTime)/1000);st.lastTime=now;
+const p=st.player;
+p.vy+=GRAVITY*dt;p.y+=p.vy*dt;
+if(p.y<0){p.y=0;p.vy=0}
+if(p.y+p.h>ch){endFlappyGame();return}
+st.speed=Math.min(380,st.speed+dt*8);
+st.spawnTimer+=dt;
+if(st.spawnTimer>=SPAWN_INT){st.spawnTimer=0;const gapY=60+Math.random()*Math.max(10,ch-GAP-120);st.obstacles.push({x:cw,gapY,passed:false})}
+for(const o of st.obstacles)o.x-=st.speed*dt;
+st.obstacles=st.obstacles.filter(o=>o.x+OBS_W>-10);
+for(const o of st.obstacles){
+if(p.x<o.x+OBS_W&&p.x+p.w>o.x){
+if(p.y<o.gapY||p.y+p.h>o.gapY+GAP){endFlappyGame();return}
+}
+if(!o.passed&&o.x+OBS_W<p.x){o.passed=true;st.score++;document.getElementById("flappy-score").textContent=st.score;Sound.score();if(st.score>st.best){st.best=st.score;const hb=document.getElementById("flappy-best-hud");if(hb)hb.textContent=st.score}}
+}
+const grad=ctx.createLinearGradient(0,0,0,ch);
+grad.addColorStop(0,"#0a1530");grad.addColorStop(1,"#1a0f2a");
+ctx.fillStyle=grad;ctx.fillRect(0,0,cw,ch);
+for(const o of st.obstacles){
+ctx.fillStyle="#3a1a5a";ctx.fillRect(o.x,0,OBS_W,o.gapY);ctx.fillRect(o.x,o.gapY+GAP,OBS_W,ch-o.gapY-GAP);
+ctx.fillStyle="#bf5af2";ctx.fillRect(o.x-4,o.gapY-14,OBS_W+8,14);ctx.fillRect(o.x-4,o.gapY+GAP,OBS_W+8,14)}
+ctx.font=p.w+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("📱",p.x+p.w/2,p.y+p.h/2);
+gamesState.flappy.raf=requestAnimationFrame(loop);
+}
+gamesState.flappy.raf=requestAnimationFrame(loop);
+});
+}
+function stopFlappyGame(silent){flappyGen++;gamesState.flappy.running=false;if(gamesState.flappy.raf)cancelAnimationFrame(gamesState.flappy.raf);if(gamesState.flappy.cleanup){try{gamesState.flappy.cleanup()}catch(e){}gamesState.flappy.cleanup=null}if(!silent)document.getElementById("flappy-over").style.display="none"}
+function endFlappyGame(){const sc=gamesState.flappy.state?gamesState.flappy.state.score:0;stopFlappyGame(true);Sound.crash();const reward=Math.min(1800,sc*60);if(reward>0){money+=reward;render();}const best=Math.max(getBest("flappy"),sc);setBest("flappy",best);document.getElementById("flappy-final").textContent=sc+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("flappy-best").textContent=best;document.getElementById("flappy-over").style.display="flex";updateBestCards()}
+
+/* PHONE RACE */
+function startRacingGame(){
+stopRacingGame(true);
+const myGen=++racingGen;
+document.getElementById("games-menu").style.display="none";
+document.getElementById("flappy-game").classList.remove("active");
+document.getElementById("racing-game").classList.add("active");
+document.getElementById("racing-over").style.display="none";
+gamesState.menuVisible=false;
+Sound.startEngine();
+requestAnimationFrame(()=>{
+if(myGen!==racingGen){Sound.stopEngine();return;}
+const canvas=document.getElementById("racing-canvas");if(!canvas)return;
+const rect=canvas.getBoundingClientRect();
+const cw=Math.max(300,Math.floor(rect.width||window.innerWidth));
+const ch=Math.max(400,Math.floor(rect.height||window.innerHeight-60));
+canvas.width=cw;canvas.height=ch;
+const ctx=canvas.getContext("2d");
+const roadL=cw*0.15,roadR=cw*0.85;
+const st={cw,ch,roadL,roadR,player:{x:cw/2-18,y:ch-90,w:36,h:50},obstacles:[],score:0,speed:200,level:1,lastTime:0,lastSpawn:0};
+let targetX=cw/2;
+gamesState.racing={running:true,state:st};
+document.getElementById("racing-score").textContent="0";
+document.getElementById("racing-level").textContent="1";
+const onMove=e=>{const r=canvas.getBoundingClientRect();targetX=e.clientX-r.left};
+const onDown=e=>{const r=canvas.getBoundingClientRect();targetX=e.clientX-r.left};
+const onKey=e=>{if(e.key==="ArrowLeft")targetX=Math.max(0,targetX-40);else if(e.key==="ArrowRight")targetX=Math.min(cw,targetX+40)};
+canvas.addEventListener("pointermove",onMove);
+canvas.addEventListener("pointerdown",onDown);
+window.addEventListener("keydown",onKey);
+gamesState.racing.cleanup=()=>{canvas.removeEventListener("pointermove",onMove);canvas.removeEventListener("pointerdown",onDown);window.removeEventListener("keydown",onKey)};
+function loop(now){
+if(!gamesState.racing.running)return;
+if(!st.lastTime)st.lastTime=now;
+const dt=Math.min(0.05,(now-st.lastTime)/1000);st.lastTime=now;
+const p=st.player;
+const lvl=1+Math.floor(st.score/150);
+if(lvl>st.level){st.level=lvl;document.getElementById("racing-level").textContent=lvl;Sound.levelup();Sound.setEngineSpeed(st.level);toast(`⚡ Уровень ${lvl}! Скорость выше`)}
+st.speed=Math.min(600,200+(st.level-1)*60);
+const desiredX=targetX-p.w/2;
+p.x+=(desiredX-p.x)*Math.min(1,dt*12);
+const minX=st.roadL+2;const maxX=st.roadR-p.w-2;
+p.x=Math.max(minX,Math.min(maxX,p.x));
+st.lastSpawn+=dt*1000;
+const spawnInt=Math.max(320,900-(st.level-1)*110);
+if(st.lastSpawn>spawnInt){
+st.lastSpawn=0;
+const ow=30+Math.random()*30;
+const ox=st.roadL+Math.random()*(st.roadR-st.roadL-ow);
+st.obstacles.push({x:ox,y:-70,w:ow,h:50});
+}
+for(const o of st.obstacles)o.y+=st.speed*dt;
+st.obstacles=st.obstacles.filter(o=>o.y<ch+100);
+st.score+=dt*10;
+document.getElementById("racing-score").textContent=Math.floor(st.score);
+for(const o of st.obstacles){if(p.x<o.x+o.w&&p.x+p.w>o.x&&p.y<o.y+o.h&&p.y+p.h>o.y){endRacingGame();return}}
+const grad=ctx.createLinearGradient(0,0,0,ch);
+grad.addColorStop(0,"#0a0a15");grad.addColorStop(1,"#1a1a2e");
+ctx.fillStyle=grad;ctx.fillRect(0,0,cw,ch);
+ctx.fillStyle="#222";ctx.fillRect(st.roadL,0,st.roadR-st.roadL,ch);
+ctx.fillStyle="#4cd964";ctx.fillRect(st.roadL-3,0,3,ch);ctx.fillRect(st.roadR,0,3,ch);
+ctx.fillStyle="#ffcc00";
+const dashOff=(now/8)%60;
+for(let y=-60+dashOff;y<ch;y+=60)ctx.fillRect(cw/2-2,y,4,30);
+for(const o of st.obstacles)drawPhone(ctx,o.x,o.y,o.w,o.h,"#ff453a","rgba(40,5,5,0.95)","angry");
+drawPhone(ctx,p.x,p.y,p.w,p.h,"#4cd964","rgba(5,35,15,0.95)","happy");
+gamesState.racing.raf=requestAnimationFrame(loop);
+}
+gamesState.racing.raf=requestAnimationFrame(loop);
+});
+}
+function stopRacingGame(silent){racingGen++;gamesState.racing.running=false;Sound.stopEngine();if(gamesState.racing.raf)cancelAnimationFrame(gamesState.racing.raf);if(gamesState.racing.cleanup){try{gamesState.racing.cleanup()}catch(e){}gamesState.racing.cleanup=null}if(!silent)document.getElementById("racing-over").style.display="none"}
+function endRacingGame(){const sc=gamesState.racing.state?Math.floor(gamesState.racing.state.score):0;stopRacingGame(true);Sound.crash();const reward=Math.min(2400,Math.floor(sc/100)*120);if(reward>0){money+=reward;render();}const best=Math.max(getBest("racing"),sc);setBest("racing",best);document.getElementById("racing-final").textContent=sc+" м"+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("racing-best").textContent=best;document.getElementById("racing-over").style.display="flex";updateBestCards()}
+
+/* ===== ДОПОЛНИТЕЛЬНЫЕ ИГРЫ: ДИАГНОСТИКА И ВЫКУП ===== */
+let skillTimer=null, skillMode=null, diagState=null, dealerState=null;
+const DIAG_CASES=[
+ {symptom:"Телефон не реагирует на кнопку питания, но индикатор зарядки появляется.",answers:["Неисправна кнопка питания","Разбит дисплей","Изношен динамик","Повреждена камера"],correct:0,why:"Питание на плату поступает, поэтому первым делом проверяют кнопку и её шлейф."},
+ {symptom:"Изображение есть, но сенсор не реагирует на касания.",answers:["Изношен аккумулятор","Неисправен тачскрин","Забит разговорный динамик","Сломан вибромотор"],correct:1,why:"Картинка выводится, а касания не считываются: вероятна проблема сенсорного слоя."},
+ {symptom:"Заряд падает с 40% до 5% за несколько минут, корпус слегка нагревается.",answers:["Проблема аккумулятора","Повреждено стекло камеры","Не работает микрофон","Сломан лоток SIM"],correct:0,why:"Резкие скачки процента и нагрев часто указывают на деградацию батареи."},
+ {symptom:"При разговоре собеседник слышит треск, а запись видео звучит нормально.",answers:["Основной динамик","Разговорный микрофон","Разговорный динамик","Разъём зарядки"],correct:2,why:"Если видео записывается чисто, а проблема только у уха, проверяют разговорный динамик."},
+ {symptom:"Камера открывается, но изображение постоянно дрожит и не фокусируется.",answers:["Модуль камеры или стабилизация","Аккумулятор","Датчик приближения","Кнопка громкости"],correct:0,why:"Дрожание и отказ фокусировки характерны для неисправности камеры или стабилизатора."},
+ {symptom:"Кабель приходится держать под углом, иначе зарядка прерывается.",answers:["Слот SIM","Разъём зарядки","Фронтальная камера","Датчик освещения"],correct:1,why:"Нестабильный контакт кабеля обычно связан с загрязнением или износом разъёма."},
+ {symptom:"Экран чёрный, но телефон вибрирует и издаёт звуки уведомлений.",answers:["Телефон полностью мёртв","Неисправен дисплей","Сломан Wi-Fi","Не работает кнопка громкости"],correct:1,why:"Телефон работает, значит вероятнее всего неисправен экран или его подключение."},
+ {symptom:"Сеть пропадает после падения, Wi-Fi при этом работает.",answers:["Проблема сотового модема/антенны","Сломан динамик","Изношена батарея","Неисправен фонарик"],correct:0,why:"Wi-Fi работает, а мобильная сеть пропадает: проверяют антенну и радиотракт."}
+];
+function stopSkillGame(){
+ if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null;}
+ const el=document.getElementById("skill-game");if(el)el.classList.remove("active");
+ skillMode=null;diagState=null;dealerState=null;
+}
+function exitSkillGame(){stopSkillGame();document.getElementById("games-menu").style.display="flex";gamesState.menuVisible=true;}
+function skillStartScreen(title,desc,button,action){
+ document.getElementById("games-menu").style.display="none";
+ document.getElementById("flappy-game").classList.remove("active");
+ document.getElementById("racing-game").classList.remove("active");
+ document.getElementById("skill-game").classList.add("active");
+ document.getElementById("skill-title").textContent=title;
+ document.getElementById("skill-stats").textContent="";
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px;margin-bottom:10px">'+title+'</div><div class="skill-muted">'+desc+'</div><button class="skill-primary" onclick="'+action+'">'+button+'</button></div>';
+ gamesState.menuVisible=false;
+}
+function startDiagnosticGame(){
+ stopSkillGame();skillMode="diagnostic";
+ skillStartScreen("🔬 Мастер диагностики","У тебя 45 секунд и 6 случайных случаев. Выбирай наиболее вероятную неисправность. За верный диагноз начисляется 300 ₽, за серию из трёх и более подряд добавляется премия. Ошибки не штрафуются: диагностировать наугад и так достаточно рискованно.","Начать смену","beginDiagnosticShift()");
+}
+function beginDiagnosticShift(){
+ diagState={round:0,score:0,correct:0,streak:0,bestStreak:0,seconds:45,deck:DIAG_CASES.slice().sort(()=>Math.random()-.5).slice(0,6),locked:false};
+ renderDiagnosticCase();
+ if(skillTimer!==null)clearInterval(skillTimer);
+ skillTimer=setInterval(()=>{
+  if(!diagState)return;
+  diagState.seconds--;updateDiagnosticStats();
+  if(diagState.seconds<=0||diagState.round>=6)finishDiagnosticShift();
+ },1000);
+}
+function updateDiagnosticStats(){
+ const d=diagState;if(!d)return;
+ document.getElementById("skill-stats").textContent="⏱ "+d.seconds+"с · "+d.round+"/6";
+ const bar=document.getElementById("diag-timebar");if(bar)bar.style.width=(d.seconds/45*100)+"%";
+}
+function renderDiagnosticCase(){
+ const d=diagState;if(!d)return;
+ if(d.round>=6){finishDiagnosticShift();return;}
+ d.locked=false;
+ const c=d.deck[d.round];
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">Случай '+(d.round+1)+' из 6 · Диагностика</div><div class="skill-progress"><i id="diag-timebar" style="width:'+(d.seconds/45*100)+'%"></i></div><div style="font-size:17px;font-weight:bold;margin:12px 0">📱 '+c.symptom+'</div><div class="skill-muted">Выбери наиболее вероятную неисправность:</div><div class="skill-actions">'+c.answers.map((a,i)=>'<button class="skill-choice" onclick="answerDiagnostic('+i+')">'+a+'</button>').join("")+'</div><div id="diag-feedback" class="skill-muted" style="margin-top:12px;min-height:40px"></div></div>';
+ updateDiagnosticStats();
+}
+function answerDiagnostic(index){
+ const d=diagState;if(!d||d.locked)return;d.locked=true;
+ const c=d.deck[d.round],ok=index===c.correct;
+ document.querySelectorAll("#skill-body .skill-choice").forEach((b,i)=>{b.disabled=true;if(i===c.correct)b.style.borderColor="#4cd964";if(i===index&&!ok)b.style.borderColor="#ff453a";});
+ if(ok){d.correct++;d.streak++;d.bestStreak=Math.max(d.bestStreak,d.streak);const bonus=d.streak>=3?100:0;d.score+=300+bonus;document.getElementById("diag-feedback").innerHTML='<span class="skill-good">Верно! +'+(300+bonus)+' ₽</span> · '+c.why;}
+ else{d.streak=0;document.getElementById("diag-feedback").innerHTML='<span class="skill-bad">Неверно.</span> '+c.why;}
+ Sound.tap();
+ const next=document.createElement("button");next.className="skill-primary";next.textContent=d.round>=5?"Завершить смену":"Следующий случай";next.onclick=()=>{d.round++;if(d.round>=6)finishDiagnosticShift();else renderDiagnosticCase();};document.getElementById("skill-body").appendChild(next);
+}
+function finishDiagnosticShift(){
+ if(!diagState)return;
+ if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null;}
+ const d=diagState,earned=d.score;money+=earned;render();Sound.money();
+ document.getElementById("skill-stats").textContent="Смена завершена";
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px">📋 Итоги смены</div><div class="skill-price">+'+fmt(earned)+'</div><div>Правильных диагнозов: <b>'+d.correct+'</b> из 6</div><div>Заработано: <b>'+fmt(earned)+'</b> с учётом премий</div><div class="skill-muted" style="margin-top:8px">Лучшая серия: '+d.bestStreak+'. Баланс пополнен.</div><button class="skill-primary" onclick="startDiagnosticGame()">Ещё смена</button><button class="skill-primary" style="background:#3a3a3f" onclick="exitSkillGame()">В меню игр</button></div>';
+ diagState=null;
+}
+
+const DEALER_LOTS=[
+ {name:"iPhone 11 128 ГБ",cond:"Хорошее состояние",market:11000,ask:6500},
+ {name:"Samsung Galaxy A54",cond:"Царапины на корпусе",market:11200,ask:6800},
+ {name:"Xiaomi Redmi Note 12",cond:"Треснут экран",market:4400,ask:3900},
+ {name:"iPhone 13 128 ГБ",cond:"Идеальное состояние",market:20000,ask:14500},
+ {name:"Google Pixel 7",cond:"Хорошее состояние",market:16200,ask:10500},
+ {name:"Samsung Galaxy S21",cond:"Изношен, но рабочий",market:12350,ask:7200},
+ {name:"POCO X5 Pro",cond:"Идеальное состояние",market:10000,ask:6900},
+ {name:"iPhone XR 64 ГБ",cond:"Треснут экран",market:4400,ask:3900},
+ {name:"Samsung Galaxy S23",cond:"Хорошее состояние",market:21600,ask:14500},
+ {name:"Xiaomi 13",cond:"Царапины на корпусе",market:20000,ask:13800}
+];
+function startDealerGame(){
+ stopSkillGame();skillMode="dealer";
+ skillStartScreen("🤝 Охота за лотами","Ты работаешь перекупщиком. За смену появится 7 объявлений. Рынок показывает ориентировочную цену с учётом состояния. Выкупай только лоты, где есть запас на перепродажу. За удачную оценку получишь 25% от потенциальной маржи, за плохую покупку потеряешь часть денег. Пропуск безопасен.","Открыть смену","beginDealerShift()");
+}
+function beginDealerShift(){
+ dealerState={round:0,cash:0,good:0,bad:0,deck:DEALER_LOTS.slice().sort(()=>Math.random()-.5).slice(0,7)};
+ renderDealerLot();
+}
+function renderDealerLot(){
+ const d=dealerState;if(!d)return;
+ if(d.round>=d.deck.length){finishDealerShift();return;}
+ const l=d.deck[d.round],safe=l.market-l.ask>=Math.max(2500,l.market*.22);
+ document.getElementById("skill-stats").textContent=(d.round+1)+"/7 лотов";
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">Лот '+(d.round+1)+' из 7 · Объявление</div><div style="font-size:20px;font-weight:bold;margin:12px 0">📱 '+l.name+'</div><span class="skill-tag">'+l.cond+'</span><div class="skill-muted" style="margin-top:12px">Продавец торопится. Цена в объявлении:</div><div class="skill-price">'+fmt(l.ask)+'</div><div class="skill-muted">Оценка рынка для такого состояния: <b style="color:#fff">'+fmt(l.market)+'</b></div><div class="skill-muted">После ремонта, проверки и торга закладывай запас на риск.</div><div class="skill-actions"><button class="skill-choice" onclick="chooseDealerLot(true)">🛒 Выкупить</button><button class="skill-choice" onclick="chooseDealerLot(false)">⏭ Пропустить</button></div><div id="dealer-feedback" class="skill-muted" style="margin-top:12px;min-height:38px"></div><button class="skill-primary" style="background:#3a3a3f;margin-top:12px" onclick="finishDealerShift()">Завершить смену досрочно</button></div>';
+}
+function chooseDealerLot(buy){
+ const d=dealerState;if(!d)return;
+ const l=d.deck[d.round],margin=l.market-l.ask,good=margin>=Math.max(2500,l.market*.22);
+ const buttons=document.querySelectorAll("#skill-body .skill-choice");buttons.forEach(b=>b.disabled=true);
+ let delta=0,msg="";
+ if(buy&&good){delta=Math.round(margin*.25);d.cash+=delta;d.good++;msg='<span class="skill-good">Удачная закупка! +'+fmt(delta)+'</span> Потенциальная маржа была достаточной.';Sound.money();}
+ else if(buy&&!good){delta=-Math.min(2200,Math.max(500,Math.round(l.ask*.15)));d.cash+=delta;d.bad++;msg='<span class="skill-bad">Плохая закупка. '+fmt(delta)+'</span> Запаса для безопасной перепродажи почти нет.';Sound.error();}
+ else if(!buy&&good){msg='<span class="skill-bad">Упущенная возможность.</span> Здесь был хороший запас для заработка.';}
+ else{msg='<span class="skill-good">Верный пропуск.</span> Риск не оправдывал цену.';d.good++;}
+ document.getElementById("dealer-feedback").innerHTML=msg;
+ const next=document.createElement("button");
+ next.className="skill-primary";
+ const isLast=d.round>=d.deck.length-1;
+ next.textContent=isLast?"Завершить смену и получить деньги":"Следующий лот";
+ next.onclick=()=>{if(isLast){finishDealerShift();}else{d.round++;renderDealerLot();}};
+ document.getElementById("skill-body").appendChild(next);
+}
+function finishDealerShift(){
+ if(!dealerState||dealerState.paid)return;
+ const d=dealerState;
+ d.paid=true;
+ const earned=d.cash;
+ const settled=Math.max(-money,earned);
+ money+=settled;
+ render();
+ scheduleSave();
+ if(settled>0)Sound.sell();
+ else if(settled<0)Sound.error();
+ document.getElementById("skill-stats").textContent="Смена завершена";
+ document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px">🧾 Итоги закупки</div><div class="skill-price">'+(settled>=0?"+":"")+fmt(settled)+'</div><div>Удачные решения: <b>'+d.good+'</b></div><div>Неудачные выкупы: <b>'+d.bad+'</b></div><div class="skill-muted" style="margin-top:8px">Результат смены уже зачислен в баланс.</div><button class="skill-primary" onclick="startDealerGame()">Новая смена</button><button class="skill-primary" style="background:#3a3a3f" onclick="exitSkillGame()">В меню игр</button></div>';
+ dealerState=null;
+}
+
+/* ===== КАЗИНО ===== */
+let currentCasinoTab = 'bonanza';
+
+function updateCasinoMoney() {
+  const el = document.getElementById('casino-money');
+  if (el) el.textContent = fmt(money);
+  redraw();
+  scheduleSave();
+}
+
+function addCasinoMoney(amount) { money += amount; updateCasinoMoney(); }
+function takeCasinoMoney(amount) { money -= amount; updateCasinoMoney(); }
+
+function switchCasinoTab(tab) {
+  currentCasinoTab = tab;
+  document.querySelectorAll('.casino-page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('cp-' + tab);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.casino-tabs button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('ct-btn-' + tab);
+  if (btn) btn.classList.add('active');
+  Sound.tap();
+}
+
+function getBet(inputId) {
+  const v = parseInt(document.getElementById(inputId).value, 10);
+  if (isNaN(v) || v < 10) { toast('Минимальная ставка 10 ₽'); return null; }
+  if (v > money) { toast('Недостаточно средств на балансе'); return null; }
+  return v;
+}
+
+/* --- Sweet Bonanza --- */
+const SB_SYMBOLS = [
+  { emoji: '🍎', val: 10 }, { emoji: '🍇', val: 12 }, { emoji: '🍊', val: 15 },
+  { emoji: '🍋', val: 18 }, { emoji: '🍉', val: 20 }, { emoji: '🍓', val: 25 },
+  { emoji: '🍬', val: 30 }, { emoji: '💎', val: 50 },
+  { emoji: '🍭', val: 0, scatter: true }
+];
+
+function generateGrid() {
+  const grid = [];
+  for (let r = 0; r < 5; r++) {
+    const row = [];
+    for (let c = 0; c < 6; c++) {
+      let sym;
+      if (Math.random() < 0.05) sym = SB_SYMBOLS.find(s => s.scatter);
+      else sym = SB_SYMBOLS[Math.floor(Math.random() * (SB_SYMBOLS.length - 1))];
+      row.push(sym);
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+
+function renderSBGrid(grid) {
+  const el = document.getElementById('sb-grid');
+  let html = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 6; c++) {
+      const sym = grid[r][c];
+      html += `<div class="sb-cell" id="sb-cell-${r}-${c}">${sym.emoji}</div>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+function findClusters(grid) {
+  const visited = Array.from({length: 5}, () => Array(6).fill(false));
+  const clusters = [];
+  const dirs = [[0,1],[1,0],[0,-1],[-1,0]];
+  
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 6; c++) {
+      if (visited[r][c]) continue;
+      const sym = grid[r][c];
+      if (sym.scatter) { visited[r][c] = true; continue; }
+      
+      const cluster = [];
+      const queue = [[r,c]];
+      visited[r][c] = true;
+      
+      while (queue.length > 0) {
+        const [cr, cc] = queue.shift();
+        cluster.push([cr, cc]);
+        for (const [dr, dc] of dirs) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr >= 0 && nr < 5 && nc >= 0 && nc < 6 && !visited[nr][nc]) {
+            if (grid[nr][nc].emoji === sym.emoji) {
+              visited[nr][nc] = true;
+              queue.push([nr, nc]);
+            }
+          }
+        }
+      }
+      
+      if (cluster.length >= 8) {
+        clusters.push({ cells: cluster, symbol: sym });
+      }
+    }
+  }
+  return clusters;
+}
+
+// ПЕРЕРАБОТАНО: существенно повышены выплаты
+function sbClusterPayout(size, symbolVal, bet) {
+  let mult = 0;
+  if (size >= 8) mult = 1;
+  if (size >= 10) mult = 2.5;
+  if (size >= 12) mult = 5;
+  if (size >= 15) mult = 12;
+  if (size >= 20) mult = 30;
+  if (size >= 25) mult = 75;
+  return Math.round(bet * mult * (symbolVal / 20));
+}
+
+function countScatters(grid) {
+  let count = 0;
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 6; c++) {
+      if (grid[r][c].scatter) count++;
+    }
+  }
+  return count;
+}
+
+async function runCascade(grid, bet, isFreeSpin) {
+  let totalWin = 0;
+  let cascadeCount = 0;
+  const MAX_CASCADES = 50;
+  
+  while (cascadeCount < MAX_CASCADES) {
+    const clusters = findClusters(grid);
+    if (clusters.length === 0) break;
+    cascadeCount++;
+    
+    let cascadeWin = 0;
+    
+    for (const cluster of clusters) {
+      for (const [r, c] of cluster.cells) {
+        const cell = document.getElementById(`sb-cell-${r}-${c}`);
+        if (cell) cell.classList.add('win');
+      }
+      const payout = sbClusterPayout(cluster.cells.length, cluster.symbol.val, bet);
+      cascadeWin += payout;
+    }
+    
+    let multiplier = 1;
+    if (isFreeSpin) {
+      // ПЕРЕРАБОТАНО: шанс и множители стали выше
+      if (Math.random() < 0.25) {
+        const mults = [2, 3, 4, 5, 8, 12];
+        multiplier = mults[Math.floor(Math.random() * mults.length)];
+        toast(`💣 Множитель x${multiplier}!`);
+      }
+    }
+    
+    cascadeWin *= multiplier;
+    totalWin += cascadeWin;
+    addCasinoMoney(cascadeWin);
+    
+    await new Promise(res => setTimeout(res, 800));
+    
+    for (const cluster of clusters) {
+      for (const [r, c] of cluster.cells) {
+        grid[r][c] = null;
+      }
+    }
+    
+    for (let c = 0; c < 6; c++) {
+      let writeRow = 4;
+      for (let r = 4; r >= 0; r--) {
+        if (grid[r][c] !== null) {
+          grid[writeRow][c] = grid[r][c];
+          if (writeRow !== r) grid[r][c] = null;
+          writeRow--;
+        }
+      }
+      for (let r = writeRow; r >= 0; r--) {
+        let sym;
+        if (Math.random() < 0.05) sym = SB_SYMBOLS.find(s => s.scatter);
+        else sym = SB_SYMBOLS[Math.floor(Math.random() * (SB_SYMBOLS.length - 1))];
+        grid[r][c] = sym;
+      }
+    }
+    
+    renderSBGrid(grid);
+    await new Promise(res => setTimeout(res, 500));
+  }
+  
+  return totalWin;
+}
+
+async function runFreeSpins(bet, spinsCount) {
+  const MAX_FREE_SPINS = 50;
+  let spins = Math.min(MAX_FREE_SPINS, Math.max(0, Math.floor(spinsCount)));
+  let totalWin = 0;
+  
+  for (let i = 0; i < spins; i++) {
+    document.getElementById('sb-result').textContent = `Фриспин ${i+1}/${spins}`;
+    const newGrid = generateGrid();
+    renderSBGrid(newGrid);
+    await new Promise(res => setTimeout(res, 500));
+    
+    if (countScatters(newGrid) >= 3 && spins < MAX_FREE_SPINS) {
+      const extraSpins = Math.min(5, MAX_FREE_SPINS - spins);
+      spins += extraSpins;
+      toast('+' + extraSpins + ' фриспинов!');
+    }
+    
+    const win = await runCascade(newGrid, bet, true);
+    totalWin += win;
+    await new Promise(res => setTimeout(res, 300));
+  }
+  
+  return totalWin;
+}
+
+let sbBusy = false;
+async function playBonanza() {
+  if (sbBusy) return;
+  const bet = getBet('sb-bet');
+  if (!bet) return;
+  
+  sbBusy = true;
+  document.getElementById('sb-play').disabled = true;
+  document.getElementById('sb-result').textContent = '';
+  takeCasinoMoney(bet);
+  
+  let grid = generateGrid();
+  renderSBGrid(grid);
+  
+  let scatters = countScatters(grid);
+  const baseWin = await runCascade(grid, bet, false);
+  
+  let freeWin = 0;
+  if (scatters >= 4) {
+    const spinsCount = 10 + (scatters - 4) * 2;
+    toast(`🍭 ${scatters} скаттеров! ${spinsCount} фриспинов!`);
+    freeWin = await runFreeSpins(bet, spinsCount);
+  }
+  
+  const totalWin = baseWin + freeWin;
+  if (totalWin > 0) {
+    document.getElementById('sb-result').textContent = `Выигрыш: ${fmt(totalWin)}`;
+    Sound.sell();
+  } else {
+    document.getElementById('sb-result').textContent = 'Нет выигрыша';
+    Sound.error();
+  }
+  
+  sbBusy = false;
+  document.getElementById('sb-play').disabled = false;
+}
+
+/* --- Aviator --- */
+let avState = 'idle';
+let avMult = 1.00;
+let avCrashPoint = 0;
+let avRaf = null;
+let avStartTime = 0;
+let avBet = 0;
+let avCashedOut = false;
+
+let avCountdownTimer = null;
+
+function stopAviator() {
+  if (avCountdownTimer !== null) {
+    clearInterval(avCountdownTimer);
+    avCountdownTimer = null;
+  }
+  if (avRaf !== null) {
+    cancelAnimationFrame(avRaf);
+    avRaf = null;
+  }
+  if (avState === 'flying' || avState === 'waiting') {
+    avState = 'idle';
+    document.getElementById('av-play').style.display = 'block';
+    document.getElementById('av-cashout').style.display = 'none';
+    document.getElementById('av-status').textContent = 'Раунд остановлен. Ожидание ставки...';
+  }
+}
+
+function startAviatorRound() {
+  if (avState !== 'idle' && avState !== 'crashed') return;
+  const bet = getBet('av-bet');
+  if (!bet) return;
+  
+  avBet = bet;
+  takeCasinoMoney(bet);
+  
+  avState = 'waiting';
+  avMult = 1.00;
+  avCashedOut = false;
+  document.getElementById('av-mult').textContent = '1.00x';
+  document.getElementById('av-status').textContent = 'Самолёт готовится...';
+  document.getElementById('av-play').style.display = 'none';
+  document.getElementById('av-cashout').style.display = 'none';
+  
+  const r = Math.random();
+  avCrashPoint = Math.max(1.00, 96 / (100 - r * 100));
+  
+  let countdown = 3;
+  document.getElementById('av-status').textContent = `Старт через ${countdown}...`;
+  avCountdownTimer = setInterval(() => {
+    if (currentApp !== 'casinoapp' || avState !== 'waiting') {
+      clearInterval(avCountdownTimer);
+      avCountdownTimer = null;
+      if (avState === 'waiting') stopAviator();
+      return;
+    }
+    countdown--;
+    if (countdown < 0) {
+      clearInterval(avCountdownTimer);
+      avCountdownTimer = null;
+      startAviatorFlight();
+    } else {
+      document.getElementById('av-status').textContent = `Старт через ${countdown}...`;
+    }
+  }, 1000);
+}
+
+function startAviatorFlight() {
+  avState = 'flying';
+  avStartTime = performance.now();
+  document.getElementById('av-status').textContent = 'Взлёт!';
+  document.getElementById('av-cashout').style.display = 'block';
+  
+  const canvas = document.getElementById('av-canvas');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  const ctx = canvas.getContext('2d');
+  const points = [];
+  
+  function loop(now) {
+    if (avState !== 'flying' || currentApp !== 'casinoapp') {
+      if (avState === 'flying' && currentApp !== 'casinoapp') stopAviator();
+      return;
+    }
+    
+    const elapsed = (now - avStartTime) / 1000;
+    avMult = Math.max(1.00, Math.pow(1.06, elapsed * 1.5));
+    
+    if (avMult >= avCrashPoint) {
+      avState = 'crashed';
+      avRaf = null;
+      document.getElementById('av-mult').textContent = avMult.toFixed(2) + 'x';
+      document.getElementById('av-status').textContent = `💥 КРАШ на ${avMult.toFixed(2)}x`;
+      document.getElementById('av-cashout').style.display = 'none';
+      
+      // Отрисовка финального состояния
+      drawAviatorGraph(ctx, points, canvas.width, canvas.height, true, elapsed, avMult);
+      
+      setTimeout(() => {
+        if (avState === 'crashed') {
+          document.getElementById('av-play').style.display = 'block';
+          avState = 'idle';
+        }
+      }, 2000);
+      return;
+    }
+    
+    document.getElementById('av-mult').textContent = avMult.toFixed(2) + 'x';
+    // Точки сохраняем в реальных координатах (время, коэффициент)
+    points.push({ x: elapsed, y: avMult - 1 });
+    drawAviatorGraph(ctx, points, canvas.width, canvas.height, false, elapsed, avMult);
+    avRaf = requestAnimationFrame(loop);
+  }
+  avRaf = requestAnimationFrame(loop);
+}
+
+// ПЕРЕРАБОТАНО: камера теперь следит за самолетом
+function drawAviatorGraph(ctx, points, w, h, crashed, elapsed, currentMult) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0a0a15';
+  ctx.fillRect(0, 0, w, h);
+  
+  // Вычисляем динамические границы (камера)
+  const padding = 30;
+  const maxX = Math.max(3, elapsed + 2);              // по оси X: минимум 3 сек, плюс запас
+  const maxY = Math.max(1.5, (currentMult - 1) + 0.5); // по оси Y: минимум 1.5, плюс запас
+  
+  // Рисуем сетку (4x4)
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.font = '10px Arial';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  
+  for (let i = 1; i <= 4; i++) {
+    // Горизонтальные линии
+    const yVal = maxY * i / 4;
+    const py = h - (yVal / maxY) * (h - padding * 2) - padding;
+    ctx.beginPath(); ctx.moveTo(padding, py); ctx.lineTo(w - padding, py); ctx.stroke();
+    ctx.fillText((yVal + 1).toFixed(1) + 'x', padding - 5, py);
+    
+    // Вертикальные линии
+    const xVal = maxX * i / 4;
+    const px = (xVal / maxX) * (w - padding * 2) + padding;
+    ctx.beginPath(); ctx.moveTo(px, padding); ctx.lineTo(px, h - padding); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(xVal.toFixed(0) + 'с', px, h - padding + 5);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+  }
+  
+  if (points.length < 2) return;
+  
+  ctx.strokeStyle = crashed ? '#ff453a' : '#4cd964';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const px = (p.x / maxX) * (w - padding * 2) + padding;
+    const py = h - (p.y / maxY) * (h - padding * 2) - padding;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  
+  ctx.shadowColor = crashed ? '#ff453a' : '#4cd964';
+  ctx.shadowBlur = 15;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  // Рисуем самолет в последней точке
+  if (points.length > 0) {
+    const last = points[points.length - 1];
+    const px = (last.x / maxX) * (w - padding * 2) + padding;
+    const py = h - (last.y / maxY) * (h - padding * 2) - padding;
+    ctx.font = '24px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(crashed ? '💥' : '✈️', px, py);
+  }
+}
+
+function cashOutAviator() {
+  if (avState !== 'flying' || avCashedOut) return;
+  avCashedOut = true;
+  const payout = Math.round(avBet * avMult);
+  avState = 'idle';
+  if (avRaf !== null) {
+    cancelAnimationFrame(avRaf);
+    avRaf = null;
+  }
+  addCasinoMoney(payout);
+  document.getElementById('av-status').textContent = `✅ Забрано: ${fmt(payout)} (x${avMult.toFixed(2)})`;
+  document.getElementById('av-cashout').style.display = 'none';
+  document.getElementById('av-play').style.display = 'block';
+  Sound.sell();
+}
+
+/* --- Roulette --- */
+let selectedRouletteBet = null;
+let rouletteSpinning = false;
+let rouletteRot = 0;
+const rouletteOrder = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const rouletteReds = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+
+function initRouletteUI() {
+  const betsEl = document.getElementById('rl-bets');
+  let html = `<button class="green" data-type="straight" data-value="0" onclick="selectRouletteBet(this)" style="grid-column: 1 / -1;">0 (Зеро)</button>`;
+  
+  let numHtml = '';
+  for (let i = 1; i <= 36; i++) {
+    const isRed = rouletteReds.includes(i);
+    numHtml += `<button class="${isRed ? 'red' : 'black'}" data-type="straight" data-value="${i}" onclick="selectRouletteBet(this)">${i}</button>`;
+  }
+  html += `<div class="roulette-numbers">${numHtml}</div>`;
+  html += `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
+      <button data-type="outside" data-value="red" onclick="selectRouletteBet(this)">🔴 Красное</button>
+      <button data-type="outside" data-value="black" onclick="selectRouletteBet(this)">⚫ Чёрное</button>
+      <button data-type="outside" data-value="odd" onclick="selectRouletteBet(this)">Нечёт</button>
+      <button data-type="outside" data-value="even" onclick="selectRouletteBet(this)">Чёт</button>
+      <button data-type="outside" data-value="low" onclick="selectRouletteBet(this)">1-18</button>
+      <button data-type="outside" data-value="high" onclick="selectRouletteBet(this)">19-36</button>
+    </div>
+  `;
+  betsEl.innerHTML = html;
+}
+
+function initRouletteWheel() {
+  const svg = document.getElementById('rl-wheel');
+  const cx = 100, cy = 100, r = 90;
+  let html = '';
+  const angleStep = 360 / 37;
+  
+  for (let i = 0; i < 37; i++) {
+    const num = rouletteOrder[i];
+    const startAngle = i * angleStep - 90 - angleStep/2;
+    const endAngle = startAngle + angleStep;
+    const startRad = startAngle * Math.PI / 180;
+    const endRad = endAngle * Math.PI / 180;
+    const x1 = cx + r * Math.cos(startRad);
+    const y1 = cy + r * Math.sin(startRad);
+    const x2 = cx + r * Math.cos(endRad);
+    const y2 = cy + r * Math.sin(endRad);
+    let color = num === 0 ? '#2ea44f' : rouletteReds.includes(num) ? '#c0392b' : '#222';
+    
+    html += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 0,1 ${x2},${y2} Z" fill="${color}" stroke="#000" stroke-width="0.5"/>`;
+    
+    const midAngle = startAngle + angleStep/2;
+    const midRad = midAngle * Math.PI / 180;
+    const tx = cx + (r - 15) * Math.cos(midRad);
+    const ty = cy + (r - 15) * Math.sin(midRad);
+    html += `<text x="${tx}" y="${ty}" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midAngle+90},${tx},${ty})">${num}</text>`;
+  }
+  html += `<circle cx="${cx}" cy="${cy}" r="15" fill="#333" stroke="#fff" stroke-width="2"/>`;
+  svg.innerHTML = html;
+}
+
+function selectRouletteBet(btn) {
+  if (rouletteSpinning) return;
+  document.querySelectorAll('#rl-bets button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedRouletteBet = { type: btn.dataset.type, value: btn.dataset.value };
+  Sound.tap();
+}
+
+async function spinRoulette() {
+  if (rouletteSpinning) return;
+  if (!selectedRouletteBet) { toast('Сделайте ставку на поле'); return; }
+  const bet = getBet('rl-bet');
+  if (!bet) return;
+  
+  rouletteSpinning = true;
+  takeCasinoMoney(bet);
+  document.getElementById('rl-play').disabled = true;
+  document.getElementById('rl-result').textContent = '';
+  
+  const wheel = document.getElementById('rl-wheel');
+  const result = Math.floor(Math.random() * 37);
+  const winIdx = rouletteOrder.indexOf(result);
+  const angleStep = 360 / 37;
+  const targetAngle = -(winIdx * angleStep);
+  
+  let nextRot = targetAngle;
+  while(nextRot < rouletteRot + 360 * 5) nextRot += 360;
+  rouletteRot = nextRot;
+  wheel.style.transform = `rotate(${rouletteRot}deg)`;
+  
+  await new Promise(res => setTimeout(res, 3200));
+  
+  const isRed = rouletteReds.includes(result);
+  const color = result === 0 ? 'Зеро' : isRed ? 'Красное' : 'Чёрное';
+  document.getElementById('rl-result').textContent = `Выпало: ${result} (${color})`;
+  
+  let win = 0;
+  const st = selectedRouletteBet;
+  if (st.type === 'straight' && parseInt(st.value) === result) win = bet * 36;
+  else if (st.type === 'outside') {
+    if (st.value === 'red' && isRed) win = bet * 2;
+    if (st.value === 'black' && !isRed && result !== 0) win = bet * 2;
+    if (st.value === 'odd' && result !== 0 && result % 2 === 1) win = bet * 2;
+    if (st.value === 'even' && result !== 0 && result % 2 === 0) win = bet * 2;
+    if (st.value === 'low' && result >= 1 && result <= 18) win = bet * 2;
+    if (st.value === 'high' && result >= 19 && result <= 36) win = bet * 2;
+  }
+  
+  if (win > 0) {
+    addCasinoMoney(win);
+    document.getElementById('rl-result').textContent += ` — ВЫИГРЫШ ${fmt(win)} 🎉`;
+    Sound.sell();
+  } else {
+    document.getElementById('rl-result').textContent += ` — Проигрыш`;
+    Sound.error();
+  }
+  rouletteSpinning = false;
+  document.getElementById('rl-play').disabled = false;
+}
+
+/* --- Crazy Time --- */
+let crazySectors = null;
+let selectedCrazyBet = null;
+let crazySpinning = false;
+let crazyRot = 0;
+
+function initCrazyTime() {
+  const svg = document.getElementById('ct-wheel');
+  const cx = 100, cy = 100, r = 90;
+  let html = '';
+  const sectors = [];
+  
+  for (let i = 0; i < 22; i++) sectors.push({ type: '1', color: '#2ea44f', label: '1' });
+  for (let i = 0; i < 15; i++) sectors.push({ type: '2', color: '#2f6fed', label: '2' });
+  for (let i = 0; i < 7; i++) sectors.push({ type: '5', color: '#bf5af2', label: '5' });
+  for (let i = 0; i < 4; i++) sectors.push({ type: '10', color: '#ffcc00', label: '10' });
+  sectors.push({ type: 'bonus', color: '#ff9f0a', label: 'CH' });
+  sectors.push({ type: 'bonus', color: '#ff9f0a', label: 'CH' });
+  sectors.push({ type: 'bonus', color: '#ff453a', label: 'PK' });
+  sectors.push({ type: 'bonus', color: '#ff453a', label: 'PK' });
+  sectors.push({ type: 'bonus', color: '#ff006e', label: 'CF' });
+  sectors.push({ type: 'bonus', color: '#8e2fd0', label: 'CT' });
+  
+  for (let i = sectors.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [sectors[i], sectors[j]] = [sectors[j], sectors[i]];
+  }
+  crazySectors = sectors;
+  const angleStep = 360 / 54;
+  
+  for (let i = 0; i < 54; i++) {
+    const sec = sectors[i];
+    const startAngle = i * angleStep - 90 - angleStep/2;
+    const endAngle = startAngle + angleStep;
+    const startRad = startAngle * Math.PI / 180;
+    const endRad = endAngle * Math.PI / 180;
+    const x1 = cx + r * Math.cos(startRad);
+    const y1 = cy + r * Math.sin(startRad);
+    const x2 = cx + r * Math.cos(endRad);
+    const y2 = cy + r * Math.sin(endRad);
+    
+    html += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 0,1 ${x2},${y2} Z" fill="${sec.color}" stroke="#000" stroke-width="0.3"/>`;
+    
+    if (['1', '2', '5', '10'].includes(sec.type) || Math.random() < 0.3) {
+      const midAngle = startAngle + angleStep/2;
+      const midRad = midAngle * Math.PI / 180;
+      const tx = cx + (r - 20) * Math.cos(midRad);
+      const ty = cy + (r - 20) * Math.sin(midRad);
+      html += `<text x="${tx}" y="${ty}" fill="#fff" font-size="6" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midAngle+90},${tx},${ty})">${sec.label}</text>`;
+    }
+  }
+  html += `<circle cx="${cx}" cy="${cy}" r="20" fill="#222" stroke="#fff" stroke-width="2"/>`;
+  html += `<text x="${cx}" y="${cy}" fill="#fff" font-size="8" text-anchor="middle" dominant-baseline="middle">CRAZY</text>`;
+  svg.innerHTML = html;
+  
+  const el = document.getElementById('ct-bets');
+  el.innerHTML = `
+    <button data-value="1" onclick="selectCrazyBet(this)">x1</button>
+    <button data-value="2" onclick="selectCrazyBet(this)">x2</button>
+    <button data-value="5" onclick="selectCrazyBet(this)">x5</button>
+    <button data-value="10" onclick="selectCrazyBet(this)">x10</button>
+    <button data-value="bonus" onclick="selectCrazyBet(this)">🎁 Бонус</button>
+  `;
+}
+
+function selectCrazyBet(btn) {
+  if (crazySpinning) return;
+  document.querySelectorAll('#ct-bets button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCrazyBet = btn.dataset.value;
+  Sound.tap();
+}
+
+async function spinCrazyTime() {
+  if (crazySpinning) return;
+  if (!selectedCrazyBet) { toast('Сделайте ставку'); return; }
+  const bet = getBet('ct-bet');
+  if (!bet) return;
+  
+  crazySpinning = true;
+  takeCasinoMoney(bet);
+  document.getElementById('ct-play').disabled = true;
+  document.getElementById('ct-result').textContent = '';
+  
+  const multipliers = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 5, 5, 10];
+  const topMult = multipliers[Math.floor(Math.random() * multipliers.length)];
+  document.getElementById('ct-top-slot').textContent = `🎰 Множитель: x${topMult}`;
+  
+  const winIdx = Math.floor(Math.random() * 54);
+  const winSec = crazySectors[winIdx];
+  const angleStep = 360 / 54;
+  const targetAngle = -(winIdx * angleStep);
+  
+  let nextRot = targetAngle;
+  while(nextRot < crazyRot + 360 * 5) nextRot += 360;
+  crazyRot = nextRot;
+  
+  const wheel = document.getElementById('ct-wheel');
+  wheel.style.transform = `rotate(${crazyRot}deg)`;
+  
+  await new Promise(res => setTimeout(res, 4200));
+  
+  let resultText = '';
+  let win = 0;
+  
+  if (winSec.type === 'bonus') {
+    resultText = `Выпал бонус: ${winSec.label}! `;
+    if (selectedCrazyBet === 'bonus') {
+      const bonusMults = [2, 3, 5, 10, 20, 50];
+      const bonusMult = bonusMults[Math.floor(Math.random() * bonusMults.length)];
+      win = bet * bonusMult * topMult;
+      resultText += `Бонус принёс x${bonusMult}! Итог: ${fmt(win)} 🎉`;
+    } else {
+      resultText += `Проигрыш`;
+    }
+  } else {
+    const mult = parseInt(winSec.type);
+    resultText = `Выпало: x${mult}. `;
+    if (selectedCrazyBet === winSec.type) {
+      win = bet * mult * topMult;
+      resultText += `ВЫИГРЫШ ${fmt(win)} (x${mult} * x${topMult})!`;
+    } else {
+      resultText += `Проигрыш`;
+    }
+  }
+  
+  if (win > 0) { addCasinoMoney(win); Sound.sell(); } 
+  else { Sound.error(); }
+  
+  document.getElementById('ct-result').textContent = resultText;
+  crazySpinning = false;
+  document.getElementById('ct-play').disabled = false;
+}
+
+/* ===== INIT ===== */
+renderWallGrid();
+applySettings();
+updateBestCards();
+const gBtn=document.getElementById("nav-gesture-btn"),bBtn=document.getElementById("nav-buttons-btn");
+if(gBtn)gBtn.addEventListener("click",()=>setNav("gesture"));
+if(bBtn)bBtn.addEventListener("click",()=>setNav("buttons"));
+startRestockTimerTick();
+const loaded=loadGame();
+if(loaded){
+resumeWaiting();
+startAutoUpdate();
+render();
+}else{
+refreshMarket();
+restock(true);
+}
+if(!Storage.hasLS){
+setTimeout(function(){toast("⚠️ localStorage недоступен — прогресс не сохранится между вкладками")},800);
+}
+</script>
+</body>
+</html>
