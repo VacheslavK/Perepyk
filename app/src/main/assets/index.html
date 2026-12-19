@@ -384,9 +384,49 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 </div>
 </div>
 <div class="setting-row" id="perepyk-admin-panel" style="display:none">
-<div class="title">🛡️ Админ-панель</div>
-<div style="color:#aaa;font-size:13px;line-height:1.45">Доступ подтверждён сервером Perepyk. Эта защищённая область видна только аккаунту администратора.</div>
-<div id="perepyk-admin-tools" style="margin-top:10px;color:#d7e7c8;font-size:13px">Защищённая зона готова. Административные инструменты можно подключать отдельно.</div>
+<div class="title">🛡️ Центр управления Perepyk</div>
+<div style="color:#aaa;font-size:13px;line-height:1.45">Сервер подтвердил права единственного администратора. Все операции повторно проверяются сервером.</div>
+<div id="admin-console-status" style="margin:10px 0;color:#d7e7c8;font-size:13px">Загружаем данные…</div>
+<div class="seg" style="flex-wrap:wrap;margin:10px 0">
+<button onclick="showAdminSection('overview')">📊 Обзор</button>
+<button onclick="showAdminSection('players')">👥 Игроки</button>
+<button onclick="showAdminSection('settings')">⚙️ Игра</button>
+<button onclick="showAdminSection('announcements')">📢 Объявления</button>
+<button onclick="showAdminSection('logs')">📋 Журнал</button>
+</div>
+<div id="admin-section-overview">
+<div id="admin-overview-cards" style="font-size:13px;color:#ddd">Загрузка…</div>
+<button class="btn gray" style="margin:10px 0 0;width:100%" onclick="loadAdminOverview()">↻ Обновить обзор</button>
+</div>
+<div id="admin-section-players" style="display:none">
+<div style="font-size:13px;line-height:1.5;color:#d9d1c2">Управление игроками, блокировки, выдача валюты, просмотр и восстановление прогресса будут доступны после подключения облачных игровых профилей. Сейчас сохранения игроков остаются на их устройствах — список аккаунтов здесь не выдумывается.</div>
+</div>
+<div id="admin-section-settings" style="display:none">
+<div style="font-size:12px;color:#aaa;margin-bottom:8px">Настройки сохраняются на сервере. Пока облачная игровая синхронизация не подключена, они не меняют локальные сохранения игроков.</div>
+<label style="display:block;font-size:13px;margin:9px 0">Техническое обслуживание</label>
+<div class="seg"><button id="admin-maintenance-on" onclick="saveAdminSetting('maintenance_mode',true)">Включить</button><button id="admin-maintenance-off" onclick="saveAdminSetting('maintenance_mode',false)">Выключить</button></div>
+<label style="display:block;font-size:13px;margin:12px 0 6px">Общее объявление</label>
+<textarea id="admin-global-notice" maxlength="500" placeholder="Сообщение игрокам (до 500 символов)" style="width:100%;min-height:70px;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555"></textarea>
+<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('global_notice',document.getElementById('admin-global-notice').value)">Сохранить объявление</button>
+<label style="display:block;font-size:13px;margin:8px 0 6px">Множитель экономики (0.1–5)</label>
+<input id="admin-economy-multiplier" type="number" min="0.1" max="5" step="0.1" value="1" style="width:100%;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
+<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('economy_multiplier',Number(document.getElementById('admin-economy-multiplier').value))">Сохранить множитель</button>
+<label style="display:block;font-size:13px;margin:8px 0 6px">Максимальная цена на рынке (%)</label>
+<input id="admin-max-price" type="number" min="100" max="1000" step="10" value="300" style="width:100%;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
+<button class="btn green" style="margin:8px 0;width:100%" onclick="saveAdminSetting('max_market_price_percent',Number(document.getElementById('admin-max-price').value))">Сохранить лимит цены</button>
+</div>
+<div id="admin-section-announcements" style="display:none">
+<div style="font-size:13px;color:#aaa;margin-bottom:8px">Создание и хранение серверных объявлений. Показ внутри игры подключим вместе с облачной синхронизацией.</div>
+<input id="admin-ann-title" maxlength="120" placeholder="Заголовок" style="width:100%;padding:10px;margin-bottom:7px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
+<textarea id="admin-ann-body" maxlength="2000" placeholder="Текст объявления" style="width:100%;min-height:70px;padding:10px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555"></textarea>
+<button class="btn green" style="margin:8px 0;width:100%" onclick="createAdminAnnouncement()">Опубликовать объявление</button>
+<div id="admin-announcement-list"></div>
+</div>
+<div id="admin-section-logs" style="display:none">
+<div style="font-size:12px;color:#aaa;margin-bottom:8px">Последние 100 административных действий.</div>
+<div id="admin-audit-list"></div>
+<button class="btn gray" style="margin:8px 0;width:100%" onclick="loadAdminAudit()">↻ Обновить журнал</button>
+</div>
 </div>
 <div class="setting-row"><div class="title">Навигация</div>
 <div class="seg"><button id="nav-gesture-btn" onclick="setNav('gesture')">Полоска (iPhone)</button><button id="nav-buttons-btn" onclick="setNav('buttons')">Кнопки (Android)</button></div>
@@ -2587,7 +2627,7 @@ async function checkPerepykAdmin(){
   if(error)throw error;
   const allowed=!!(data&&data.is_admin===true);
   if(panel)panel.style.display=allowed?"block":"none";
-  if(allowed)setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Права администратора подтверждены.");
+  if(allowed){setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Права администратора подтверждены.");initAdminConsole();}
   else setPerepykAuthStatus("Аккаунт вошёл, но сервер не выдал права администратора.",true);
  }catch(e){
   if(panel)panel.style.display="none";
@@ -2657,6 +2697,109 @@ function initPerepykAuth(){
    if(result.data.session)checkPerepykAdmin();
   }).catch(function(e){setPerepykAuthStatus("Ошибка проверки сессии: "+e.message,true)});
  }catch(e){setPerepykAuthStatus(e.message||"Авторизация недоступна",true)}
+}
+
+
+/* ===== PEREPYK OWNER ADMIN CONSOLE ===== */
+function adminEscape(value){
+ return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]});
+}
+function adminStatus(message,isError){
+ const el=document.getElementById("admin-console-status");
+ if(el){el.textContent=message;el.style.color=isError?"#ff8a80":"#d7e7c8";}
+}
+async function adminApi(action,payload){
+ if(!perepykSupabaseClient)throw new Error("Авторизация ещё не готова");
+ const {data,error}=await perepykSupabaseClient.functions.invoke("admin-api",{body:{action:action,payload:payload||{}}});
+ if(error)throw error;
+ if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"Сервер не подтвердил операцию");
+ return data.data;
+}
+async function initAdminConsole(){
+ adminStatus("Загружаем защищённые данные…");
+ await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements()]);
+ adminStatus("Подключено. Сервер проверяет права при каждом запросе.");
+}
+async function loadAdminOverview(){
+ try{
+  const d=await adminApi("overview");
+  const el=document.getElementById("admin-overview-cards");
+  if(el)el.innerHTML='<div class="dialog-box">🛡️ Администратор: <b style="color:#4cd964">подтверждён</b><br>👥 Облачные профили: '+(d.players_available?"подключены":"пока не подключены")+'<br>📢 Активные объявления: '+adminEscape(d.active_announcements)+'<br>⚙️ Сохранённых настроек: '+adminEscape(d.settings_count)+'<br>📋 Действий за 24 часа: '+adminEscape(d.recent_actions)+'<br>🕒 Время сервера: '+adminEscape(new Date(d.database_time).toLocaleString())+'</div>'+(d.players_note?'<div style="font-size:12px;color:#aaa">'+adminEscape(d.players_note)+'</div>':"");
+ }catch(e){adminStatus("Ошибка загрузки обзора: "+(e.message||"ошибка"),true)}
+}
+async function loadAdminSettings(){
+ try{
+  const s=await adminApi("get_settings");
+  const maintenance=s.maintenance_mode===true;
+  const on=document.getElementById("admin-maintenance-on"),off=document.getElementById("admin-maintenance-off");
+  if(on)on.classList.toggle("on",maintenance);
+  if(off)off.classList.toggle("on",!maintenance);
+  const notice=document.getElementById("admin-global-notice");
+  const economy=document.getElementById("admin-economy-multiplier");
+  const maxPrice=document.getElementById("admin-max-price");
+  if(notice)notice.value=typeof s.global_notice==="string"?s.global_notice:"";
+  if(economy)economy.value=typeof s.economy_multiplier==="number"?s.economy_multiplier:1;
+  if(maxPrice)maxPrice.value=typeof s.max_market_price_percent==="number"?s.max_market_price_percent:300;
+ }catch(e){adminStatus("Не удалось загрузить настройки: "+(e.message||"ошибка"),true)}
+}
+async function saveAdminSetting(key,value){
+ try{
+  if(key==="global_notice"&&String(value).length>500)throw new Error("Максимум 500 символов");
+  if(key==="economy_multiplier"&&(!Number.isFinite(value)||value<0.1||value>5))throw new Error("Допустимый множитель: от 0.1 до 5");
+  if(key==="max_market_price_percent"&&(!Number.isFinite(value)||value<100||value>1000))throw new Error("Допустимая цена: от 100% до 1000%");
+  await adminApi("save_setting",{key:key,value:value});
+  adminStatus("Настройка сохранена на сервере.");
+  await loadAdminSettings();
+ }catch(e){adminStatus("Не удалось сохранить: "+(e.message||"ошибка"),true)}
+}
+async function loadAdminAnnouncements(){
+ try{
+  const rows=await adminApi("list_announcements");
+  const el=document.getElementById("admin-announcement-list");
+  if(!el)return;
+  if(!rows.length){el.innerHTML='<div style="color:#aaa;font-size:13px;padding:10px 0">Объявлений пока нет.</div>';return}
+  el.innerHTML=rows.map(function(a){
+   return '<div class="dialog-box"><b>'+adminEscape(a.title)+'</b><div style="white-space:pre-wrap;margin:6px 0">'+adminEscape(a.body)+'</div><small style="color:#aaa">'+(a.is_active?"Активно":"Выключено")+' · '+adminEscape(new Date(a.created_at).toLocaleString())+'</small><div class="seg" style="margin-top:8px"><button onclick="toggleAdminAnnouncement(\''+adminEscape(a.id)+'\','+(!a.is_active)+')">'+(a.is_active?"Выключить":"Включить")+'</button><button onclick="deleteAdminAnnouncement(\''+adminEscape(a.id)+'\')">Удалить</button></div></div>';
+  }).join("");
+ }catch(e){adminStatus("Не удалось загрузить объявления: "+(e.message||"ошибка"),true)}
+}
+async function createAdminAnnouncement(){
+ const title=document.getElementById("admin-ann-title"),body=document.getElementById("admin-ann-body");
+ try{
+  await adminApi("create_announcement",{title:title.value,body:body.value});
+  title.value="";body.value="";
+  adminStatus("Объявление сохранено.");
+  await loadAdminAnnouncements();await loadAdminOverview();
+ }catch(e){adminStatus("Не удалось создать объявление: "+(e.message||"ошибка"),true)}
+}
+async function toggleAdminAnnouncement(id,isActive){
+ try{await adminApi("toggle_announcement",{id:id,is_active:isActive});await loadAdminAnnouncements();await loadAdminOverview();adminStatus("Статус объявления изменён.");}
+ catch(e){adminStatus("Ошибка изменения объявления: "+(e.message||"ошибка"),true)}
+}
+async function deleteAdminAnnouncement(id){
+ if(!confirm("Удалить это объявление?"))return;
+ try{await adminApi("delete_announcement",{id:id});await loadAdminAnnouncements();await loadAdminOverview();adminStatus("Объявление удалено.");}
+ catch(e){adminStatus("Ошибка удаления: "+(e.message||"ошибка"),true)}
+}
+async function loadAdminAudit(){
+ try{
+  const rows=await adminApi("audit_logs");
+  const el=document.getElementById("admin-audit-list");
+  if(!el)return;
+  if(!rows.length){el.innerHTML='<div style="color:#aaa">Записей пока нет.</div>';return}
+  el.innerHTML=rows.map(function(a){
+   return '<div class="dialog-box"><b>'+adminEscape(a.action)+'</b><div style="font-size:12px;color:#aaa">'+adminEscape(new Date(a.created_at).toLocaleString())+(a.target?" · "+adminEscape(a.target):"")+'</div><div style="font-size:12px;white-space:pre-wrap;margin-top:5px">'+adminEscape(JSON.stringify(a.details||{}))+'</div></div>';
+  }).join("");
+ }catch(e){adminStatus("Не удалось загрузить журнал: "+(e.message||"ошибка"),true)}
+}
+function showAdminSection(name){
+ ["overview","players","settings","announcements","logs"].forEach(function(key){
+  const el=document.getElementById("admin-section-"+key);if(el)el.style.display=key===name?"block":"none";
+ });
+ if(name==="overview")loadAdminOverview();
+ if(name==="settings")loadAdminSettings();
+ if(name==="announcements")loadAdminAnnouncements();
+ if(name==="logs")loadAdminAudit();
 }
 
 /* ===== INIT ===== */
