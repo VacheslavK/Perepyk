@@ -44,6 +44,27 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openAuthUrl(String url) {
+            try {
+                Uri uri = Uri.parse(url);
+                if (!"https".equals(uri.getScheme())
+                        || !"otefbqxfeeoepasxmqzg.supabase.co".equals(uri.getHost())
+                        || !"/auth/v1/authorize".equals(uri.getPath())) {
+                    throw new IllegalArgumentException("Недопустимый адрес авторизации");
+                }
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Не удалось открыть браузер", Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Ошибка запуска Google-входа", Toast.LENGTH_LONG).show());
+            }
+        }
+
+        @JavascriptInterface
         public void importSave() {
             runOnUiThread(() -> {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
