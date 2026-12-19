@@ -30,8 +30,8 @@ function setupHTML(){return `
  <div class="biz-title">Начать свой бизнес</div>
  <p class="biz-muted">Построй международную компанию с нуля. Твой стартовый капитал — 50 000 российских рублей.</p>
  <div class="biz-card" style="margin-top:16px"><h3>Выбери сложность</h3>
-  <label class="biz-choice active"><input type="radio" name="biz-diff" value="easy"> <span><b>Лёгкая</b><br><small class="biz-muted">Мягкие последствия ошибок и более простой рост.</small></span></label>
-  <label class="biz-choice"><input type="radio" name="biz-diff" value="realistic" checked> <span><b>Реалистичная</b><br><small class="biz-muted">Расходы, конкуренция и риски приближены к реальности.</small></span></label>
+  <label class="biz-choice"><input type="radio" name="biz-diff" value="easy"> <span><b>Лёгкая</b><br><small class="biz-muted">Мягкие последствия ошибок и более простой рост.</small></span></label>
+  <label class="biz-choice active"><input type="radio" name="biz-diff" value="realistic" checked> <span><b>Реалистичная</b><br><small class="biz-muted">Расходы, конкуренция и риски приближены к реальности.</small></span></label>
   <label class="biz-choice"><input type="radio" name="biz-diff" value="hardcore"> <span><b>Хардкор</b><br><small class="biz-muted">Высокие риски и серьёзные последствия ошибок.</small></span></label>
  </div>
  <div class="biz-card"><h3>Обучение</h3><p class="biz-muted">Интерактивное обучение объяснит покупки, диагностику, торговлю, доставку, ремонт и управление компанией. Его можно пройти позже или пропустить.</p><label class="biz-choice"><input type="checkbox" id="biz-tutorial" checked> <span><b>Показать обучение после начала</b><br><small class="biz-muted">Можно пропустить и вернуться к нему из помощи.</small></span></label></div>
