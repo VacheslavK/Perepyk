@@ -482,7 +482,7 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <div class="modal-overlay" id="inspect-modal"><div class="modal"><div class="modal-title">🔍 Осмотр: <span id="insp-name"></span></div><div id="insp-body"></div><button class="btn green" onclick="closeInspect()">Закрыть</button></div></div>
 <div class="modal-overlay" id="reset-modal"><div class="modal"><div class="modal-title">⚠️ Сбросить?</div><div class="cond" style="font-size:14px">Деньги обнулятся до 30 000 ₽, склад и магазин очистятся.</div><button class="btn red" onclick="doReset()">Да</button><button class="btn gray" onclick="closeResetConfirm()">Отмена</button></div></div>
 <div class="modal-overlay" id="restock-modal"><div class="modal"><div class="modal-title">🔄 Обновить объявления?</div><div class="cond" style="font-size:14px" id="restock-modal-text">Стоимость: 0 ₽</div><button class="btn green" onclick="confirmRestock()">Обновить</button><button class="btn gray" onclick="closeRestockConfirm()">Отмена</button></div></div>
-<div class="modal-overlay" id="price-modal"><div class="modal"><div class="modal-title">💰 Назначить цену</div><div class="cond" id="price-phone-name" style="margin-bottom:14px;color:#eee"></div><div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="cond">Твоя цена:</span><span style="color:#4cd964;font-weight:bold;font-size:22px" id="price-value">0 ₽</span></div><input type="range" id="price-slider" min="0" max="100" value="50" oninput="updatePriceDisplay()"><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cond" id="price-min"></span><span class="cond" id="price-max"></span></div><div class="cond" style="margin-top:14px">Рынок: <span id="price-market" style="color:#eee"></span><br>Дороже 130% → покупатель не придёт.</div><button class="btn green" onclick="confirmAdPrice()">Выставить</button><button class="btn gray" onclick="closePriceModal()">Отмена</button></div></div>
+<div class="modal-overlay" id="price-modal"><div class="modal"><div class="modal-title">💰 Назначить цену</div><div class="cond" id="price-phone-name" style="margin-bottom:14px;color:#eee"></div><div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="cond">Твоя цена:</span><span style="color:#4cd964;font-weight:bold;font-size:22px" id="price-value">0 ₽</span></div><input type="range" id="price-slider" min="0" max="100" value="50" oninput="updatePriceDisplay()"><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cond" id="price-min"></span><span class="cond" id="price-max"></span></div><div class="cond" style="margin-top:14px">Рынок: <span id="price-market" style="color:#eee"></span><br>Чем выше цена, тем дольше поиск покупателя. Даже дорогие объявления остаются активными.</div><button class="btn green" onclick="confirmAdPrice()">Выставить</button><button class="btn gray" onclick="closePriceModal()">Отмена</button></div></div>
 <div class="gesture-bar" onclick="goHome()"><div class="pill"></div></div>
 <div class="android-nav"><button onclick="navBack()"><div class="tri"></div></button><button onclick="goHome()"><div class="circ"></div></button><button onclick="recents()"><div class="sq"></div></button></div>
 </div>
@@ -1155,7 +1155,7 @@ function pushMsg(text,who){const b=document.getElementById("chat-msgs"),d=docume
 function botSay(text,delay,cb){if(!deal)return;setStatus("печатает...",true);const id=setTimeout(()=>{if(!deal)return;setStatus("");pushMsg(text,"bot");if(cb)cb()},delay);deal.timers.push(id)}
 function setOptions(opts){if(!deal)return;const box=document.getElementById("chat-options");box.innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;if(o.gray)b.className="gray";if(o.green)b.className="green";b.onclick=()=>{clearOptions();pushMsg(o.t,"me");o.f()};box.appendChild(b)})}
 function clearOptions(){document.getElementById("chat-options").innerHTML=""}
-function closeChat(){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);if(deal&&deal.type==="sell"&&deal.p.buyer){deal.p.buyer=null;deal.p.waiting=false;deal.p.waitEnd=0;deal.p.adPrice=null;toast("Собеседник ушёл")}document.getElementById("deal-screen").classList.remove("open");deal=null;render()}
+function closeChat(){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);if(deal&&deal.type==="sell"&&deal.p.buyer){scheduleNextBuyer(deal.p,true);toast("Собеседник ушёл. Объявление остаётся активным")}document.getElementById("deal-screen").classList.remove("open");deal=null;render()}
 function endChat(msg){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);document.getElementById("deal-screen").classList.remove("open");deal=null;if(msg)toast(msg);render()}
 
 /* ===== ПОКУПКА ===== */
@@ -1240,26 +1240,29 @@ render();
 }
 
 /* ===== ЦЕНА ===== */
-function openPriceModal(id){const p=findStock(id);if(!p||p.waiting||p.buyer||p.dead||p.revealed||p.repairEnd>Date.now())return;Sound.tap();priceModalPhoneId=id;const min=Math.max(100,Math.round(p.real*0.5/100)*100),max=Math.max(min+100,Math.round(p.real*1.4/100)*100),slider=document.getElementById("price-slider");slider.min=min;slider.max=max;slider.step=100;const sv=p.adPrice||Math.round(p.real*1.05/100)*100;slider.value=Math.max(min,Math.min(max,sv));document.getElementById("price-phone-name").textContent=p.name+" · "+p.cond;document.getElementById("price-market").textContent=fmt(p.real);updatePriceDisplay();document.getElementById("price-modal").classList.add("open")}
+function openPriceModal(id){const p=findStock(id);if(!p||p.waiting||p.buyer||p.dead||p.revealed||p.repairEnd>Date.now())return;Sound.tap();priceModalPhoneId=id;const min=Math.max(100,Math.round(p.real*0.5/100)*100),max=Math.max(min+100,Math.round(p.real*10/100)*100),slider=document.getElementById("price-slider");slider.min=min;slider.max=max;slider.step=100;const sv=p.adPrice||Math.round(p.real*1.05/100)*100;slider.value=Math.max(min,Math.min(max,sv));document.getElementById("price-phone-name").textContent=p.name+" · "+p.cond;document.getElementById("price-market").textContent=fmt(p.real);updatePriceDisplay();document.getElementById("price-modal").classList.add("open")}
 function updatePriceDisplay(){const s=document.getElementById("price-slider"),v=Number(s.value);document.getElementById("price-value").textContent=fmt(v);document.getElementById("price-min").textContent=fmt(Number(s.min));document.getElementById("price-max").textContent=fmt(Number(s.max))}
 function closePriceModal(){priceModalPhoneId=null;document.getElementById("price-modal").classList.remove("open")}
+function buyerSearchDelay(p){
+const ratio=Math.max(.1,(Number(p.adPrice)||p.real)/Math.max(1,p.real));
+const base=ratio<=.85?4000:ratio<=1?9000:ratio<=1.3?18000:ratio<=1.6?45000:ratio<=2?90000:180000;
+return Math.min(600000,Math.round(base*Math.pow(Math.max(1,ratio/1.3),1.15)*(.75+Math.random()*.5)));
+}
+function scheduleNextBuyer(p,afterContact){
+if(!p||!stock.includes(p)||p.dead||p.revealed||p.repairEnd>Date.now()||!p.adPrice)return;
+p.buyer=null;p.waiting=true;
+p.waitEnd=Date.now()+(afterContact?15000+Math.random()*25000:0)+buyerSearchDelay(p);
+scheduleSave();
+}
 function confirmAdPrice(){
 const p=findStock(priceModalPhoneId);
 if(!p){closePriceModal();return}
 const price=Number(document.getElementById("price-slider").value);
-const ratio=price/p.real;
-closePriceModal();
-Sound.tap();
-if(ratio>1.3){p.adPrice=null;toast(`📵 ${p.name}: покупателей не будет`);render();return;}
-p.adPrice=price;
-p.waiting=true;
-let delay;
-if(ratio<=0.85)delay=3000+Math.random()*5000;
-else if(ratio<=1.05)delay=6000+Math.random()*9000;
-else delay=15000+Math.random()*20000;
-p.waitEnd=Date.now()+delay;
-toast(`Объявление за ${fmt(price)}. Ждём...`);
-render();
+if(!Number.isFinite(price)||price<=0){toast("Укажи корректную цену");return}
+closePriceModal();Sound.tap();p.adPrice=price;p.waiting=true;p.buyer=null;
+p.waitEnd=Date.now()+buyerSearchDelay(p);
+toast(`Объявление за ${fmt(price)}. Ищем покупателя...`);
+scheduleSave();render();
 }
 function cancelAd(id){const p=findStock(id);if(!p)return;p.waiting=false;p.waitEnd=0;p.adPrice=null;Sound.tap();toast("Объявление снято");render()}
 
@@ -1283,7 +1286,7 @@ const profile=profiles[name]||{budget:.96,patience:.65,check:true};
 const riskFactor=(p.icloudLocked||p.stolen)?.25:1;
 const maxPay=Math.round(p.real*profile.budget*riskFactor*(market.factor||1)*(.96+Math.random()*.08)/100)*100;
 const ratio=(p.adPrice||p.real)/Math.max(1,p.real);
-const interest=ratio<=.9?.92:ratio<=1.05?.72:ratio<=1.2?.38:.12;
+const interest=ratio<=.9?.92:ratio<=1.05?.72:ratio<=1.2?.38:ratio<=1.5?.12:ratio<=2?.06:.02;
 p.buyer={name,maxPay,patience:profile.patience,check:profile.check,interest,contactedAt:Date.now()};
 Sound.notify();toast(`📩 ${name} написал по объявлению`);render();
 }
@@ -1425,7 +1428,7 @@ return;
 }
 botSay(rnd(st.refuse),650,buyerGone);
 }
-function buyerGone(){if(!deal)return;const p=deal.p;p.buyer=null;p.waiting=false;p.waitEnd=0;p.adPrice=null;Sound.error();endChat("Покупатель ушёл")}
+function buyerGone(){if(!deal)return;const p=deal.p;scheduleNextBuyer(p,true);Sound.error();endChat("Покупатель ушёл. Телефон снова ищет покупателя")}
 function completeSell(amount){
 if(!deal||deal.type!=="sell"||!deal.p||!deal.p.buyer)return;
 const p=deal.p,buyer=p.buyer,limit=Number(deal.maxPay)||0;
