@@ -3138,7 +3138,7 @@ function startRacingGame(){
  const lane=n=>{st.player.lane=Math.max(0,Math.min(2,n));st.freeSteer=false;};
  const accelerate=amount=>{st.speed=Math.max(220,st.speed+amount);};
  st.steerX=left+laneW+st.player.w/2;c.style.touchAction="none";
- const steer=e=>{const px=e.clientX-r.left;st.steerX=Math.max(left,Math.min(right-st.player.w,px-st.player.w/2));st.freeSteer=true;st.player.lane=Math.max(0,Math.min(2,Math.floor((px-left)/laneW)));};
+ const steer=e=>{const px=e.clientX-r.left;const laneIndex=Math.max(0,Math.min(2,Math.floor((px-left)/laneW)));const laneLeft=left+laneIndex*laneW;const safe=Math.min(8,Math.max(2,(laneW-st.player.w)/2));const minX=laneLeft+safe;const maxX=laneLeft+laneW-st.player.w-safe;st.steerX=Math.max(minX,Math.min(maxX,px-st.player.w/2));st.freeSteer=true;st.player.lane=laneIndex;};
  const down=e=>{e.preventDefault();if(c.setPointerCapture)c.setPointerCapture(e.pointerId);steer(e)};
  const move=e=>{if(e.buttons||e.pressure>0){e.preventDefault();steer(e)}};
  const key=e=>{if(e.key==="ArrowLeft"||e.key==="a")lane(st.player.lane-1);if(e.key==="ArrowRight"||e.key==="d")lane(st.player.lane+1);if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();accelerate(55)}if(e.key==="ArrowDown")accelerate(-45)};
@@ -3363,15 +3363,7 @@ function drawRaceScene(c,t,w,h,st,p,now){
   }
   c.restore();
  }
- // Draw the player first; traffic is rendered last with a bright outline so it
- // remains visible even against themed roads and decorative effects.
- car(p.x,p.y,p.w,p.h,"player");
- for(const o of st.obstacles)car(o.x,o.y,o.w,o.h,"traffic");
- // Temporary on-screen diagnostics: confirms the renderer and traffic state on-device.
- c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle="rgba(0,0,0,.82)";c.fillRect(6,6,Math.min(w-12,250),62);
- c.fillStyle="#ffe45c";c.font="bold 13px sans-serif";c.textAlign="left";
- c.fillText("TRAFFIC: "+st.obstacles.length+"  SPAWN: "+(st.spawnCount||0),14,25);
- c.fillStyle="#ffffff";c.font="11px monospace";c.fillText("FRAME: "+(st.frameCount||0)+"  ROAD: "+Math.round(L)+"-"+Math.round(R),14,43);
+ // Draw the player first; traffic is rendered last with a bright out,14,43);
  const first=st.obstacles[0];c.fillText(first?"FIRST: x="+Math.round(first.x)+" y="+Math.round(first.y)+" lane="+first.lane:"WAITING FOR TRAFFIC",14,59);c.restore();
 }
 /* ===== INIT ===== */
