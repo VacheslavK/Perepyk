@@ -485,6 +485,141 @@ body[data-theme="space"] .tabbar{background:#0a1023;border-top:1px solid #6c9dff
 body[data-theme="space"] .tabbar button.active{ text-shadow:0 0 10px #6c9dff}
 @media(max-width:380px){body[data-theme="vintage"] .apps-grid,body[data-theme="street"] .apps-grid{padding-left:5vw;padding-right:5vw}body[data-theme="mall"] .card{grid-template-columns:90px 1fr}}
 
+
+/* ===== THEME 2.5: REAL APP + SHOP LAYOUTS (not just launcher colors) ===== */
+body[data-theme] { --shop-gap:12px; }
+body[data-theme] .app { background:var(--th-bg)!important; color:var(--th-ink)!important; }
+body[data-theme] .app-header, body[data-theme] .chat-header, body[data-theme] .game-hud { background:var(--th-head)!important;color:var(--th-ink)!important;border-color:var(--th-line)!important; }
+body[data-theme] .content, body[data-theme] .casino-content { background:var(--th-bg)!important;color:var(--th-ink)!important; }
+body[data-theme] .card, body[data-theme] .dialog-box, body[data-theme] .setting-row, body[data-theme] .skill-panel, body[data-theme] .business-panel, body[data-theme] .game-card, body[data-theme] .modal { background:var(--th-panel)!important;color:var(--th-ink)!important;border:1px solid var(--th-line)!important;border-radius:var(--th-radius)!important;box-shadow:var(--th-shadow)!important; }
+body[data-theme] .card .name, body[data-theme] .business-head b, body[data-theme] .setting-row .title, body[data-theme] .game-card-title, body[data-theme] .modal-title { color:var(--th-ink)!important; }
+body[data-theme] .card .cond, body[data-theme] .dialog-box, body[data-theme] .skill-muted, body[data-theme] .game-card-desc { color:var(--th-muted)!important; }
+body[data-theme] .card .price, body[data-theme] .stat, body[data-theme] .business-stats strong { color:var(--th-accent)!important; }
+body[data-theme] .product-photo { background:var(--th-bg)!important;border:1px solid var(--th-line)!important;border-radius:calc(var(--th-radius)*.7)!important; }
+body[data-theme] .btn, body[data-theme] .skill-primary, body[data-theme] .chat-options button { background:var(--th-accent)!important;color:#fff!important;border-radius:calc(var(--th-radius)*.65)!important; }
+body[data-theme] .tabbar, body[data-theme] .casino-tabs { background:var(--th-head)!important;border-color:var(--th-line)!important; }
+body[data-theme] .tabbar button, body[data-theme] .casino-tabs button { color:var(--th-muted)!important; }
+body[data-theme] .tabbar button.active, body[data-theme] .casino-tabs button.active { color:var(--th-accent)!important;border-color:var(--th-accent)!important; }
+body[data-theme] .business-stats>div { background:var(--th-bg)!important;border:1px solid var(--th-line);border-radius:calc(var(--th-radius)*.55); }
+body[data-theme] .business-stats small { color:var(--th-muted)!important; }
+body[data-theme] .seg button { background:var(--th-bg)!important;color:var(--th-ink)!important;border:1px solid var(--th-line)!important; }
+body[data-theme] .seg button.on { background:var(--th-accent)!important;color:#fff!important; }
+body[data-theme] .chat-options { background:var(--th-head)!important;border-color:var(--th-line)!important; }
+body[data-theme] .msg.bot { background:var(--th-panel)!important;color:var(--th-ink)!important;border:1px solid var(--th-line); }
+body[data-theme] .msg.me { background:var(--th-accent)!important;color:#fff!important; }
+body[data-theme] .games-menu { background:var(--th-bg)!important; }
+body[data-theme] .game-card-icon { filter:drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+body[data-theme] .game-card-best { color:var(--th-accent)!important; }
+body[data-theme] .modal-overlay { backdrop-filter:blur(5px); }
+body[data-theme] .casino-tabs button { background:var(--th-panel)!important;border-color:var(--th-line)!important; }
+
+/* Vintage: newspaper classifieds and paper catalogue */
+body[data-theme="vintage"] .app-header { font-family:Georgia,serif;font-size:25px;border-bottom:4px double var(--th-accent)!important; }
+body[data-theme="vintage"] .content { padding:10px 12px 20px; }
+body[data-theme="vintage"] #shop-list .card, body[data-theme="vintage"] #stock-list .card, body[data-theme="vintage"] #sell-list .card { display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;border:2px double #a18a68!important; }
+body[data-theme="vintage"] .product-photo { height:112px; }
+body[data-theme="vintage"] .card .name { font-family:Georgia,serif;font-size:17px; }
+body[data-theme="vintage"] .business-panel { border:3px double #9c8059!important; }
+body[data-theme="vintage"] .tabbar { border-top:3px double var(--th-accent)!important; }
+
+/* 3D toy store: vertical product tiles, chunky controls */
+body[data-theme="3d"] .app-header { justify-content:center;font-size:25px;border-radius:0 0 28px 28px;box-shadow:0 7px 0 #e5a6cb!important; }
+body[data-theme="3d"] .content { padding:16px; }
+body[data-theme="3d"] #shop-list, body[data-theme="3d"] #stock-list, body[data-theme="3d"] #sell-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+body[data-theme="3d"] #shop-list .card, body[data-theme="3d"] #stock-list .card, body[data-theme="3d"] #sell-list .card { display:flex;flex-direction:column;align-items:stretch;padding:10px; }
+body[data-theme="3d"] .card .info { width:100%; }
+body[data-theme="3d"] .product-photo { height:145px; }
+body[data-theme="3d"] .card .btn-col { flex-direction:row;align-items:center;justify-content:space-between; }
+body[data-theme="3d"] .btn { box-shadow:0 4px 0 rgba(110,50,130,.2);font-weight:800; }
+body[data-theme="3d"] .tabbar { border-radius:24px 24px 0 0; }
+
+/* Underground: compact terminal inventory */
+body[data-theme="underground"] .app-header { font-family:monospace;text-transform:uppercase;letter-spacing:2px;border-bottom:1px solid var(--th-accent)!important; }
+body[data-theme="underground"] .content { padding:8px; }
+body[data-theme="underground"] #shop-list .card, body[data-theme="underground"] #stock-list .card, body[data-theme="underground"] #sell-list .card { display:grid;grid-template-columns:86px minmax(0,1fr) 90px;gap:9px;padding:9px;border-radius:5px!important; }
+body[data-theme="underground"] .card .info { display:contents; }
+body[data-theme="underground"] .product-photo { grid-column:1;grid-row:1 / span 4;height:112px; }
+body[data-theme="underground"] .card .name { grid-column:2;grid-row:1;font-family:monospace;text-transform:uppercase;font-size:13px; }
+body[data-theme="underground"] .card .cond { grid-column:2; }
+body[data-theme="underground"] .card .btn-col { grid-column:3;grid-row:1 / span 4;justify-content:center; }
+body[data-theme="underground"] .card .price { font-family:monospace; }
+body[data-theme="underground"] .btn { font-family:monospace;border:1px solid var(--th-accent)!important; }
+body[data-theme="underground"] .business-panel { border-left:4px solid var(--th-accent)!important; }
+
+/* Street market: poster collage, offset blocks */
+body[data-theme="street"] .app-header { font-size:28px;font-weight:1000;text-transform:uppercase;letter-spacing:-1px;transform:rotate(-1deg);margin:8px 12px 0;padding:15px;border:3px solid var(--th-ink)!important;box-shadow:5px 5px 0 var(--th-accent)!important; }
+body[data-theme="street"] .content { padding:18px 12px; }
+body[data-theme="street"] #shop-list .card, body[data-theme="street"] #stock-list .card, body[data-theme="street"] #sell-list .card { border:3px solid var(--th-ink)!important;box-shadow:5px 5px 0 var(--th-accent2)!important;border-radius:4px!important; }
+body[data-theme="street"] #shop-list .card:nth-child(even), body[data-theme="street"] #stock-list .card:nth-child(even) { transform:rotate(.6deg); }
+body[data-theme="street"] .product-photo { border:2px solid var(--th-ink)!important;border-radius:3px!important; }
+body[data-theme="street"] .business-panel { border:3px solid var(--th-ink)!important;box-shadow:6px 6px 0 var(--th-accent2)!important; }
+body[data-theme="street"] .btn { border:2px solid var(--th-ink)!important;border-radius:3px!important;font-weight:900;text-transform:uppercase; }
+
+/* Kingdom: royal boutique, centered showcase */
+body[data-theme="kingdom"] .app-header { justify-content:center;font-family:Georgia,serif;font-size:26px;letter-spacing:1px;border-bottom:3px double var(--th-accent)!important; }
+body[data-theme="kingdom"] .content { padding:18px 16px; }
+body[data-theme="kingdom"] #shop-list .card, body[data-theme="kingdom"] #stock-list .card, body[data-theme="kingdom"] #sell-list .card { flex-direction:column;align-items:stretch;text-align:center;border:2px solid var(--th-accent)!important;outline:1px solid #8e6cbd;outline-offset:-6px;padding:16px; }
+body[data-theme="kingdom"] .card .info { align-items:center; }
+body[data-theme="kingdom"] .product-photo { height:170px;max-width:210px;margin:0 auto 10px; }
+body[data-theme="kingdom"] .card .btn-col { flex-direction:row;justify-content:center;align-items:center; }
+body[data-theme="kingdom"] .card .name { font-family:Georgia,serif;font-size:20px; }
+body[data-theme="kingdom"] .business-panel { border:2px double var(--th-accent)!important; }
+
+/* Minimal: editorial list, hairline dividers, no card shadows */
+body[data-theme="minimal"] .app-header { font-size:20px;font-weight:500;border-bottom:1px solid var(--th-line)!important; }
+body[data-theme="minimal"] .content { padding:8px 18px; }
+body[data-theme="minimal"] #shop-list .card, body[data-theme="minimal"] #stock-list .card, body[data-theme="minimal"] #sell-list .card { border:0!important;border-bottom:1px solid var(--th-line)!important;border-radius:0!important;box-shadow:none!important;padding:12px 2px;margin:0; }
+body[data-theme="minimal"] .product-photo { width:76px;height:90px;float:left;margin-right:12px; }
+body[data-theme="minimal"] .card .info { display:block; }
+body[data-theme="minimal"] .card .btn { padding:8px 10px;border-radius:5px!important; }
+body[data-theme="minimal"] .business-panel { box-shadow:none!important;border:0!important;border-top:1px solid var(--th-line)!important;border-bottom:1px solid var(--th-line)!important;border-radius:0!important; }
+body[data-theme="minimal"] .tabbar { background:var(--th-panel)!important; }
+
+/* Kawaii: cute stacked product cards and pill navigation */
+body[data-theme="kawaii"] .app-header { justify-content:center;font-size:24px;border-radius:0 0 26px 26px; }
+body[data-theme="kawaii"] .content { padding:14px; }
+body[data-theme="kawaii"] #shop-list, body[data-theme="kawaii"] #stock-list, body[data-theme="kawaii"] #sell-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+body[data-theme="kawaii"] #shop-list .card, body[data-theme="kawaii"] #stock-list .card, body[data-theme="kawaii"] #sell-list .card { flex-direction:column;align-items:stretch;padding:10px;border:2px dashed var(--th-accent)!important; }
+body[data-theme="kawaii"] .product-photo { height:125px;border:2px dotted var(--th-line)!important; }
+body[data-theme="kawaii"] .card .btn-col { flex-direction:column;align-items:stretch; }
+body[data-theme="kawaii"] .btn { border-radius:30px!important;font-weight:bold; }
+body[data-theme="kawaii"] .tabbar { border-radius:25px 25px 0 0; }
+body[data-theme="kawaii"] .business-panel { border:2px dashed var(--th-accent)!important; }
+
+/* Mall: spacious retail catalogue with image rail and wide cards */
+body[data-theme="mall"] .app-header { font-size:24px;padding:20px 22px;border-bottom:1px solid var(--th-line)!important; }
+body[data-theme="mall"] .content { padding:14px 12px; }
+body[data-theme="mall"] #shop-list .card, body[data-theme="mall"] #stock-list .card, body[data-theme="mall"] #sell-list .card { display:grid;grid-template-columns:112px minmax(0,1fr) 94px;gap:12px;padding:12px; }
+body[data-theme="mall"] .card .info { display:contents; }
+body[data-theme="mall"] .product-photo { grid-column:1;grid-row:1 / span 4;height:138px; }
+body[data-theme="mall"] .card .name { grid-column:2;grid-row:1;font-size:15px; }
+body[data-theme="mall"] .card .cond { grid-column:2; }
+body[data-theme="mall"] .card .btn-col { grid-column:3;grid-row:1 / span 4;justify-content:center; }
+body[data-theme="mall"] .business-panel { border-top:4px solid var(--th-accent)!important; }
+
+/* Arcade: pixel terminal shop, compact rows and score panels */
+body[data-theme="arcade"] .app-header { font-family:monospace;text-transform:uppercase;letter-spacing:2px;border:2px solid var(--th-accent)!important;margin:7px;padding:12px; }
+body[data-theme="arcade"] .content { padding:8px; }
+body[data-theme="arcade"] #shop-list .card, body[data-theme="arcade"] #stock-list .card, body[data-theme="arcade"] #sell-list .card { border:2px solid var(--th-accent)!important;border-radius:2px!important;box-shadow:3px 3px 0 var(--th-accent2)!important;padding:8px; }
+body[data-theme="arcade"] .product-photo { height:105px;border:2px solid var(--th-accent2)!important;border-radius:0!important; }
+body[data-theme="arcade"] .card .name, body[data-theme="arcade"] .card .price { font-family:monospace;text-transform:uppercase; }
+body[data-theme="arcade"] .btn { border-radius:0!important;border:2px solid var(--th-accent2)!important;font-family:monospace;text-transform:uppercase; }
+body[data-theme="arcade"] .business-panel { border:2px solid var(--th-accent)!important;border-radius:2px!important; }
+
+/* Space station: cockpit panels, large product hero and instrument readouts */
+body[data-theme="space"] .app-header { margin:8px 10px 0;border:1px solid var(--th-accent)!important;border-radius:18px 18px 5px 5px!important;letter-spacing:1px; }
+body[data-theme="space"] .content { padding:12px; }
+body[data-theme="space"] #shop-list .card, body[data-theme="space"] #stock-list .card, body[data-theme="space"] #sell-list .card { display:grid;grid-template-columns:1fr 100px;gap:10px;border-left:4px solid var(--th-accent)!important;border-radius:8px 20px 8px 20px!important; }
+body[data-theme="space"] .product-photo { height:150px;border-radius:50% 50% 12px 12px!important; }
+body[data-theme="space"] .card .name { letter-spacing:.4px; }
+body[data-theme="space"] .business-panel { border:1px solid var(--th-accent)!important;border-radius:20px 6px 20px 6px!important;background:linear-gradient(135deg,var(--th-panel),var(--th-bg))!important; }
+body[data-theme="space"] .business-stats>div { border:1px solid var(--th-accent); }
+body[data-theme="space"] .tabbar { border-top:2px solid var(--th-accent)!important; }
+@media(max-width:370px) {
+ body[data-theme="3d"] #shop-list,body[data-theme="3d"] #stock-list,body[data-theme="3d"] #sell-list,body[data-theme="kawaii"] #shop-list,body[data-theme="kawaii"] #stock-list,body[data-theme="kawaii"] #sell-list { grid-template-columns:1fr; }
+ body[data-theme="underground"] #shop-list .card,body[data-theme="underground"] #stock-list .card,body[data-theme="underground"] #sell-list .card,body[data-theme="mall"] #shop-list .card,body[data-theme="mall"] #stock-list .card,body[data-theme="mall"] #sell-list .card { grid-template-columns:76px minmax(0,1fr) 78px; }
+}
+
 </style>
 </head>
 <body class="nav-gesture">
