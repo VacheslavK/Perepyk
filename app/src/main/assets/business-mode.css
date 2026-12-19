@@ -54,3 +54,10 @@
 #app-businessapp .biz-stock-model-card{min-width:0;overflow:hidden;border:1px solid #34445b;border-radius:12px;background:#0e1725;padding:7px}
 #app-businessapp .biz-stock-canvas{height:145px;min-height:145px;touch-action:pan-y}
 #app-businessapp .biz-stock-model-card small{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+
+#app-businessapp .biz-diagnostic-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#app-businessapp .biz-diagnostic-buttons .biz-btn{font-size:11px;padding:9px 7px;min-width:0;white-space:normal}
+#app-businessapp .biz-diagnostic-summary{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#aebed3;font-size:11px}
+#app-businessapp .biz-diagnostic-summary b{color:#e5efff}
+#app-businessapp .biz-diagnostic-progress{height:5px;background:#26364b;border-radius:10px;overflow:hidden;flex-basis:100%}
+#app-businessapp .biz-diagnostic-progress i{display:block;height:100%;background:#55b994;border-radius:10px}
