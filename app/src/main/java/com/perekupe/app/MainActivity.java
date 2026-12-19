@@ -22,8 +22,13 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int REQUEST_EXPORT = 4101;
     private static final int REQUEST_IMPORT = 4102;
+    private static final String AUTH_SCHEME = "com.perekupe.app";
+    private static final String AUTH_HOST = "auth-callback";
+    private static final String SUPABASE_HOST = "otefbqxfeeoepasxmqzg.supabase.co";
     private WebView webView;
     private String pendingExport;
+    private String pendingAuthCode;
+    private boolean pageLoaded = false;
 
     private class AndroidBridge {
         @JavascriptInterface
@@ -37,7 +42,7 @@ public class MainActivity extends Activity {
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
-                intent.putExtra(Intent.EXTRA_TITLE, "Perepyk-1.7-save.json");
+                intent.putExtra(Intent.EXTRA_TITLE, "Perepyk-save.json");
                 startActivityForResult(intent, REQUEST_EXPORT);
             });
         }
@@ -49,6 +54,23 @@ public class MainActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
                 startActivityForResult(intent, REQUEST_IMPORT);
+            });
+        }
+
+        @JavascriptInterface
+        public void openExternal(String url) {
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = Uri.parse(url);
+                    if (!"https".equalsIgnoreCase(uri.getScheme())
+                            || !SUPABASE_HOST.equalsIgnoreCase(uri.getHost())
+                            || !"/auth/v1/authorize".equals(uri.getPath())) {
+                        throw new SecurityException("Недопустимая ссылка авторизации");
+                    }
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Не удалось открыть Google-вход: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
             });
         }
     }
@@ -72,9 +94,53 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageLoaded = true;
+                dispatchPendingAuthCode();
+            }
+        });
         setContentView(webView);
+        handleAuthIntent(getIntent());
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    private void handleAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri uri = intent.getData();
+        if (!AUTH_SCHEME.equals(uri.getScheme()) || !AUTH_HOST.equals(uri.getHost())) return;
+        String code = uri.getQueryParameter("code");
+        if (code != null && !code.isEmpty()) {
+            pendingAuthCode = code;
+            dispatchPendingAuthCode();
+        } else {
+            String error = uri.getQueryParameter("error_description");
+            Toast.makeText(this, error == null ? "Не удалось завершить вход Google" : error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void dispatchPendingAuthCode() {
+        if (webView == null || !pageLoaded || pendingAuthCode == null) return;
+        String code = pendingAuthCode;
+        String quoted = JSONObject.quote(code);
+        webView.post(() -> webView.evaluateJavascript(
+            "window.PerepykAuth&&window.PerepykAuth.exchangeCode(" + quoted + ")",
+            value -> {
+                if (value != null && value.contains("AUTH_HANDLER_MISSING")) {
+                    Toast.makeText(MainActivity.this, "Обнови экран игры и повтори вход", Toast.LENGTH_LONG).show();
+                }
+            }
+        ));
+        pendingAuthCode = null;
     }
 
     @Override
@@ -85,11 +151,8 @@ public class MainActivity extends Activity {
             return;
         }
         Uri uri = data.getData();
-        if (requestCode == REQUEST_EXPORT) {
-            writeExport(uri);
-        } else if (requestCode == REQUEST_IMPORT) {
-            readImport(uri);
-        }
+        if (requestCode == REQUEST_EXPORT) writeExport(uri);
+        else if (requestCode == REQUEST_IMPORT) readImport(uri);
     }
 
     private void writeExport(Uri uri) {
@@ -117,7 +180,6 @@ public class MainActivity extends Activity {
                 buffer.write(chunk, 0, count);
             }
             String json = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
-            // JSONObject.quote safely escapes the imported text before passing it to JavaScript.
             String quoted = JSONObject.quote(json);
             runOnUiThread(() -> {
                 if (webView == null) {
