@@ -2211,7 +2211,7 @@ const ch=Math.max(400,Math.floor(rect.height||window.innerHeight-60));
 canvas.width=cw;canvas.height=ch;
 const ctx=canvas.getContext("2d");
 const roadL=cw*0.15,roadR=cw*0.85;
-const st={cw,ch,roadL,roadR,player:{x:cw/2-18,y:ch-90,w:36,h:50},obstacles:[],score:0,speed:200,level:1,lastTime:0,lastSpawn:0};
+const st={cw,ch,roadL,roadR,player:{x:cw/2-18,y:ch-90,w:36,h:50},obstacles:[],score:0,speed:200,level:1,lastTime:0,lastSpawn:900};
 let targetX=cw/2;
 gamesState.racing={running:true,state:st};
 document.getElementById("racing-score").textContent="0";
@@ -3310,8 +3310,16 @@ function drawRaceScene(c,t,w,h,st,p,now){
   }
   c.restore();
  }
- for(const o of st.obstacles)car(o.x,o.y,o.w,o.h,"obstacle");
+ // Draw the player first; traffic is rendered last with a bright outline so it
+ // remains visible even against themed roads and decorative effects.
  car(p.x,p.y,p.w,p.h,"player");
+ for(const o of st.obstacles){
+  car(o.x,o.y,o.w,o.h,"obstacle");
+  c.save();
+  c.strokeStyle="#ffffff";c.lineWidth=3;c.setLineDash([]);
+  c.strokeRect(o.x-2,o.y-2,o.w+4,o.h+4);
+  c.restore();
+ }
 }
 /* ===== INIT ===== */
 renderThemeGrid();
