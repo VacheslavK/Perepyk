@@ -1,5 +1,5 @@
 name: Build Perepyk APK
-run-name: Build Perepyk APK 2.0
+run-name: Build Perepyk APK 2.1
 
 on:
   push:
