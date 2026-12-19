@@ -37,3 +37,6 @@
 #app-businessapp .biz-modal-box{width:100%;max-width:520px;background:#172438;border:1px solid #405571;border-radius:20px;padding:19px;max-height:86%;overflow:auto}
 #app-businessapp .biz-modal-box h2{font-size:20px;margin-bottom:8px}
 @media(min-width:600px){#app-businessapp .business-content{padding:22px;max-width:760px;width:100%;margin:0 auto}#app-businessapp .biz-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#app-businessapp #biz-modal-content input{box-sizing:border-box;font:inherit}
+#app-businessapp #biz-modal-content input:focus{outline:2px solid #5c9cff;outline-offset:1px}
