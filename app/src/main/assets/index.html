@@ -372,6 +372,22 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 </div>
 </div>
 <div class="app" id="app-settingsapp"><div class="app-header">Настройки</div><div class="content">
+<div class="setting-row" id="perepyk-auth-card">
+<div class="title">🔐 Вход администратора</div>
+<div id="perepyk-auth-status" style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Проверяем подключение…</div>
+<div id="perepyk-auth-login">
+<input id="perepyk-admin-email" type="email" autocomplete="email" placeholder="Твой email" style="width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#17171b;color:#fff;font-size:15px;margin:0 0 9px">
+<button class="btn green" id="perepyk-send-link" style="margin:0;width:100%" onclick="sendPerepykMagicLink()">📩 Отправить ссылку для входа</button>
+</div>
+<div id="perepyk-auth-logout" style="display:none">
+<button class="btn gray" style="margin:0;width:100%" onclick="signOutPerepyk()">Выйти из аккаунта</button>
+</div>
+</div>
+<div class="setting-row" id="perepyk-admin-panel" style="display:none">
+<div class="title">🛡️ Админ-панель</div>
+<div style="color:#aaa;font-size:13px;line-height:1.45">Доступ подтверждён сервером Perepyk. Эта защищённая область видна только аккаунту администратора.</div>
+<div id="perepyk-admin-tools" style="margin-top:10px;color:#d7e7c8;font-size:13px">Защищённая зона готова. Административные инструменты можно подключать отдельно.</div>
+</div>
 <div class="setting-row"><div class="title">Навигация</div>
 <div class="seg"><button id="nav-gesture-btn" onclick="setNav('gesture')">Полоска (iPhone)</button><button id="nav-buttons-btn" onclick="setNav('buttons')">Кнопки (Android)</button></div>
 </div>
@@ -488,6 +504,7 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script>
 /* ===== STORAGE ===== */
 const Storage=(function(){
@@ -2532,6 +2549,116 @@ async function spinCrazyTime() {
   document.getElementById('ct-play').disabled = false;
 }
 
+
+/* ===== PEREPYK SUPABASE AUTH ===== */
+const PEREPYK_SUPABASE_URL="https://otefbqxfeeoepasxmqzg.supabase.co";
+const PEREPYK_SUPABASE_KEY="sb_publishable_XROnCvLPy2yRGv-E-ta6hw_O3QuDWIP";
+const PEREPYK_AUTH_REDIRECT="perepyk://auth/callback";
+let perepykSupabaseClient=null;
+let perepykAuthReady=false;
+let perepykAdminCheckBusy=false;
+
+function setPerepykAuthStatus(message,isError){
+ const el=document.getElementById("perepyk-auth-status");
+ if(el){el.textContent=message;el.style.color=isError?"#ff8a80":"#aaa"}
+}
+function renderPerepykAuth(session){
+ const loggedIn=!!(session&&session.user);
+ const login=document.getElementById("perepyk-auth-login");
+ const logout=document.getElementById("perepyk-auth-logout");
+ if(login)login.style.display=loggedIn?"none":"block";
+ if(logout)logout.style.display=loggedIn?"block":"none";
+ if(loggedIn)setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Проверяем права администратора…");
+ else {
+  const panel=document.getElementById("perepyk-admin-panel");
+  if(panel)panel.style.display="none";
+  if(perepykAuthReady)setPerepykAuthStatus("Войди по ссылке из письма. Гостевая игра и сохранения работают как раньше.");
+ }
+}
+async function checkPerepykAdmin(){
+ if(!perepykSupabaseClient||perepykAdminCheckBusy)return;
+ perepykAdminCheckBusy=true;
+ const panel=document.getElementById("perepyk-admin-panel");
+ try{
+  const {data:{session},error:sessionError}=await perepykSupabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){if(panel)panel.style.display="none";renderPerepykAuth(null);return}
+  const {data,error}=await perepykSupabaseClient.functions.invoke("admin-check");
+  if(error)throw error;
+  const allowed=!!(data&&data.is_admin===true);
+  if(panel)panel.style.display=allowed?"block":"none";
+  if(allowed)setPerepykAuthStatus("Вход выполнен: "+(session.user.email||"аккаунт")+". Права администратора подтверждены.");
+  else setPerepykAuthStatus("Аккаунт вошёл, но сервер не выдал права администратора.",true);
+ }catch(e){
+  if(panel)panel.style.display="none";
+  setPerepykAuthStatus("Не удалось проверить права: "+(e&&e.message?e.message:"ошибка соединения"),true);
+ }finally{perepykAdminCheckBusy=false}
+}
+async function sendPerepykMagicLink(){
+ if(!perepykSupabaseClient){setPerepykAuthStatus("Сервис авторизации не загрузился. Проверь интернет и перезапусти игру.",true);return}
+ const input=document.getElementById("perepyk-admin-email");
+ const email=(input&&input.value||"").trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setPerepykAuthStatus("Введи корректный email.",true);return}
+ const button=document.getElementById("perepyk-send-link");
+ if(button){button.disabled=true;button.textContent="Отправляем…"}
+ setPerepykAuthStatus("Отправляем письмо…");
+ try{
+  const {error}=await perepykSupabaseClient.auth.signInWithOtp({
+   email:email,
+   options:{shouldCreateUser:false,emailRedirectTo:PEREPYK_AUTH_REDIRECT}
+  });
+  if(error)throw error;
+  setPerepykAuthStatus("Письмо отправлено. Открой ссылку на этом телефоне — Perepyk должен запуститься автоматически.");
+ }catch(e){
+  setPerepykAuthStatus("Не удалось отправить письмо: "+(e&&e.message?e.message:"ошибка"),true);
+ }finally{if(button){button.disabled=false;button.textContent="📩 Отправить ссылку для входа"}}
+}
+async function signOutPerepyk(){
+ if(!perepykSupabaseClient)return;
+ const {error}=await perepykSupabaseClient.auth.signOut();
+ if(error){setPerepykAuthStatus("Ошибка выхода: "+error.message,true);return}
+ const panel=document.getElementById("perepyk-admin-panel");
+ if(panel)panel.style.display="none";
+ renderPerepykAuth(null);
+ toast("Выход выполнен");
+}
+window.PerepykAuth={
+ handleCallback:async function(url){
+  try{
+   const parsed=new URL(url);
+   const params=new URLSearchParams((parsed.hash||"").replace(/^#/,""));
+   const errorText=params.get("error_description")||params.get("error");
+   if(errorText)throw new Error(decodeURIComponent(errorText.replace(/\+/g," ")));
+   const accessToken=params.get("access_token");
+   const refreshToken=params.get("refresh_token");
+   if(!accessToken||!refreshToken)throw new Error("В ссылке нет токена входа. Запроси новое письмо и открой его ссылку.");
+   if(!perepykSupabaseClient)throw new Error("Сервис авторизации ещё загружается. Открой игру и повтори переход.");
+   const {error}=await perepykSupabaseClient.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+   if(error)throw error;
+   await checkPerepykAdmin();
+   toast("Вход выполнен");
+  }catch(e){setPerepykAuthStatus("Ошибка входа: "+(e&&e.message?e.message:"неверная ссылка"),true)}
+ }
+};
+function initPerepykAuth(){
+ try{
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Не удалось загрузить библиотеку авторизации");
+  perepykSupabaseClient=window.supabase.createClient(PEREPYK_SUPABASE_URL,PEREPYK_SUPABASE_KEY,{
+   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}
+  });
+  perepykAuthReady=true;
+  perepykSupabaseClient.auth.onAuthStateChange(function(event,session){
+   renderPerepykAuth(session);
+   if(session&&session.user)Promise.resolve().then(checkPerepykAdmin);
+  });
+  perepykSupabaseClient.auth.getSession().then(function(result){
+   if(result.error)throw result.error;
+   renderPerepykAuth(result.data.session);
+   if(result.data.session)checkPerepykAdmin();
+  }).catch(function(e){setPerepykAuthStatus("Ошибка проверки сессии: "+e.message,true)});
+ }catch(e){setPerepykAuthStatus(e.message||"Авторизация недоступна",true)}
+}
+
 /* ===== INIT ===== */
 renderWallGrid();
 applySettings();
@@ -2539,6 +2666,7 @@ updateBestCards();
 const gBtn=document.getElementById("nav-gesture-btn"),bBtn=document.getElementById("nav-buttons-btn");
 if(gBtn)gBtn.addEventListener("click",()=>setNav("gesture"));
 if(bBtn)bBtn.addEventListener("click",()=>setNav("buttons"));
+initPerepykAuth();
 startRestockTimerTick();
 const loaded=loadGame();
 if(loaded){
