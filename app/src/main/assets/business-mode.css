@@ -40,3 +40,9 @@
 
 #app-businessapp #biz-modal-content input{box-sizing:border-box;font:inherit}
 #app-businessapp #biz-modal-content input:focus{outline:2px solid #5c9cff;outline-offset:1px}
+
+#app-businessapp .biz-3d-wrap{margin:14px 0;padding:12px;border:1px solid #30445e;border-radius:15px;background:#0b1421}
+#app-businessapp .biz-3d-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+#app-businessapp .biz-3d-canvas{display:block;width:100%;height:260px;border-radius:11px;touch-action:none;background:#090e17}
+#app-businessapp .biz-3d-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}
+#app-businessapp .biz-3d-caption{font-size:10px;color:#7f91a9;margin-top:8px;line-height:1.4}
