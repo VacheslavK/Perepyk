@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private String pendingExport;
     private String pendingAuthCode;
+    private boolean pageLoaded = false;
 
     private class AndroidBridge {
         @JavascriptInterface
@@ -97,6 +98,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                pageLoaded = true;
                 dispatchPendingAuthCode();
             }
         });
@@ -127,7 +129,7 @@ public class MainActivity extends Activity {
     }
 
     private void dispatchPendingAuthCode() {
-        if (webView == null || pendingAuthCode == null) return;
+        if (webView == null || !pageLoaded || pendingAuthCode == null) return;
         String code = pendingAuthCode;
         String quoted = JSONObject.quote(code);
         webView.post(() -> webView.evaluateJavascript(
