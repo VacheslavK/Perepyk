@@ -384,6 +384,15 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <button class="btn green" style="margin:0 0 8px;width:100%" onclick="exportSaveFile()">📤 Экспортировать сохранение</button>
 <button class="btn gray" style="margin:0;width:100%" onclick="importSaveFile()">📥 Импортировать сохранение</button>
 </div>
+<div class="setting-row"><div class="title">Аккаунт и безопасность</div>
+<div id="perepyk-auth-status" style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Можно играть без аккаунта. Вход нужен только для проверки прав администратора.</div>
+<button id="perepyk-google-login" class="btn green" style="margin:0 0 8px;width:100%" onclick="PerepykAuth.signIn()">Войти через Google</button>
+<button id="perepyk-google-logout" class="btn gray" style="display:none;margin:0;width:100%" onclick="PerepykAuth.signOut()">Выйти из аккаунта</button>
+<div id="perepyk-admin-panel" style="display:none;background:#17171b;border:1px solid #34343a;border-radius:12px;padding:12px;margin-top:12px">
+<div style="font-weight:bold;color:#4cd964;margin-bottom:6px">🔐 Панель администратора</div>
+<div id="perepyk-admin-info" style="font-size:13px;color:#bbb;line-height:1.5">Проверка доступа...</div>
+</div>
+</div>
 <div class="setting-row"><div class="title">Сброс</div><button class="btn red" style="margin:0;width:100%" onclick="openResetConfirm()">Сбросить прогресс</button></div>
 </div></div>
 <div class="app" id="app-workshopapp"><div class="app-header">Мастерская<span class="money" id="money2">0 ₽</span></div>
@@ -2552,6 +2561,131 @@ restock(true);
 if(!Storage.hasLS){
 setTimeout(function(){toast("⚠️ localStorage недоступен — прогресс не сохранится между вкладками")},800);
 }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  const SUPABASE_URL = "https://otefbqxfeeoepasxmqzg.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XROnCvLPy2yRGv-E-ta6hw_O3QuDWIP";
+  let client = null;
+  let busy = false;
+
+  function status(message, isError) {
+    const el = document.getElementById("perepyk-auth-status");
+    if (el) { el.textContent = message; el.style.color = isError ? "#ff6b6b" : "#aaa"; }
+  }
+  function setLoggedIn(user) {
+    const login = document.getElementById("perepyk-google-login");
+    const logout = document.getElementById("perepyk-google-logout");
+    if (login) login.style.display = user ? "none" : "block";
+    if (logout) logout.style.display = user ? "block" : "none";
+    if (user) status("Вход выполнен: " + (user.email || "Google-аккаунт"), false);
+    else status("Гостевой режим. Игровой прогресс хранится на устройстве.", false);
+  }
+  function getClient() {
+    if (client) return client;
+    if (!window.supabase || !window.supabase.createClient) throw new Error("Не удалось загрузить модуль авторизации. Проверь интернет.");
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        flowType: "pkce",
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storage: window.localStorage,
+        storageKey: "perepyk_supabase_auth"
+      }
+    });
+    client.auth.onAuthStateChange(function(event, session) {
+      setLoggedIn(session && session.user ? session.user : null);
+      if (session && session.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) checkAdmin();
+      else hideAdmin();
+    });
+    return client;
+  }
+  function hideAdmin() {
+    const panel = document.getElementById("perepyk-admin-panel");
+    if (panel) panel.style.display = "none";
+  }
+  async function checkAdmin() {
+    hideAdmin();
+    try {
+      const c = getClient();
+      const result = await c.functions.invoke("admin-check");
+      if (result.error) throw result.error;
+      const isAdmin = !!(result.data && result.data.is_admin === true);
+      if (isAdmin) {
+        const panel = document.getElementById("perepyk-admin-panel");
+        const info = document.getElementById("perepyk-admin-info");
+        if (info) info.textContent = "Сервер подтвердил права администратора. Защищённое соединение активно.";
+        if (panel) panel.style.display = "block";
+      } else {
+        status("Аккаунт вошёл, но права администратора не выданы.", false);
+      }
+    } catch (e) {
+      status("Не удалось проверить права. Панель администратора закрыта.", true);
+      hideAdmin();
+    }
+  }
+  async function signIn() {
+    if (busy) return;
+    busy = true;
+    try {
+      status("Подготавливаю безопасный вход Google…", false);
+      const c = getClient();
+      const { data, error } = await c.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: "com.perekupe.app://auth-callback",
+          skipBrowserRedirect: true
+        }
+      });
+      if (error) throw error;
+      if (!data || !data.url) throw new Error("Сервис не вернул ссылку входа.");
+      if (window.AndroidBridge && window.AndroidBridge.openExternal) window.AndroidBridge.openExternal(data.url);
+      else window.location.href = data.url;
+    } catch (e) {
+      status("Ошибка входа: " + (e && e.message ? e.message : "неизвестная ошибка"), true);
+    } finally { busy = false; }
+  }
+  async function signOut() {
+    try {
+      const c = getClient();
+      const { error } = await c.auth.signOut();
+      if (error) throw error;
+      hideAdmin();
+      setLoggedIn(null);
+    } catch (e) { status("Не удалось выйти: " + e.message, true); }
+  }
+  async function exchangeCode(code) {
+    try {
+      const c = getClient();
+      const { data, error } = await c.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+      if (!data || !data.session) throw new Error("Сессия не получена.");
+      setLoggedIn(data.session.user);
+      status("Google-вход выполнен. Проверяю права администратора…", false);
+      await checkAdmin();
+      return "OK";
+    } catch (e) {
+      status("Не удалось завершить вход: " + (e && e.message ? e.message : "ошибка"), true);
+      return "ERROR";
+    }
+  }
+  window.PerepykAuth = {
+    signIn: signIn,
+    signOut: signOut,
+    exchangeCode: exchangeCode,
+    checkAdmin: checkAdmin
+  };
+  try {
+    const c = getClient();
+    c.auth.getSession().then(function(result) {
+      const session = result && result.data ? result.data.session : null;
+      setLoggedIn(session ? session.user : null);
+      if (session) checkAdmin();
+    }).catch(function(){ setLoggedIn(null); });
+  } catch (e) { status(e.message, true); }
+})();
 </script>
 </body>
 </html>
