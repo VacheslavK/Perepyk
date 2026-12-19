@@ -963,7 +963,7 @@ function endChat(msg){if(deal&&deal.timers)deal.timers.forEach(clearTimeout);doc
 /* ===== ПОКУПКА ===== */
 function startDeal(id){const p=shop.find(x=>x.id===id);if(!p)return;deal={type:"buy",p,ask:p.ask,tries:2,timers:[],haggleChance:0.15+Math.random()*0.55,priceMood:Math.random(),reserve:Math.round(p.real*(0.86+Math.random()*0.12)/100)*100};const st=SELLER_STYLES[p.seller]||SELLER_STYLES["Аноним с Авито"];openChat(p.seller,"👤");pushMsg(`Здравствуйте! Пишу по вашему объявлению о ${p.name}. Телефон ещё продаётся?`,"me");botSay(rnd(st.greet),1200,buyIntroOptions)}
 function buyIntroOptions(){if(!deal)return;const st=SELLER_STYLES[deal.p.seller];setOptions([
-{t:"Расскажи про телефон",f:()=>{if(!deal)return;const info=describePhone(deal.p);botSay(tpl(rnd(st.tell),{phone:deal.p.name,cond:deal.p.cond.toLowerCase(),charge:info.charge}),1300,buyIntroOptions)}},
+{t:"Расскажи про телефон",f:()=>{if(!deal)return;const info=describePhone(deal.p);botSay(tpl(rnd(st.tell),{phone:deal.p.name,cond:deal.p.cond.toLowerCase(),charge:info.charge,type:info.type,extras:info.extras}),1300,buyIntroOptions)}},
 {t:"Сколько последняя?",f:()=>{if(!deal)return;if(Math.random()<deal.haggleChance){deal.ask=pct(deal.ask,0.93+Math.random()*0.05);botSay(tpl(rnd(st.lowball),{ask:fmt(deal.ask)}),1100,buyOfferOptions)}else botSay(tpl(rnd(st.askLast),{ask:fmt(deal.ask)}),1100,buyOfferOptions)}},
 {t:"А чего так дорого?",f:()=>botSay(rnd(st.whyExpensive),1300,buyOfferOptions)},
 {t:"Дай осмотрю",f:()=>{if(!deal)return;if(deal.p.dead)botSay(rnd(st.deadReply),1200,()=>{if(!deal)return;openInspect(deal.p,()=>botSay(rnd(st.inspectReply),800,buyOfferOptions))});else openInspect(deal.p,()=>botSay(rnd(st.inspectReply),800,buyOfferOptions))}},
