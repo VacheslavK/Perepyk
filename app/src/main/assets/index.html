@@ -3278,25 +3278,35 @@ function drawRaceScene(c,t,w,h,st,p,now){
  for(let i=1;i<3;i++){c.beginPath();c.moveTo(L+i*lane,0);c.lineTo(L+i*lane,h);c.stroke()}
  c.setLineDash([]);
  function car(x,y,w0,h0,kind){
-  c.save();c.translate(x+w0/2,y+h0/2);const sx=w0/40,sy=h0/48;c.scale(sx,sy);
-  if(kind==="player"){
-   if(t==="vintage"){c.fillStyle="#5e4935";c.fillRect(-15,-22,30,44);c.fillStyle="#e9d8b8";c.fillRect(-10,-13,20,12);c.fillRect(-10,9,20,7)}
-   else if(t==="3d"||t==="kawaii"){c.fillStyle=t==="3d"?"#ff4fa3":"#ee86b8";c.beginPath();c.roundRect(-17,-23,34,46,12);c.fill();c.fillStyle="#fff";c.fillRect(-10,-13,20,10);c.fillRect(-10,8,20,7)}
-   else if(t==="underground"||t==="arcade"){c.fillStyle=q.edge;c.fillRect(-16,-22,32,44);c.fillStyle="#07110d";c.fillRect(-10,-13,20,12);c.fillRect(-10,8,20,7)}
-   else if(t==="street"){c.fillStyle="#f05a28";c.beginPath();c.moveTo(-17,22);c.lineTo(-14,-18);c.lineTo(14,-18);c.lineTo(17,22);c.closePath();c.fill();c.fillStyle="#222";c.fillRect(-10,-10,20,12)}
-   else if(t==="kingdom"){c.fillStyle="#f6c453";c.fillRect(-16,-22,32,44);c.fillStyle="#60447f";c.fillRect(-10,-13,20,12)}
-   else if(t==="minimal"){c.fillStyle="#246bdb";c.fillRect(-14,-21,28,42);c.fillStyle="#fff";c.fillRect(-9,-12,18,10)}
-   else if(t==="mall"){c.fillStyle="#2477d4";c.fillRect(-16,-22,32,44);c.fillStyle="#fff";c.fillRect(-10,-13,20,12)}
-   else{c.fillStyle="#6c9dff";c.beginPath();c.arc(0,0,19,0,Math.PI*2);c.fill();c.fillStyle="#17294c";c.fillRect(-10,-7,20,14)}
-  }else{
-   if(t==="vintage"){c.fillStyle="#70553c";c.fillRect(-15,-19,30,38);c.fillStyle="#e5d2af";c.fillRect(-10,-12,20,8)}
-   else if(t==="3d"||t==="kawaii"){c.fillStyle=t==="3d"?"#ff65ad":"#f28cbd";c.beginPath();c.roundRect(-17,-20,34,40,12);c.fill();c.fillStyle="#fff";c.fillRect(-10,-11,20,8)}
-   else if(t==="underground"||t==="arcade"){c.fillStyle=q.edge;c.fillRect(-15,-19,30,38);c.fillStyle="#111";c.fillRect(-9,-11,18,8)}
-   else if(t==="street"){c.fillStyle="#f05a28";c.beginPath();c.moveTo(-17,19);c.lineTo(-13,-18);c.lineTo(13,-18);c.lineTo(17,19);c.closePath();c.fill()}
-   else if(t==="kingdom"){c.fillStyle="#9a75bd";c.fillRect(-15,-18,30,36);c.fillStyle="#f6c453";c.fillRect(-18,-19,36,5)}
-   else if(t==="minimal"){c.fillStyle="#fff";c.fillRect(-15,-18,30,36);c.strokeStyle="#627c99";c.strokeRect(-15,-18,30,36)}
-   else if(t==="mall"){c.fillStyle="#2879c7";c.fillRect(-16,-18,32,36);c.fillStyle="#fff";c.fillRect(-10,-12,20,9)}
-   else{c.fillStyle="#6c9dff";c.beginPath();c.arc(0,0,17,0,Math.PI*2);c.fill();c.fillStyle="#10172e";c.fillRect(-9,-7,18,12)}
+  c.save();
+  c.translate(x+w0/2,y+h0/2);
+  const sx=w0/40,sy=h0/48;c.scale(sx,sy);
+  const player=kind==="player";
+  const body=player
+   ? ({vintage:"#d65b32","3d":"#ff4f9d",underground:"#42efaa",street:"#ff6b35",kingdom:"#f6c453",minimal:"#246bdb",kawaii:"#ed79b2",mall:"#2879c7",arcade:"#ff4bd8",space:"#6c9dff"}[t]||"#246bdb")
+   : ({vintage:"#3d668b","3d":"#42a5ff",underground:"#f3b64b",street:"#f4d34e",kingdom:"#b78ce0",minimal:"#e65d2f",kawaii:"#65bfc0",mall:"#e35d58",arcade:"#ffe45c",space:"#ff8c58"}[t]||"#e65d58");
+  // Strong silhouette and dark outline keep every vehicle readable on every road.
+  c.fillStyle="#17191f";
+  c.beginPath();c.roundRect(-19,-23,38,46,player?9:7);c.fill();
+  c.fillStyle=body;
+  c.beginPath();c.roundRect(-16,-21,32,42,player?8:6);c.fill();
+  // Wheels
+  c.fillStyle="#111318";
+  c.fillRect(-20,-15,5,11);c.fillRect(15,-15,5,11);
+  c.fillRect(-20,7,5,11);c.fillRect(15,7,5,11);
+  // Windshield and rear glass
+  c.fillStyle=player?"#d9f4ff":"#c9e9ff";
+  c.beginPath();c.roundRect(-11,-13,22,11,3);c.fill();
+  c.fillStyle=player?"#273d50":"#35495c";
+  c.beginPath();c.roundRect(-11,5,22,9,2);c.fill();
+  // Bumpers, lights and center detail
+  c.fillStyle="#e9edf2";c.fillRect(-12,-19,7,2);c.fillRect(5,-19,7,2);
+  c.fillStyle="#ffcf68";c.fillRect(-12,16,6,3);c.fillRect(6,16,6,3);
+  c.strokeStyle="rgba(255,255,255,.8)";c.lineWidth=1.4;
+  c.beginPath();c.roundRect(-16,-21,32,42,6);c.stroke();
+  if(t==="arcade"||t==="underground"){
+   c.fillStyle="#fff";c.font="bold 6px monospace";c.textAlign="center";
+   c.fillText(player?"YOU":"CPU",0,2);
   }
   c.restore();
  }
