@@ -393,14 +393,14 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <button onclick="showAdminSection('players')">👥 Игроки</button>
 <button onclick="showAdminSection('settings')">⚙️ Игра</button>
 <button onclick="showAdminSection('announcements')">📢 Объявления</button>
-<button onclick="showAdminSection('logs')">📋 Журнал</button>
+<button onclick="showAdminSection('logs')">📋 Журнал</button><button onclick="showAdminSection('tools')">🧰 Инструменты</button>
 </div>
 <div id="admin-section-overview">
 <div id="admin-overview-cards" style="font-size:13px;color:#ddd">Загрузка…</div>
 <button class="btn gray" style="margin:10px 0 0;width:100%" onclick="loadAdminOverview()">↻ Обновить обзор</button>
 </div>
 <div id="admin-section-wallet" style="display:none">
-<div class="dialog-box"><div style="font-size:12px;color:#aaa">ТВОЙ ЛИЧНЫЙ ИГРОВОЙ БАЛАНС</div><div id="admin-wallet-balance" style="font-size:32px;font-weight:bold;color:#4cd964;margin:8px 0">Загрузка…</div><div style="font-size:12px;color:#aaa">Счёт привязан к твоему администраторскому аккаунту и синхронизируется с игрой.</div></div>
+<div class="dialog-box"><div style="font-size:12px;color:#aaa">ТВОЙ ЛИЧНЫЙ ИГРОВОЙ БАЛАНС</div><div id="admin-wallet-balance" style="font-size:32px;font-weight:bold;color:#4cd964;margin:8px 0">Загрузка…</div><div style="font-size:12px;color:#aaa">Счёт хранится в облаке и доступен после входа с твоего аккаунта. Изменения через панель записываются в историю.</div></div>
 <label style="display:block;font-size:13px;margin:10px 0 6px">Сумма (₽)</label><input id="admin-wallet-amount" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="Например, 5000" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
 <label style="display:block;font-size:13px;margin:10px 0 6px">Комментарий (необязательно)</label><input id="admin-wallet-note" maxlength="200" placeholder="Причина изменения" style="width:100%;padding:12px;border-radius:9px;background:#17171b;color:#fff;border:1px solid #555">
 <div class="seg" style="margin-top:10px;flex-wrap:wrap"><button onclick="adjustAdminWallet('credit')">➕ Начислить</button><button onclick="adjustAdminWallet('debit')">➖ Списать</button><button onclick="adjustAdminWallet('set')">Установить баланс</button></div>
@@ -430,6 +430,7 @@ input[type=range]{background:#d5cbb9}input[type=range]::-webkit-slider-thumb{bac
 <button class="btn green" style="margin:8px 0;width:100%" onclick="createAdminAnnouncement()">Опубликовать объявление</button>
 <div id="admin-announcement-list"></div>
 </div>
+<div id="admin-section-tools" style="display:none"><div class="dialog-box"><b>🧰 Инструменты администратора</b><div style="font-size:12px;color:#aaa;margin-top:6px">Быстрая проверка сервера, обновление данных и экспорт резервной копии настроек.</div></div><button class="btn gray" style="width:100%;margin:4px 0" onclick="runAdminDiagnostics()">🩺 Проверить сервер</button><button class="btn gray" style="width:100%;margin:4px 0" onclick="refreshAdminAll()">↻ Обновить все данные</button><button class="btn gray" style="width:100%;margin:4px 0" onclick="exportAdminSettings()">💾 Скачать настройки JSON</button><div id="admin-diagnostics" style="font-size:12px;color:#aaa;margin-top:8px"></div></div>
 <div id="admin-section-logs" style="display:none">
 <div style="font-size:12px;color:#aaa;margin-bottom:8px">Последние 100 административных действий.</div>
 <div id="admin-audit-list"></div>
@@ -895,7 +896,7 @@ currentTab:currentTab,
 autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL)
 }));
 }catch(e){console.warn("saveGame failed",e)}
-queueAdminWalletSync();
+
 }
 function scheduleSave(){
 if(saveTimer)return;
@@ -2724,21 +2725,11 @@ async function adminApi(action,payload){
  if(!data||data.ok!==true)throw new Error(data&&data.error?data.error:"Сервер не подтвердил операцию");
  return data.data;
 }
-let adminWalletReady=false,adminWalletSyncTimer=null,adminWalletSyncBusy=false;
+
 async function initAdminConsole(){
  adminStatus("Загружаем защищённые данные…");
  await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements(),loadAdminWallet(true)]);
  adminStatus("Подключено. Сервер проверяет права при каждом запросе.");
-}
-function queueAdminWalletSync(){
- if(!adminWalletReady||!perepykSupabaseClient)return;
- if(adminWalletSyncTimer)clearTimeout(adminWalletSyncTimer);
- adminWalletSyncTimer=setTimeout(async function(){
-  adminWalletSyncTimer=null;if(adminWalletSyncBusy)return;adminWalletSyncBusy=true;
-  try{await adminApi("wallet_sync",{balance:Math.floor(money)});}
-  catch(e){console.warn("Perepyk wallet sync failed",e);adminStatus("Баланс сохранён на телефоне; серверная синхронизация повторится при следующем сохранении.",true);}
-  finally{adminWalletSyncBusy=false;}
- },1800);
 }
 async function loadAdminWallet(){
  try{
@@ -2762,6 +2753,21 @@ async function adjustAdminWallet(mode){
   if(amountEl)amountEl.value="";adminStatus("Баланс обновлён. Новая сумма: "+fmt(money));
   await loadAdminWalletHistory();await loadAdminOverview();
  }catch(e){adminStatus("Операция не выполнена: "+(e.message||"ошибка"),true);}
+}
+async function refreshAdminAll(){
+ await Promise.all([loadAdminOverview(),loadAdminSettings(),loadAdminAnnouncements(),loadAdminWallet(),loadAdminAudit()]);
+ adminStatus("Все доступные данные обновлены.");
+}
+async function runAdminDiagnostics(){
+ const el=document.getElementById("admin-diagnostics");if(el)el.textContent="Проверяем сервер…";
+ try{
+  const [o,s,w]=await Promise.all([adminApi("overview"),adminApi("get_settings"),adminApi("wallet_get",{})]);
+  if(el)el.textContent="Сервер доступен · права администратора подтверждены · личный счёт: "+w.balance+" ₽ · настроек: "+Object.keys(s).length+" · объявлений: "+o.active_announcements;
+ }catch(e){if(el)el.textContent="Ошибка: "+(e.message||"сервер недоступен");}
+}
+async function exportAdminSettings(){
+ try{const data=await adminApi("get_settings");const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),settings:data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="perepyk-settings-backup.json";a.click();URL.revokeObjectURL(url);adminStatus("Резервная копия настроек подготовлена.");}
+ catch(e){adminStatus("Не удалось экспортировать настройки: "+(e.message||"ошибка"),true);}
 }
 async function loadAdminWalletHistory(){
  try{
@@ -2846,7 +2852,7 @@ async function loadAdminAudit(){
  }catch(e){adminStatus("Не удалось загрузить журнал: "+(e.message||"ошибка"),true)}
 }
 function showAdminSection(name){
- ["overview","wallet","players","settings","announcements","logs"].forEach(function(key){
+ ["overview","wallet","players","settings","announcements","logs","tools"].forEach(function(key){
   const el=document.getElementById("admin-section-"+key);if(el)el.style.display=key===name?"block":"none";
  });
  if(name==="overview")loadAdminOverview();
@@ -2854,6 +2860,7 @@ function showAdminSection(name){
  if(name==="settings")loadAdminSettings();
  if(name==="announcements")loadAdminAnnouncements();
  if(name==="logs")loadAdminAudit();
+ if(name==="tools")runAdminDiagnostics();
 }
 
 /* ===== INIT ===== */
