@@ -2723,7 +2723,19 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
       setLoggedIn(data.user);
       await checkAdmin();
     } catch(e) {
-      status("Не удалось войти: " + (e && e.message ? e.message : "ошибка"), true);
+      if (e && (e.code === "email_not_confirmed" || /email not confirmed/i.test(e.message || ""))) {
+        try {
+          const email = readCredentials().email;
+          const {error} = await getClient().auth.resend({type:"signup",email});
+          if (error) throw error;
+          showOtpForm(email);
+          status("Почта ещё не подтверждена. Отправил новый код — введи его здесь.", false);
+        } catch(resendError) {
+          status("Почта не подтверждена, но код не удалось отправить: " + (resendError.message || "ошибка"), true);
+        }
+      } else {
+        status("Не удалось войти: " + (e && e.message ? e.message : "ошибка"), true);
+      }
     } finally { busy = false; }
   }
   async function signOut() {
