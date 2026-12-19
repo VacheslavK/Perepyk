@@ -3363,8 +3363,9 @@ function drawRaceScene(c,t,w,h,st,p,now){
   }
   c.restore();
  }
- // Draw the player first; traffic is rendered last with a bright out,14,43);
- const first=st.obstacles[0];c.fillText(first?"FIRST: x="+Math.round(first.x)+" y="+Math.round(first.y)+" lane="+first.lane:"WAITING FOR TRAFFIC",14,59);c.restore();
+ // Draw the player, then traffic cars so every vehicle remains visible.
+ car(p.x,p.y,p.w,p.h,"player");
+ for(const o of st.obstacles)car(o.x,o.y,o.w,o.h,"traffic");
 }
 /* ===== INIT ===== */
 renderThemeGrid();
