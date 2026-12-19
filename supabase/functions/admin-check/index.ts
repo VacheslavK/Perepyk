@@ -7,16 +7,16 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") {
     return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
   }
 
   const authorization = req.headers.get("Authorization");
-  const token = authorization?.match(/^Bearer\\s+(.+)$/i)?.[1];
-  if (!authorization || !token) {
+  const token = authorization?.startsWith("Bearer ")
+    ? authorization.slice(7).trim()
+    : null;
+  if (!token) {
     return Response.json({ error: "Authentication required" }, { status: 401, headers: corsHeaders });
   }
 
