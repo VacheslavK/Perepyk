@@ -1,5 +1,5 @@
 name: Build Perepyk APK
-run-name: Build Perepyk APK 2.2
+run-name: Build Perepyk APK 3.1
 
 on:
   push:
@@ -26,6 +26,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Validate business mode JavaScript
+        run: node --check app/src/main/assets/business-mode.js
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
