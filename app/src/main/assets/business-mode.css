@@ -49,3 +49,8 @@
 
 #app-businessapp .biz-3d-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 #app-businessapp .biz-3d-actions .biz-btn{font-size:12px;padding:8px 10px}
+
+#app-businessapp .biz-stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:12px 0}
+#app-businessapp .biz-stock-model-card{min-width:0;overflow:hidden;border:1px solid #34445b;border-radius:12px;background:#0e1725;padding:7px}
+#app-businessapp .biz-stock-canvas{height:145px;min-height:145px;touch-action:pan-y}
+#app-businessapp .biz-stock-model-card small{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
