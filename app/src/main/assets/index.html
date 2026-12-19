@@ -3133,7 +3133,7 @@ function startFlappyGame(){
 function startRacingGame(){
  stopRacingGame(true);const gen=++racingGen;document.getElementById("games-menu").style.display="none";document.getElementById("flappy-game").classList.remove("active");document.getElementById("racing-game").classList.add("active");document.getElementById("racing-over").style.display="none";gamesState.menuVisible=false;Sound.startEngine();
  requestAnimationFrame(()=>{if(gen!==racingGen){Sound.stopEngine();return}const c=document.getElementById("racing-canvas"),r=c.getBoundingClientRect(),w=c.width=Math.max(300,Math.floor(r.width)),h=c.height=Math.max(400,Math.floor(r.height)),x=c.getContext("2d"),left=w*.13,right=w*.87,laneW=(right-left)/3;
- const st={cw:w,ch:h,roadL:left,roadR:right,player:{lane:1,x:0,y:h-105,w:40,h:58},steerX:0,freeSteer:false,obstacles:[],items:[],score:0,speed:220,level:1,lastTime:0,spawn:0,spawnCount:0,frameCount:0,roadOffset:0,levelSpeed:220};
+ const st={cw:w,ch:h,roadL:left,roadR:right,player:{lane:1,x:0,y:h-105,w:40,h:58},steerX:0,freeSteer:false,obstacles:[],items:[],score:0,speed:220,level:1,lastTime:0,spawn:0,spawnCount:0,frameCount:0,roadOffset:0,levelSpeed:220,lineRideTime:0};
  gamesState.racing={running:true,state:st};
  const lane=n=>{st.player.lane=Math.max(0,Math.min(2,n));st.freeSteer=false;};
  const accelerate=amount=>{st.speed=Math.max(220,st.speed+amount);};
@@ -3148,6 +3148,10 @@ function startRacingGame(){
   if(!st.lastTime)st.lastTime=now;
   const dt=Math.min(.05,(now-st.lastTime)/1000);st.lastTime=now;
   const p=st.player,target=st.freeSteer?st.steerX:left+p.lane*laneW+laneW/2-p.w/2;p.x+=(target-p.x)*Math.min(1,dt*22);
+  // Briefly crossing or riding a lane marking is allowed, but not for 3 continuous seconds.
+  const playerCenter=p.x+p.w/2,nearLaneMark=Math.min(Math.abs(playerCenter-(left+laneW)),Math.abs(playerCenter-(left+2*laneW)))<p.w/2;
+  st.lineRideTime=nearLaneMark?st.lineRideTime+dt:0;
+  if(st.lineRideTime>=3){endRacingGame();return;}
   const oldLevel=st.level;
   st.score+=st.speed*dt/10;
   st.level=1+Math.floor(st.score/150);
