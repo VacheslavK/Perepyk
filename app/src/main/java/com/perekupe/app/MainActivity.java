@@ -120,7 +120,19 @@ public class MainActivity extends Activity {
             // JSONObject.quote safely escapes the imported text before passing it to JavaScript.
             String quoted = JSONObject.quote(json);
             runOnUiThread(() -> {
-                if (webView != null) webView.evaluateJavascript("window.onNativeImportFile(" + quoted + ")", null);
+                if (webView == null) {
+                    Toast.makeText(MainActivity.this, "Игра закрыта: файл не передан", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                webView.post(() -> webView.evaluateJavascript(
+                    "(function(){if(typeof window.onNativeImportFile!=='function')return 'HANDLER_MISSING';" +
+                    "window.onNativeImportFile(" + quoted + ");return 'DELIVERED';})()",
+                    value -> {
+                        if ("\"HANDLER_MISSING\"".equals(value)) {
+                            Toast.makeText(MainActivity.this, "Не удалось передать файл игре. Перезапусти Perepyk и повтори импорт.", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                ));
             });
         } catch (Exception e) {
             Toast.makeText(this, "Ошибка чтения: " + e.getMessage(), Toast.LENGTH_LONG).show();
