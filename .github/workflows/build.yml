@@ -33,6 +33,8 @@ jobs:
       # Keep marketplace negotiation and offer rendering syntax-checked on every push.
       - name: Validate business mode JavaScript
         run: node --check app/src/main/assets/business-mode.js
+      - name: Validate offline 3D viewer JavaScript
+        run: node --check app/src/main/assets/business-3d.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
       - name: Build debug APK
