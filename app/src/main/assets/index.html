@@ -919,7 +919,7 @@ function importSaveFile(){
 window.onNativeImportFile=function(raw){
  try{
   if(typeof raw!=="string"||raw.length>15000000)throw new Error("Размер файла недопустим");
-  raw=raw.replace(/^\\uFEFF/,"").trim();
+  raw=raw.replace(/^\uFEFF/,"").trim();
   const pkg=JSON.parse(raw);
   if(!pkg||pkg.format!=="perepyk-save"||Number(pkg.formatVersion)!==1||!pkg.data||typeof pkg.data!=="object")throw new Error("Неверный формат файла");
   const saved=typeof pkg.data.save==="string"?JSON.parse(pkg.data.save):pkg.data.save;
