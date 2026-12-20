@@ -311,4 +311,44 @@ pass("catalog and competitor references", true);
     state.employees[0].nextWorkdayAt > now);
 }
 
-console.log("Business simulation tests: 18 passed.");
+// A successful warehouse transfer moves the existing item without duplicating stock.
+{
+  const state = {
+    inventory: [{ id: 11, productId: "phone", quantity: 2, unitCost: 5000,
+      currency: "RUB", locationId: "central", inTransit: true }],
+    properties: [{ id: "wh-1", type: "warehouse", status: "open" }],
+    warehouseTransfers: [{ id: 21, itemId: 11, to: "wh-1", status: "in_transit",
+      fee: 100, currency: "RUB", deliverAt: now - day }],
+    companyAccounts: { RUB: 0 }, ledger: []
+  };
+  runFunction("processWarehouseTransfers",
+    ["state", "nextRecordId", "save", "screen", "render", "now"],
+    [state, () => 301, () => {}, "overview", () => {}, now],
+    "processWarehouseTransfers(now);");
+  pass("warehouse transfer delivery", state.warehouseTransfers[0].status === "delivered" &&
+    state.inventory.length === 1 && state.inventory[0].locationId === "wh-1" &&
+    !state.inventory[0].inTransit);
+}
+
+// A confirmed carrier loss removes the goods and credits compensation plus shipping.
+{
+  const state = {
+    inventory: [{ id: 12, productId: "phone", productName: "Phone", quantity: 2,
+      unitCost: 1000, currency: "RUB", locationId: "central", inTransit: true }],
+    properties: [],
+    warehouseTransfers: [{ id: 22, itemId: 12, to: "central", status: "in_transit",
+      fee: 100, currency: "RUB", deliverAt: now - day, riskOutcome: "loss" }],
+    companyAccounts: { RUB: 0 }, ledger: []
+  };
+  let id = 400;
+  runFunction("processWarehouseTransfers",
+    ["state", "nextRecordId", "save", "screen", "render", "now"],
+    [state, () => ++id, () => {}, "overview", () => {}, now],
+    "processWarehouseTransfers(now);");
+  pass("carrier loss compensation", state.warehouseTransfers[0].status === "lost" &&
+    state.inventory.length === 0 && state.companyAccounts.RUB === 1300 &&
+    state.warehouseTransfers[0].compensation === 1200 &&
+    state.warehouseTransfers[0].shippingRefund === 100);
+}
+
+console.log("Business simulation tests: 20 passed.");
