@@ -14,7 +14,7 @@ function roundedBox(v,cx,cy,cz,sx,sy,sz,r,col){const h=[sx/2,sy/2,sz/2],rad=Math
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function scaleGeometry(v,factor){for(let i=0;i<v.length;i+=6){v[i]*=factor;v[i+1]*=factor;v[i+2]*=factor}return new Float32Array(v)}
 const MODEL_PROFILES=[
- {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo",closedWidth:84.1,closedHeight:117.8,closedThickness:11.3,innerDisplay:7.6,outerDisplay:5.4},
+ {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo",closedWidth:84.1,closedHeight:117.8,closedThickness:11.3,innerDisplay:7.6,outerDisplay:5.4,innerCamera:"under-display",outerCamera:"center-stage"},
  {match:/iphone 17 pro max/,width:78.0,height:163.4,thickness:8.75,cameraScale:1.10},
  {match:/iphone 17 pro/,width:71.9,height:150.0,thickness:8.75,cameraScale:1.06},
  {match:/iphone 17 air/,width:74.7,height:156.2,thickness:5.6,cameraScale:.96},
@@ -312,7 +312,6 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
   roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
   roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
-  if(duo){roundedBox(v,0,h*.445,t*.67,.18,.055,.01,.027,[.002,.004,.008]);disc(v,.075,h*.445,t*.69,.012,[.035,.08,.14]);}
   roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
   if(duo){
    roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
