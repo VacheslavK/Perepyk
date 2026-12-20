@@ -351,4 +351,37 @@ pass("catalog and competitor references", true);
     state.warehouseTransfers[0].shippingRefund === 100);
 }
 
-console.log("Business simulation tests: 20 passed.");
+// Completed production batches calculate defects and add only good devices to inventory.
+{
+  const state = {
+    production: {
+      project: { name: "Perepyk One", status: "research", completeAt: now - day },
+      batches: [{ id: 501, modelName: "Perepyk One", quantity: 10, materialCost: 50000,
+        laborCost: 40000, status: "processing", completeAt: now - day,
+        design: { body: "aluminum", color: "black", camera: "triple", battery: "long", screen: "6.7" } }]
+    },
+    employees: [{ status: "active", assignment: "quality", skill: 100 }],
+    technologies: { quality_tech: true, camera_tech: true },
+    company: { reputation: 80 },
+    inventory: []
+  };
+  const originalRandom = Math.random;
+  let saves = 0;
+  try {
+    Math.random = () => 0.99;
+    runFunction("processProduction",
+      ["state", "nextInventoryId", "productionDesignSummary", "save", "screen", "render", "now"],
+      [state, () => 777, d => "Test design", () => saves++, "production", () => {}, now],
+      "processProduction(now);");
+  } finally {
+    Math.random = originalRandom;
+  }
+  const batch = state.production.batches[0];
+  const item = state.inventory[0];
+  pass("production completion and quality accounting", state.production.project.status === "ready" &&
+    batch.status === "completed" && batch.good === 10 - batch.defective &&
+    batch.defective >= 0 && batch.defective <= 10 && item?.quantity === batch.good &&
+    item?.qualityChecked === true && item?.qualityDefects === batch.defective &&
+    item?.locationId === "central" && saves === 1);
+}
+console.log("Business simulation tests: 21 passed.");
