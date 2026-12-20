@@ -417,8 +417,15 @@ pass("catalog and competitor references", true);
   const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
     viewer.includes('canvas.style.touchAction="none"') && viewer.includes('canvas.addEventListener("touchmove"'));
+  pass("WebGL compatibility inspection fallback", viewer.includes("function mountFallback") &&
+    viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('ctx.getContext("2d")'));
+  pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
+    viewer.includes("attribute vec3 aNormal") && viewer.includes("function roundedBox") &&
+    viewer.includes("roundedBox(v,0,0,0,.94,1.9,.11"));
+  pass("3D renderer avoids permanent animation loop", !viewer.includes("gl.drawArrays(gl.TRIANGLES,0,data.length/9);schedule()") &&
+    viewer.includes("resizeObserver.observe(canvas)"));
   const market = fs.readFileSync(businessPath, "utf8");
   pass("offline international market fallback rates", market.includes('provider:"Встроенные ориентировочные курсы"') &&
     market.includes('if(fallbackUsed)render()'));
 }
-console.log("Business simulation tests: 24 passed.");
+console.log("Business simulation tests: 27 passed.");
