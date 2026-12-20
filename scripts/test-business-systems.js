@@ -497,4 +497,4 @@ pass("purchase listings range extends to 150 percent of player balance", phoneUi
 const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
-pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)"));
+pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
