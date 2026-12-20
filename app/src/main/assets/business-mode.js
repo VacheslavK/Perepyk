@@ -120,8 +120,8 @@ function marketItemsFor(countryId){
  const selected=Array.isArray(regionalIds[country.id])?regionalIds[country.id].map(id=>all.find(p=>p.id===id)).filter(Boolean):[];
  const base=selected.length?selected:all,factors=state?.marketPriceFactors||{},whole=["JPY","KRW"].includes(country.currency);
  const rates=state?.exchangeRates?.rates,usdRate=Number(rates?.USD),localRate=Number(rates?.[country.currency]);
- if(country.id!=="us"&&!(usdRate>0&&localRate>0))return [];
- const fxFactor=country.id==="us"?1:localRate/usdRate;
+ if(country.id!=="us"&&country.id!=="ru"&&!(usdRate>0&&localRate>0))return [];
+ const fxFactor=(country.id==="us"||country.id==="ru")?1:localRate/usdRate;
  const regionalFactor=selected.length?({ru:.96,cn:.93,jp:1.08,kr:.98,de:1.04,gb:1.06,in:.86,tr:1.18,ae:1.03}[country.id]||1):1;
  return base.map(p=>{
   const marketFactor=Math.max(.8,Math.min(1.3,Number(factors[p.id])||1)),converted=p.price*marketFactor*fxFactor*regionalFactor,price=whole?Math.round(converted):Math.round(converted*100)/100,change=Math.round((marketFactor*regionalFactor-1)*100);
