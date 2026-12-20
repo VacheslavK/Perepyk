@@ -910,6 +910,8 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 .home-pages button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#b9ad9b;opacity:.65}
 .home-pages button.active{background:var(--orange);opacity:1;transform:scale(1.25)}
 #biz-tabs{display:none!important}
+#app-perekupapp .tabbar{display:none!important}
+#app-perekupapp .content{padding-bottom:18px!important}
 
 /* Launcher labels and layout must remain visible in every phone theme. */
 .apps-grid .home-page .app-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;padding:2px!important;}
@@ -936,6 +938,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <div class="content">
 <div class="tab-page active" id="tab-shop">
 <div class="dialog-box">151 модель телефона. Объявления под твой кошелёк — торгуйся, проверяй и зарабатывай.</div>
+<button class="btn gray" style="width:100%;margin:0 0 10px" onclick="openApp('perekupapp','market')">🌍 Международный рынок</button>
 <div class="business-panel" id="business-panel">
   <div class="business-head"><b>📊 Твой бизнес</b><span id="business-level">Уровень 1</span></div>
   <div class="business-stats">
@@ -952,6 +955,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <button class="btn gray" style="width:100%;margin-top:6px" id="restock-btn" onclick="openRestockConfirm()">Обновить</button>
 <div class="cond" style="text-align:center;margin-top:6px" id="restock-timer"></div>
 </div>
+<div class="tab-page" id="tab-market"><div id="purchase-market-content" class="biz-purchase-market"></div></div>
 <div class="tab-page" id="tab-stock"><div id="stock-list"></div><div id="stock-empty" style="text-align:center;color:#666;padding:40px 0">Склад пуст.</div></div>
 <div class="tab-page" id="tab-sell"><div class="dialog-box">Выставляй сам и назначай цену ползунком.</div><div id="sell-list"></div><div id="sell-empty" style="text-align:center;color:#666;padding:40px 0">Продавать нечего.</div></div>
 </div>
@@ -1710,7 +1714,7 @@ render();
 function navBack(){if(document.getElementById("reset-modal").classList.contains("open")){closeResetConfirm();return}if(document.getElementById("restock-modal").classList.contains("open")){closeRestockConfirm();return}if(document.getElementById("price-modal").classList.contains("open")){closePriceModal();return}if(document.getElementById("inspect-modal").classList.contains("open")){closeInspect();return}if(document.getElementById("deal-screen").classList.contains("open")){closeChat();return}if(currentApp==="gamesapp"){if(gamesState.menuVisible){goHome();return}exitGameToMenu();return}if(currentApp)goHome()}
 function recents(){if(currentApp)toast("Недавние: "+currentApp);else toast("Нет недавних")}
 function switchTab(tab){Sound.tap();currentTab=tab;applyTab(tab);render()}
-function applyTab(tab){currentTab=tab;document.querySelectorAll("#app-perekupapp .tab-page").forEach(p=>p.classList.remove("active"));document.getElementById("tab-"+tab).classList.add("active");["shop","stock","sell"].forEach(t=>document.getElementById("tabbtn-"+t).classList.toggle("active",t===tab));document.querySelector("#app-perekupapp .content").scrollTop=0}
+function applyTab(tab){const page=document.getElementById("tab-"+tab);if(!page)return;currentTab=tab;document.querySelectorAll("#app-perekupapp .tab-page").forEach(p=>p.classList.remove("active"));page.classList.add("active");["shop","stock","sell"].forEach(t=>{const b=document.getElementById("tabbtn-"+t);if(b)b.classList.toggle("active",t===tab)});document.querySelector("#app-perekupapp .content").scrollTop=0;if(tab==="market")window.PerepykBusiness?.openPurchaseMarket("purchase-market-content");else window.PerepykBusiness?.closePurchaseMarket?.()}
 
 /* ===== НАСТРОЙКИ ===== */
 function setNav(mode){settings.nav=mode;saveSettings();applySettings();toast(mode==="gesture"?"Жестовая навигация":"Кнопки Android");Sound.tap()}
@@ -3428,7 +3432,6 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
   {label:"Мастерская",icon:"🛠️",color:"#d88719",id:"workshopapp",badge:"workshop-badge"},
   {label:"Казино",icon:"🎰",color:"#c64b52",id:"casinoapp"},
   {label:"Бизнес",icon:"🏢",color:"#168b78",id:"businessapp",tab:"overview"},
-  {label:"Рынки",icon:"🌍",color:"#287eae",id:"businessapp",tab:"markets"},
   {label:"Конкуренты",icon:"🏁",color:"#8c6748",id:"businessapp",tab:"competitors"},
   {label:"События",icon:"📅",color:"#a45d86",id:"businessapp",tab:"events"},
   {label:"Банк",icon:"🏦",color:"#477b91",id:"businessapp",tab:"bank"},
