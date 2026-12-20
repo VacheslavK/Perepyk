@@ -409,7 +409,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     "replacement_display", "replacement_battery", "ipad_air_m3", "galaxy_tab_s11"];
   const catalog = { us: ids.map((id, i) => ({ id, name: id, price: 100 + i, category: "Техника" })) };
   const assortments = countries.map(c => runFunction("marketItemsFor",
-    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"], [countries, state, catalog, c.id, () => Infinity],
+    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"], [countries, state, catalog, c.id, () => Infinity, () => 0],
     "return marketItemsFor(countryId);"));
   pass("regional market assortments", assortments.slice(1).every((items, i) =>
     items.length > 0 && items.map(p => p.id).join("|") !== assortments[0].map(p => p.id).join("|") &&
@@ -498,3 +498,8 @@ const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/b
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
 pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
+
+// 4.5: purchase and marketplace share the same 3%-150% price window and one account.
+pass("international marketplace applies the same 3%-150% price window as Purchase", source.includes("function marketMinimumPrice(currency){return marketAvailableBalance(currency)*.03}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && source.includes("o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice"));
+pass("bank shows one common balance and no separate company account controls", source.includes("Общий баланс") && !source.includes("Счёт компании</h3>") && !source.includes("biz-transfer-from") && !source.includes("biz-account-type"));
+pass("legacy company funds are merged into the common wallet and account", source.includes("function bindUnifiedAccounts(s)") && source.includes("wallet?.credit?.(extra)") && source.includes("enumerable:false,get(){return unified}"));
