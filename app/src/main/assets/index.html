@@ -1540,11 +1540,13 @@ if(typeof s.autoUpdateAt==="number"&&isFinite(s.autoUpdateAt))autoUpdateAt=s.aut
 let m=0;
 [...shop,...stock].forEach(function(p){if(typeof p.id==="number"&&p.id>m)m=p.id});
 nextPhoneId=m+1;
+let storageMigrated=false;
 [...shop,...stock].forEach(function(p){
 if(typeof p.id!=="number")p.id=nextPhoneId++;
 if(typeof p.condIdx!=="number"||p.condIdx<0||p.condIdx>=CONDITIONS.length)p.condIdx=1;
 if(!p.cond)p.cond=CONDITIONS[p.condIdx];
 if(typeof p.kind!=="string")p.kind="smart";
+if(p.kind!=="button"){const allowedStorage=phoneStorageOptions(p.name);if(!allowedStorage.includes(p.memory)){p.memory="Неизвестно";storageMigrated=true}}
 if(typeof p.waiting!=="boolean")p.waiting=false;
 if(typeof p.waitEnd!=="number")p.waitEnd=0;
 if(p.buyer===undefined)p.buyer=null;
@@ -1553,7 +1555,7 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
-if(s.startMoneyMigrated!==true)saveGame();
+if(s.startMoneyMigrated!==true||storageMigrated)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
