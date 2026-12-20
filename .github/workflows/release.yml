@@ -1,5 +1,5 @@
 name: Build Perepyk Release APK
-run-name: Build Perepyk Release APK 4.5
+run-name: Build Perepyk Release APK 4.8
 
 on:
   push:
@@ -47,6 +47,8 @@ jobs:
         run: node --check app/src/main/assets/business-mode.js
       - name: Validate offline 3D viewer JavaScript
         run: node --check app/src/main/assets/business-3d.js
+      - name: Test keypad and all 171 phone 3D profiles
+        run: node scripts/test-phone-3d.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
       - name: Test business simulation systems
@@ -66,7 +68,7 @@ jobs:
       - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Perepyk-4.5-release-apk
+          name: Perepyk-4.8-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

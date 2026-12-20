@@ -1,6 +1,6 @@
 # Каталог телефонов Perepyk
 
-В каталоге игры на ветке 4.6 содержится **171 уникальная модель**. Это список игровых объявлений, а не утверждение, что все позиции являются актуальными моделями на рынке. Отдельно помечены вымышленные позиции и реплика.
+В каталоге игры на ветке 4.8 содержится **171 уникальная модель телефона**. Каждая запись имеет точный идентификаторный профиль с габаритами, толщиной, количеством задних камер, отдельной компоновкой камеры и переднего экрана, радиусом углов корпуса, масштабом камеры и типом материала рамки. Профиль выбирается по полному имени модели, а не только по бренду.
 
 ## Apple iPhone
 
@@ -9,7 +9,7 @@
 - iPhone 11
 - iPhone 12
 - iPhone 13
-- iPhone Duo *(вымышленная складная модель)*
+- iPhone Duo *(складной смартфон Apple, представлен 9 сентября 2026 года; внутренний экран 7,6″, внешний 5,4″, титановая конструкция)*
 - iPhone 12 Pro
 - iPhone 12 Pro Max
 - iPhone 13 mini
@@ -226,13 +226,26 @@
 
 # Источники для геометрии и проверки характеристик
 
-- Apple iPhone 17: https://www.apple.com/iphone-17/specs/ — габариты 149,6 × 71,5 × 7,95 мм, внешний вид и камера.
+- Apple iPhone 16/17: https://www.apple.com/iphone-16/specs/, https://www.apple.com/iphone-17/specs/, https://support.apple.com/en-us/122208 и https://support.apple.com/en-us/125090 — габариты, материалы, Dynamic Island, расположение камер; механический чертёж iPhone 16: https://developer.apple.com/download/files/accessories/dimensional-drawings/iphone-16.pdf.
+- Apple iPhone Duo: https://www.apple.com/iphone-duo/specs/ — открытые и сложенные габариты, оба экрана, титан, внешняя камера Center Stage и внутренняя камера под дисплеем.
 - Samsung Galaxy S26: https://www.samsung.com/us/smartphones/galaxy-s26/ — габариты линейки, толщина, вес и компоновка камер.
 - Samsung Galaxy S25: https://www.samsungmobilepress.com/media-assets/galaxy-s25?tab=specs — габариты и расположение камер.
 - Google Pixel: https://support.google.com/pixelphone/answer/7158570?hl=en — официальная таблица размеров и характеристик Pixel.
 - Xiaomi 17: https://www.hinnavaatlus.ee/products/Mobiiltelefonid/Mobiiltelefonid/f99a836a949c31c2160f9e0bc10e20d6/ — опубликованные размеры и конструкция; для финальной геометрии предпочтителен официальный чертёж производителя.
 - Сравнение габаритов и доступных 3D-видов: https://www.pcpartperformance.com/phones/ — вспомогательная сверка размеров, не замена первичным источникам.
 
+# Дополнительные официальные и справочные источники
+
+
+- Apple iPhone Duo: https://www.apple.com/iphone-duo/specs/ и https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/ — размеры в открытом и сложенном состоянии, экраны, камеры и материалы.
+- Samsung Galaxy: https://www.samsungmobilepress.com/media-assets/galaxy-s24-ultra?tab=specs и https://www.samsungmobilepress.com/media-assets/galaxy-z-flip4?tab=specs — размеры и камера; для актуальной S26-линейки: https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet.
+- HONOR: https://www.honor.com/global/phones/honor-x9b/spec/, https://www.honor.com/global/phones/honor-magic6-pro/spec/ и https://www.honor.com/global/phones/honor-magic8-pro/spec/ — габариты, экраны и камеры.
+- HUAWEI: https://consumer.huawei.com/kz/phones/nova-y61/specs/ и https://consumer.huawei.com/en/phones/pura80-pro/specs/ — габариты и камеры.
+- realme C55: https://www.realme.com/eu/realme-c55/specs; TECNO Spark 10: https://ru.tecno-mobile.com/phones/tech-specs/techspecs/spark-10/ — размеры и камеры.
+- Nothing Phone (2a)/(3a): https://checkout-eu.nothing.tech/pages/phone-2a и https://checkout-eu.nothing.tech/pages/phone-3a — размеры и расположение камер.
+- OPPO Reno10: https://www.oppo.com/en/smartphones/series-reno/reno10/specs/; ASUS Zenfone 10: https://www.asus.com/mobile-handhelds/phones/zenfone/zenfone-10/techspec/; ROG Phone 6: https://rog.asus.com/phones/rog-phone-6-model/spec/; ROG Phone 9 Pro: https://rog.asus.com/phones/rog-phone-9-pro/spec/.
+- Кнопочные модели: Samsung E1200 — https://media.flixcar.com/delivery/minisite/show/2370/en/662996; BQ-2432 Tank — https://shop.bq.ru/test123/bq-2432-tank-se/; Vertex D514 — https://shop.megafon.ru/telephones/97549/characteristics; Philips Xenium E181 — https://www.cnews.ru/news/line/2016-09-20_v_rossii_nachalis_prodazhi_byudzhetnogo_telefona.
+
 # Примечание по 3D
 
-В версии 4.7 3D-осмотр расширен отдельной геометрией кнопочных телефонов и складных конструкций. Кнопочные модели получают корпус с отдельным экраном, навигационной площадкой и физическими клавишами; складные модели разделяются на две секции с шарниром и дополнительными экранами. Для смартфонов сохраняются индивидуальные профили размеров и компоновки камер там, где они подтверждены. Остальные смартфоны используют геометрию своего семейства. Это обеспечивает 3D-представление всех категорий каталога, но не означает, что для каждой из 172 позиций уже создана отдельная фотограмметрическая копия: точные индивидуальные профили нужно подтверждать по размерам, чертежам и официальным изображениям.
+В версии 4.8 все 171 позиции имеют индивидуальные размерные и визуальные профили. Для моделей заданы отдельные схемы камер и передних экранов: iPhone с разными поколениями вырезов и блоков камер; Samsung S, A, Note, Fold и Flip; Pixel с разными поколениями полосы камер; отдельные варианты Xiaomi/Redmi/POCO, HONOR, Huawei, OPPO, vivo, ASUS, Sony, Nothing, OnePlus, Motorola, realme и TECNO. Кнопочные телефоны имеют собственные пропорции, дисплеи, клавиатуры и задние элементы. Fold, Flip, Razr, Pixel Fold и iPhone Duo используют разные складные схемы. Для каждой модели также заданы радиус корпуса, масштаб блока камер и тип рамки. Автоматический тест запускает построение 3D-геометрии для всех 171 моделей, проверяет конечность вершин и разнообразие геометрии. iPhone Duo проверен по официальным спецификациям Apple: 164,6 × 117,8 × 5,2 мм в раскрытом виде и 84,1 × 117,8 × 11,3 мм в сложенном; внутренний экран 7,6″, внешний 5,4″, титановая конструкция, двойная 48-МП камера, камера Center Stage снаружи и камера под внутренним дисплеем. Это процедурная реконструкция, а не фотограмметрическая копия каждого телефона: мелкие элементы корпуса, точные места портов, вспышек, микрофонов и некоторые варианты материалов ещё требуют ручной визуальной сверки с официальными изображениями.
