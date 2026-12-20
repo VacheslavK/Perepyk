@@ -125,7 +125,7 @@ const MODEL_PROFILES=[
  {match:/^motorola razr 50$/,height:171.3,width:74,thickness:7.3,cameraScale:1,cameraCount:2,cameraLayout:"motorola-razr-cover",screenLayout:"fold-cover",cornerRadius:0.085,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^oppo reno12 5g$/,height:161.4,width:74.1,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"oppo-reno-vertical",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^nokia 105$/,height:107,width:44.8,thickness:14.3,cameraScale:1,cameraCount:1},
- {match:/^nokia 3310$/,height:113,width:48,thickness:22,cameraScale:1,cameraCount:1,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.16,cameraBumpScale:1,frameMaterial:"plastic"},
+ {match:/^nokia 3310$/,height:113,width:48,thickness:22,cameraScale:1,cameraCount:1,cameraLayout:"keypad-nokia-3310",screenLayout:"keypad",cornerRadius:0.16,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^iphone 8$/,height:138.4,width:67.3,thickness:7.3,cameraScale:1,cameraCount:1,cameraLayout:"iphone-home-single" ,screenLayout:"home-button",cornerRadius:0.1,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone x$/,height:143.6,width:70.9,thickness:7.7,cameraScale:1,cameraCount:2,cameraLayout:"iphone-xs-dual" ,screenLayout:"notch",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone xs$/,height:143.6,width:70.9,thickness:7.7,cameraScale:1,cameraCount:2,cameraLayout:"iphone-xs-dual" ,screenLayout:"notch",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -229,10 +229,10 @@ const MODEL_PROFILES=[
  {match:/^samsung galaxy a14$/,height:167.7,width:78,thickness:9.1,cameraScale:1,cameraCount:3,cameraLayout:"samsung-a-vertical-rings",screenLayout:"hole-center",cornerRadius:0.095,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^samsung galaxy a54$/,height:158.2,width:76.7,thickness:8.2,cameraScale:1,cameraCount:3,cameraLayout:"samsung-a-vertical-rings",screenLayout:"hole-center",cornerRadius:0.095,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^huawei nova y61$/,height:164.28,width:75.8,thickness:8.94,cameraScale:1,cameraCount:3,cameraLayout:"huawei-nova-vertical",screenLayout:"notch",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^samsung e1200$/,height:108,width:45,thickness:13.5,cameraScale:1,cameraCount:0,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
- {match:/^bq-2432 tank$/,height:133.2,width:59.9,thickness:17.2,cameraScale:1,cameraCount:0,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.17,cameraBumpScale:1,frameMaterial:"rugged-rubber"},
- {match:/^vertex d514$/,height:122.7,width:51.8,thickness:12.9,cameraScale:1,cameraCount:1,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
- {match:/^philips xenium e181$/,height:120.5,width:52,thickness:16.5,cameraScale:1,cameraCount:1,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
+ {match:/^samsung e1200$/,height:108,width:45,thickness:13.5,cameraScale:1,cameraCount:0,cameraLayout:"keypad-samsung-e1200",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
+ {match:/^bq-2432 tank$/,height:133.2,width:59.9,thickness:17.2,cameraScale:1,cameraCount:0,cameraLayout:"keypad-bq-tank",screenLayout:"keypad",cornerRadius:0.17,cameraBumpScale:1,frameMaterial:"rugged-rubber"},
+ {match:/^vertex d514$/,height:122.7,width:51.8,thickness:12.9,cameraScale:1,cameraCount:1,cameraLayout:"keypad-vertex-d514",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
+ {match:/^philips xenium e181$/,height:120.5,width:52,thickness:16.5,cameraScale:1,cameraCount:1,cameraLayout:"keypad-philips-e181",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^iphone se \(2020\)$/,height:138.4,width:67.3,thickness:7.3,cameraScale:1,cameraCount:1,cameraLayout:"iphone-home-single" ,screenLayout:"home-button",cornerRadius:0.1,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone duo$/,height:117.8,width:164.6,thickness:5.2,cameraScale:1,cameraCount:2,cameraLayout:"iphone-duo",screenLayout:"fold",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
  {match:/^iphone se \(2022\)$/,height:138.4,width:67.3,thickness:7.3,cameraScale:1,cameraCount:1,cameraLayout:"iphone-home-single" ,screenLayout:"home-button",cornerRadius:0.1,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -244,7 +244,7 @@ const MODEL_PROFILES=[
  {match:/^google pixel 8a$/,height:152.1,width:72.7,thickness:8.9,cameraScale:1,cameraCount:2,cameraLayout:"pixel-6-8-visor",screenLayout:"hole-center",cornerRadius:0.085,cameraBumpScale:0.96,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi note 13$/,height:161.1,width:75,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^tecno spark 10$/,height:163.89,width:75.39,thickness:8.4,cameraScale:1,cameraCount:2,cameraLayout:"tecno-spark-rect",screenLayout:"hole-center",cornerRadius:0.09,cameraBumpScale:1,frameMaterial:"plastic"},
- {match:/^nokia 105$/,height:107,width:44.8,thickness:14.3,cameraScale:1,cameraCount:0,cameraLayout:"keypad-classic",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
+ {match:/^nokia 105$/,height:107,width:44.8,thickness:14.3,cameraScale:1,cameraCount:0,cameraLayout:"keypad-nokia-105",screenLayout:"keypad",cornerRadius:0.13,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^samsung galaxy note 10$/,height:151,width:71.8,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-note10-vertical",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy note 20 ultra$/,height:164.8,width:77.2,thickness:8.1,cameraScale:1,cameraCount:3,cameraLayout:"samsung-note20-ultra-island",screenLayout:"hole-center",cornerRadius:0.045,cameraBumpScale:1.12,frameMaterial:"titanium"},
 ];
@@ -252,7 +252,7 @@ function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
 
 function buildKeypadPhone(name,wear,defects,profile){
- const v=[],n=name.toLowerCase(),classic=profile?.screenLayout==="keypad"||profile?.cameraLayout==="keypad-classic"||/3310|nokia.?3310/.test(n),samsung=/e1200/.test(n),nokia105=/nokia.?105/.test(n),tank=/bq.?2432|tank/.test(n),vertex=/vertex.?d514/.test(n),philips=/xenium.?e181|philips/.test(n),rugged=tank||/d514|e181|xenium/.test(n);
+ const v=[],n=name.toLowerCase(),classic=profile?.cameraLayout==="keypad-nokia-3310"||/3310|nokia.?3310/.test(n),samsung=profile?.cameraLayout==="keypad-samsung-e1200"||/e1200/.test(n),nokia105=profile?.cameraLayout==="keypad-nokia-105"||/nokia.?105/.test(n),tank=profile?.cameraLayout==="keypad-bq-tank"||/bq.?2432|tank/.test(n),vertex=profile?.cameraLayout==="keypad-vertex-d514"||/vertex.?d514/.test(n),philips=profile?.cameraLayout==="keypad-philips-e181"||/xenium.?e181|philips/.test(n),rugged=tank||/d514|e181|xenium/.test(n);
  const h=profile?1.80:classic?1.55:1.72,w=profile?1.80*profile.width/profile.height:classic?.82:rugged?.92:.78,t=profile?Math.max(.13,1.80*profile.thickness/profile.height):classic?.19:rugged?.25:.16;
  const width=w,height=h,thick=t,body=classic?[.10,.28,.62]:tank?[.16,.19,.22]:samsung?[.20,.22,.25]:philips?[.18,.21,.23]:vertex?[.34,.36,.39]:[.22,.25,.29],edge=classic?[.16,.36,.72]:tank?[.31,.34,.36]:vertex?[.63,.65,.68]:[.36,.39,.42],screen=classic?[.18,.27,.20]:[.035,.07,.10];
  roundedBox(v,0,0,0,width,height,thick,profile?.cornerRadius|| (tank?.18:.12),body);
