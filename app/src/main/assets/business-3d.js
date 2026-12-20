@@ -444,7 +444,7 @@ if(classicFront){
 roundedBox(v,0,0,-t*.53,w-.045,h-.045,.014,corner*.82,back);
 for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
 const rearZ=-t*.66,lens=(x,y,r)=>{disc(v,x,y,rearZ-.012,r,[.055,.065,.080]);disc(v,x,y,rearZ-.021,r*.72,[.012,.020,.034]);disc(v,x,y,rearZ-.027,r*.42,[.12,.19,.28]);disc(v,x,y,rearZ-.030,r*.18,[.38,.50,.64])};
-const cameraCount=Math.max(1,Math.min(5,profile?.cameraCount||(isPro?3:2))),cameraY=h*.34,cameraGeometryStart=v.length;
+const cameraCount=Math.max(1,Math.min(5,profile?.cameraCount||(isPro?3:2))),cameraY=h*.28,cameraGeometryStart=v.length;
 if(isAppleBrand){
  const layout=profile?.cameraLayout,bx=-w*.29;
  if(layout==="iphone-17-pro-plateau"){
@@ -513,8 +513,8 @@ if(isAppleBrand){
   disc(v,-w*.10,cameraY+.24,rearZ-.035,.03,[.82,.83,.76]);
  }else if(layout==="samsung-ultra-floating"){
   const pts=[[-.30,.38],[-.30,.12],[-.30,-.14],[-.06,.28],[-.06,-.12]];
-  for(let i=0;i<cameraCount;i++)lens(w*pts[i][0],cameraY+h*pts[i][1],.078*cameraScale);
-  disc(v,-w*.02,cameraY+h*.39,rearZ-.035,.03,[.82,.83,.76]);
+  for(let i=0;i<cameraCount;i++)lens(w*pts[i][0],h*pts[i][1],.078*cameraScale);
+  disc(v,-w*.02,h*.39,rearZ-.035,.03,[.82,.83,.76]);
  }else if(layout==="samsung-a-vertical-rings"||layout==="samsung-floating-rings"){
   for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
  }else{
@@ -614,9 +614,23 @@ if(isAppleBrand){
  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.22-i*.15,.085*cameraScale);
  disc(v,-w*.08,cameraY+.22,rearZ-.035,.03,[.82,.83,.76]);
 }
+const cameraGeometryEnd=v.length;
+const cameraMargin=Math.min(.025,w*.025,h*.025);
+let cameraMinX=Infinity,cameraMaxX=-Infinity,cameraMinY=Infinity,cameraMaxY=-Infinity;
+for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){cameraMinX=Math.min(cameraMinX,v[i]);cameraMaxX=Math.max(cameraMaxX,v[i]);cameraMinY=Math.min(cameraMinY,v[i+1]);cameraMaxY=Math.max(cameraMaxY,v[i+1])}
+if(cameraGeometryEnd>cameraGeometryStart){
+ const cameraScaleToFit=Math.min(1,(w-2*cameraMargin)/Math.max(.0001,cameraMaxX-cameraMinX),(h-2*cameraMargin)/Math.max(.0001,cameraMaxY-cameraMinY));
+ const cameraCenterX=(cameraMinX+cameraMaxX)/2,cameraCenterY=(cameraMinY+cameraMaxY)/2;
+ for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){v[i]=cameraCenterX+(v[i]-cameraCenterX)*cameraScaleToFit;v[i+1]=cameraCenterY+(v[i+1]-cameraCenterY)*cameraScaleToFit}
+ const fittedMinX=cameraCenterX+(cameraMinX-cameraCenterX)*cameraScaleToFit,fittedMaxX=cameraCenterX+(cameraMaxX-cameraCenterX)*cameraScaleToFit;
+ const fittedMinY=cameraCenterY+(cameraMinY-cameraCenterY)*cameraScaleToFit,fittedMaxY=cameraCenterY+(cameraMaxY-cameraCenterY)*cameraScaleToFit;
+ const shiftX=fittedMinX < -w/2+cameraMargin ? -w/2+cameraMargin-fittedMinX : fittedMaxX > w/2-cameraMargin ? w/2-cameraMargin-fittedMaxX : 0;
+ const shiftY=fittedMinY < -h/2+cameraMargin ? -h/2+cameraMargin-fittedMinY : fittedMaxY > h/2-cameraMargin ? h/2-cameraMargin-fittedMaxY : 0;
+ for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){v[i]+=shiftX;v[i+1]+=shiftY}
+}
 if(window.__PEREPYK_TEST__===true){
  const b={minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity};
- for(let i=cameraGeometryStart;i<v.length;i+=6){const x=v[i],y=v[i+1],z=v[i+2];b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);b.minZ=Math.min(b.minZ,z);b.maxZ=Math.max(b.maxZ,z)}
+ for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){const x=v[i],y=v[i+1],z=v[i+2];b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);b.minZ=Math.min(b.minZ,z);b.maxZ=Math.max(b.maxZ,z)}
  window.__PEREPYK_TEST_CAMERA_BOUNDS__={name:id,bounds:b,bodyWidth:w,bodyHeight:h};
 }
 const left=-w/2-.008,right=w/2+.008;
