@@ -143,7 +143,7 @@ if(defects.includes("battery"))box(v,0,-.12,-t*.68,.42,.64,.018,[.78,.22,.13]);
 if(defects.includes("wireless"))disc(v,.27,-.42,rearZ-.025,.065,[.9,.28,.12]);
 if(defects.includes("sensors"))disc(v,.28,.20,rearZ-.025,.055,[.9,.28,.12]);
 return new Float32Array(v)}
-function mountFallbackfunction mountFallback(canvas,id,key){
+function mountFallback(canvas,id,key){
  let ctx=null;try{ctx=canvas.getContext("2d")}catch(e){}
  if(!ctx){canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Графический осмотр недоступен на этом устройстве.</p>');return null}
  let angle=0,wear=false,scale=1;
