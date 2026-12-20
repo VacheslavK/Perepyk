@@ -239,6 +239,14 @@ const MODEL_PROFILES=[
  {match:/^iphone 17 air$/,height:156.2,width:74.7,thickness:5.6,cameraScale:1,cameraCount:1},
  {match:/^xiaomi 17$/,height:151.1,width:71.8,thickness:8.1,cameraScale:1,cameraCount:3,cameraLayout:"xiaomi-compact"},
  {match:/^xiaomi 17 ultra$/,height:162.9,width:77.6,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"xiaomi-ultra"},
+ {match:/^samsung galaxy a05$/,height:168.8,width:78.2,thickness:8.8,cameraScale:1,cameraCount:2},
+ {match:/^google pixel 8$/,height:150.5,width:70.8,thickness:8.9,cameraScale:1,cameraCount:2,cameraLayout:"pixel-bar"},
+ {match:/^google pixel 8a$/,height:152.1,width:72.7,thickness:8.9,cameraScale:1,cameraCount:2,cameraLayout:"pixel-bar"},
+ {match:/^xiaomi redmi note 13$/,height:161.1,width:75,thickness:7.6,cameraScale:1,cameraCount:3},
+ {match:/^tecno spark 10$/,height:163.89,width:75.39,thickness:8.4,cameraScale:1,cameraCount:2},
+ {match:/^nokia 105$/,height:107,width:44.8,thickness:14.3,cameraScale:1,cameraCount:0},
+ {match:/^samsung galaxy note 10$/,height:151,width:71.8,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-ultra"},
+ {match:/^samsung galaxy note 20 ultra$/,height:164.8,width:77.2,thickness:8.1,cameraScale:1,cameraCount:3,cameraLayout:"samsung-ultra"},
 ];
 function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.replace(/[_-]+/g," "),key=simple.replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key)||p.match.test(simple))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
