@@ -299,6 +299,7 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,h*.25,t*.64,w*.84,h*.30,.008,.035,[.025,.04,.06]);
   roundedBox(v,0,-h*.25,t*.57,w*.88,h*.42,.012,.045,glass);
   roundedBox(v,0,-h*.25,t*.64,w*.84,h*.38,.008,.035,[.025,.04,.06]);
+  disc(v,0,h*.25,t*.67,.026,[.002,.004,.008]);disc(v,0,h*.25,t*.69,.012,[.035,.08,.14]);
   roundedBox(v,0,h*.25,-t*.58,w*.88,h*.34,.012,.045,rear);
   roundedBox(v,0,-h*.25,-t*.58,w*.88,h*.42,.012,.045,rear);
   const newFlip=/flip[ _-]*[56]/.test(n),coverW=razr?.88:newFlip?.76:.43,coverH=razr?.48:newFlip?.43:.22;
@@ -311,12 +312,14 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
   roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
   roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
+  if(duo){roundedBox(v,0,h*.445,t*.67,.18,.055,.01,.027,[.002,.004,.008]);disc(v,.075,h*.445,t*.69,.012,[.035,.08,.14]);}
   roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
   if(duo){
    roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
    for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
    disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
    roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
+   roundedBox(v,w*.24,h*.445,-t*.68,.18,.055,.01,.027,[.002,.004,.008]);disc(v,w*.31,h*.445,-t*.70,.012,[.035,.08,.14]);
   }else if(pixelFold){
    roundedBox(v,0,h*.36,-t*.65,w*.70,.30,.045,.11,[.20,.23,.27]);
    for(let i=0;i<3;i++){disc(v,-w*.22+i*w*.22,h*.36,-t*.70,.065,[.025,.035,.05]);disc(v,-w*.22+i*w*.22,h*.36,-t*.72,.042,[.12,.18,.26]);}
