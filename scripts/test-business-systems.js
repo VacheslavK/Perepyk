@@ -301,7 +301,7 @@ pass("catalog and competitor references", true);
 {
   const state = {
     employees: [{ id: 3, status: "active", schedule: "part", fatigue: 50, motivation: 70,
-      nextWorkdayAt: now - day }]
+      nextWorkdayAt: now - day + 1 }]
   };
   runFunction("processEmployeeWorkday",
     ["state", "save", "screen", "render", "now"],
