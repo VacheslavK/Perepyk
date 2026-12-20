@@ -130,6 +130,18 @@ const MODEL_PROFILES=[
  {match:/^iphone x$/,height:143.6,width:70.9,thickness:7.7,cameraScale:1,cameraCount:2},
  {match:/^iphone xs$/,height:143.6,width:70.9,thickness:7.7,cameraScale:1,cameraCount:2},
  {match:/^iphone xs max$/,height:157.5,width:77.4,thickness:7.7,cameraScale:1,cameraCount:2},
+ {match:/^iphone  xr 128 гб$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:1},
+ {match:/^iphone 17 pro max$/,height:163.4,width:78,thickness:8.8,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s10$/,height:149.9,width:70.4,thickness:7.8,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s10\+$/,height:157.6,width:74.1,thickness:7.8,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s20$/,height:151.7,width:69.1,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s20 ultra$/,height:166.9,width:76,thickness:8.8,cameraScale:1,cameraCount:4},
+ {match:/^xiaomi redmi 10$/,height:162,width:75.5,thickness:8.9,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi 12$/,height:168.6,width:76.3,thickness:8.2,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi 13c$/,height:168,width:78,thickness:8.1,cameraScale:1,cameraCount:2},
+ {match:/^xiaomi redmi note 10 pro$/,height:164,width:76.5,thickness:8.1,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi note 11$/,height:159.9,width:73.9,thickness:8.1,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi note 11 pro$/,height:164.2,width:76.1,thickness:8.1,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
