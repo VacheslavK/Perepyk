@@ -420,7 +420,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
 {
   const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
-    viewer.includes('canvas.style.touchAction="none"') && viewer.includes('canvas.addEventListener("touchmove"'));
+    viewer.includes('canvas.style.touchAction="none"') && viewer.includes("function bindPointerGestures") && viewer.includes('canvas.addEventListener("pointerdown"') && viewer.includes('canvas.addEventListener("pointermove"') && viewer.includes('"pointerup","pointercancel","lostpointercapture"'));
   pass("WebGL compatibility inspection fallback", viewer.includes("function mountFallback") &&
     viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
