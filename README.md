@@ -12,3 +12,5 @@ Download the `Perepyk-debug-apk` artifact from a successful run, unzip it, and i
 - Package: `com.perekupe.app`
 - Minimum Android: 6.0 (API 23)
 - Game HTML is bundled locally, so gameplay works offline.
+
+Perepyk 3.4: исправлено переключение между входом и регистрацией по электронной почте.
