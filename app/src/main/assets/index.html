@@ -1593,7 +1593,7 @@ dailySales:Number.isFinite(b.dailySales)?Math.max(0,Math.min(3,Math.floor(b.dail
 achievements:Array.isArray(b.achievements)?b.achievements.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)):[]
 };
 }
-properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>{const legacy=!Number.isFinite(p.rentProgressMs);return {id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:legacy?Date.now():(Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now()),rentProgressMs:legacy?0:Math.max(0,Math.min(PROPERTY_OFFLINE_PERIOD*2,Number(p.rentProgressMs)||0)),rentMode:"offline",rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}});
+properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>{const legacy=!Number.isFinite(p.activeRentProgressMs)||!Number.isFinite(p.offlineRentProgressMs);return {id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:legacy?Date.now():(Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now()),activeRentProgressMs:legacy?0:Math.max(0,Math.min(PROPERTY_ACTIVE_PERIOD*1200,Number(p.activeRentProgressMs)||0)),offlineRentProgressMs:legacy?0:Math.max(0,Math.min(PROPERTY_OFFLINE_PERIOD*1200,Number(p.offlineRentProgressMs)||0)),rentMode:"offline",rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}});
 nextPropertyId=Math.max(Number.isFinite(s.nextPropertyId)?Math.floor(s.nextPropertyId):1,...properties.map(p=>p.id+1),1);
 propertyTotalRent=Number.isFinite(s.propertyTotalRent)?Math.max(0,s.propertyTotalRent):0;
 if(s.market&&typeof s.market==="object"){
@@ -2305,18 +2305,24 @@ function processPropertyRent(now,shouldSave,mode){
  const currentMode=mode==="active"?"active":"offline";
  let changed=false,progressed=false;
  properties.forEach(p=>{
-  if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0){p.lastRentAt=now;p.rentProgressMs=0;p.rentMode=currentMode;return}
-  if(!Number.isFinite(p.rentProgressMs)||p.rentProgressMs<0)p.rentProgressMs=0;
+  if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0){p.lastRentAt=now;p.activeRentProgressMs=0;p.offlineRentProgressMs=0;p.rentMode=currentMode;return}
+  if(!Number.isFinite(p.activeRentProgressMs)||p.activeRentProgressMs<0)p.activeRentProgressMs=0;
+  if(!Number.isFinite(p.offlineRentProgressMs)||p.offlineRentProgressMs<0)p.offlineRentProgressMs=0;
   const previousMode=p.rentMode==="active"?"active":"offline";
   const elapsed=Math.max(0,now-p.lastRentAt);
-  if(elapsed>0){p.rentProgressMs=Math.min(p.rentProgressMs+elapsed,PROPERTY_OFFLINE_PERIOD*1200);progressed=true}
+  if(elapsed>0){
+   if(previousMode==="active")p.activeRentProgressMs=Math.min(p.activeRentProgressMs+elapsed,PROPERTY_ACTIVE_PERIOD*1200);
+   else p.offlineRentProgressMs=Math.min(p.offlineRentProgressMs+elapsed,PROPERTY_OFFLINE_PERIOD*1200);
+   progressed=true;
+  }
   const period=previousMode==="active"?PROPERTY_ACTIVE_PERIOD:PROPERTY_OFFLINE_PERIOD;
-  const periods=Math.min(1200,Math.floor(p.rentProgressMs/period));
+  const progressKey=previousMode==="active"?"activeRentProgressMs":"offlineRentProgressMs";
+  const periods=Math.min(1200,Math.floor(p[progressKey]/period));
   if(periods>0){
    const income=Math.round(p.rent*periods);
    money=Math.round((money+income)*100)/100;
    propertyTotalRent+=income;
-   p.rentProgressMs-=periods*period;
+   p[progressKey]-=periods*period;
    changed=true;
   }
   p.lastRentAt=now;
@@ -2331,7 +2337,7 @@ function buyProperty(key){
  if(money<item.price){toast("Недостаточно личных денег");return}
  money=Math.round((money-item.price)*100)/100;
  const now=Date.now(),mode=document.visibilityState==="visible"?"active":"offline";
- properties.push({id:nextPropertyId++,key:item.key,boughtAt:now,lastRentAt:now,rentProgressMs:0,rentMode:mode,rent:item.rent,price:item.price});
+ properties.push({id:nextPropertyId++,key:item.key,boughtAt:now,lastRentAt:now,activeRentProgressMs:0,offlineRentProgressMs:0,rentMode:mode,rent:item.rent,price:item.price});
  saveGame();renderProperties();render();toast("Недвижимость куплена. Аренда начисляется каждые 10 минут в игре или каждый час вне игры.");
 }
 function sellProperty(id){
@@ -2345,7 +2351,7 @@ function renderProperties(){
  const root=document.getElementById("realestate-content");if(!root)return;
  processPropertyRent(Date.now(),true,document.visibilityState==="visible"?"active":"offline");
  const payout=properties.reduce((sum,p)=>sum+p.rent,0);
- const countdown=p=>Math.max(0,(p.rentMode==="active"?PROPERTY_ACTIVE_PERIOD:PROPERTY_OFFLINE_PERIOD)-p.rentProgressMs);
+ const countdown=p=>Math.max(0,p.rentMode==="active"?PROPERTY_ACTIVE_PERIOD-p.activeRentProgressMs:PROPERTY_OFFLINE_PERIOD-p.offlineRentProgressMs);
  const next=properties.length?Math.min(...properties.map(countdown)):0;
  const formatWait=ms=>ms<60000?Math.ceil(ms/1000)+" сек.":ms<3600000?Math.ceil(ms/60000)+" мин.":Math.ceil(ms/3600000)+" ч.";
  const until=properties.length?formatWait(next):"—";
