@@ -16,7 +16,7 @@ function build(id,wear,defects){const v=[],isPixel=id.indexOf("pixel")>=0,isAppl
 const nonPhone=id.toLowerCase();
 if(/airpods|wh1000|headphone/.test(nonPhone)){
  const apple=nonPhone.includes("airpods");
- if(apple){for(const x of [-.28,.28]){box(v,x,0,0,.20,.48,.20,[.78,.80,.84]);box(v,x,-.25,.015,.09,.28,.09,[.68,.71,.76]);disc(v,x,0,.108,.075,[.16,.19,.24])}box(v,0,-.39,0,.56,.13,.30,[.84,.86,.89])}
+ if(apple){roundedBox(v,0,-.50,-.02,.82,.38,.30,.15,[.86,.88,.92]);roundedBox(v,0,-.31,.13,.78,.035,.025,.015,[.68,.72,.79]);for(const x of [-.25,.25]){roundedBox(v,x,.08,0,.19,.24,.17,.085,[.91,.93,.96]);roundedBox(v,x,-.10,.015,.075,.28,.075,.035,[.84,.87,.91]);disc(v,x,.12,.09,.055,[.20,.24,.30]);disc(v,x,.12,.105,.025,[.55,.61,.69])}disc(v,0,-.48,.14,.025,[.18,.22,.28])}
  else{for(const x of [-.34,.34]){disc(v,x,-.12,0,.20,[.13,.16,.21]);disc(v,x,-.12,.08,.13,[.23,.27,.33]);box(v,x,.08,0,.11,.42,.12,[.16,.19,.24])}box(v,0,.34,0,.72,.12,.13,[.18,.21,.27])}
  if(wear)box(v,0,-.48,.17,.38,.018,.012,[.65,.66,.68]);
  if(defects.includes("audio"))disc(v,.34,-.12,.22,.09,[.9,.12,.1]);
@@ -86,7 +86,8 @@ if(/xbox_controller|controller/.test(nonPhone)){
 }
 if(/powerbank|t7|ssd/.test(nonPhone)){
  const slim=nonPhone.includes("t7");
- roundedBox(v,0,0,0,slim?1.15:.78,slim?.68:1.28,slim?.13:.22,slim?.07:.09,slim?[.22,.25,.29]:[.20,.23,.27]);
+ roundedBox(v,0,0,0,slim?1.15:.82,slim?.68:1.34,slim?.13:.24,slim?.07:.11,slim?[.25,.28,.32]:[.19,.23,.29]);
+ if(!slim){roundedBox(v,0,.28,.125,.40,.22,.018,.045,[.035,.07,.10]);box(v,-.10,.28,.138,.12,.012,.008,[.38,.83,.88]);box(v,.10,.28,.138,.12,.012,.008,[.38,.83,.88]);for(let k=0;k<4;k++)disc(v,-.12+k*.08,-.10,.125,.018,[.20,.82,.62]);roundedBox(v,0,-.63,.02,.34,.075,.10,.025,[.055,.07,.09]);roundedBox(v,.28,-.63,.02,.14,.075,.10,.025,[.055,.07,.09])}else{roundedBox(v,0,-.27,.075,.42,.20,.025,.055,[.035,.07,.10]);for(let k=0;k<3;k++)disc(v,-.10+k*.10,.0,.10,.016,[.42,.82,.68])}
  if(wear)box(v,-.12,.18,.12,.32,.018,.008,[.62,.64,.67]);
  if(defects.includes("battery"))box(v,0,-.18,.12,.32,.24,.018,[.9,.18,.12]);
  if(defects.includes("charging"))box(v,0,slim?-.27:-.64,.12,.16,.035,.025,[.9,.18,.12]);
