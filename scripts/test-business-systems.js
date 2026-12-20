@@ -442,6 +442,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket") && market.includes("Международный рынок временно отложен"));
   const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
   pass("phone catalogue expanded to 172 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\{name:/g)||[]).length===172);
+pass("Samsung Galaxy S23 Ultra is listed as a real model, not a replica", appIndex.includes('name:"Samsung Galaxy S23 Ultra",') && !appIndex.includes('name:"Samsung Galaxy S23 Ultra (реплика)"'));
   pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
     appIndex.includes('id="tab-market"'));
   pass("international market entry is hidden while its code is retained", !appIndex.includes("Международный рынок</button>") && appIndex.includes('id="tab-market" hidden'));
