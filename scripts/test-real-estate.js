@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 const catalogStart = html.indexOf("const PROPERTY_CATALOG=[");
-const catalogEnd = html.indexOf("\\n];", catalogStart);
+const catalogEnd = html.indexOf("\n];", catalogStart);
 assert.ok(catalogStart >= 0 && catalogEnd > catalogStart, "Property catalog not found");
 const catalog = html.slice(catalogStart, catalogEnd);
 const keys = [...catalog.matchAll(/key:"([^"]+)"/g)].map(m => m[1]);
@@ -20,8 +20,8 @@ assert.ok(html.includes('document.addEventListener("visibilitychange"'), "Backgr
 assert.ok(html.includes('window.addEventListener("pagehide"'), "Closing the app must checkpoint rental time");
 console.log("PASS rental intervals, migration and lifecycle handling");
 
-const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(m => !/\\bsrc\\s*=/.test(m[1]) && m[2].trim());
+const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(m => !/\bsrc\s*=/.test(m[1]) && m[2].trim());
 for (let i = 0; i < scripts.length; i++) {
   try { new Function(scripts[i][2]); }
   catch (error) { throw new Error("Inline script " + (i + 1) + " syntax error: " + error.message); }
