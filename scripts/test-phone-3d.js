@@ -53,6 +53,7 @@ const duoProfile = profileFor("iPhone Duo");
 assert.ok(/height:117\.8/.test(duoProfile) && /width:164\.6/.test(duoProfile) && /thickness:5\.2/.test(duoProfile), "iPhone Duo open dimensions must match Apple's specifications");
 assert.ok(/closedWidth:84\.1/.test(duoProfile) && /closedHeight:117\.8/.test(duoProfile) && /closedThickness:11\.3/.test(duoProfile), "iPhone Duo folded dimensions must match Apple's specifications");
 assert.ok(/innerDisplay:7\.6/.test(duoProfile) && /outerDisplay:5\.4/.test(duoProfile) && /cameraCount:2/.test(duoProfile), "iPhone Duo displays and dual camera profile must be present");
+assert.ok(/innerCamera:"under-display"/.test(duoProfile) && /outerCamera:"center-stage"/.test(duoProfile), "iPhone Duo must use under-display inner camera and outer Center Stage camera");
 assert.ok(/cameraLayout:"iphone-16-vertical-dual"/.test(profileFor("iPhone 16")), "iPhone 16 must use its official vertical camera layout");
 assert.ok(/cameraLayout:"iphone-17-vertical-dual"/.test(profileFor("iPhone 17")), "iPhone 17 must use its official vertical camera layout");
 assert.ok(/cameraLayout:"iphone-16e-single"/.test(profileFor("iPhone 16e")) && /screenLayout:"notch"/.test(profileFor("iPhone 16e")), "iPhone 16e must use its single rear camera and notch");
@@ -79,7 +80,7 @@ assert.deepEqual(unhandledScreens, [], "every assigned front display layout must
 pass("171 unique catalogue models", catalog.length === 171);
 pass("171 exact individual 3D profiles", missingProfiles.length === 0);
 pass("all 171 profiles define dimensions, camera count, layout, frame and corner details", incompleteProfiles.length === 0);
-pass("iPhone Duo dimensions, displays and dual camera match Apple specs", /closedWidth:84\.1/.test(duoProfile) && /innerDisplay:7\.6/.test(duoProfile));
+pass("iPhone Duo dimensions, displays and cameras match Apple specs", /closedWidth:84\.1/.test(duoProfile) && /innerDisplay:7\.6/.test(duoProfile) && /innerCamera:"under-display"/.test(duoProfile));
 pass("iPhone 16 and iPhone 17 use their official vertical dual-camera layout", /iphone-16-vertical-dual/.test(profileFor("iPhone 16")) && /iphone-17-vertical-dual/.test(profileFor("iPhone 17")));
 pass("iPhone 16e uses a single camera and notch", /iphone-16e-single/.test(profileFor("iPhone 16e")) && /screenLayout:"notch"/.test(profileFor("iPhone 16e")));
 pass("all 171 models have valid physical dimensions and geometry scales", invalidDimensions.length === 0);
