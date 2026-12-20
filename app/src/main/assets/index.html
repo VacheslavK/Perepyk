@@ -946,7 +946,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 </div>
 <div class="home-pages" id="home-pages" aria-label="Страницы рабочего стола"></div>
 </div>
-<div class="app" id="app-perekupapp"><div class="app-header">Перекуп<span class="money" id="money1">0 ₽</span></div>
+<div class="app" id="app-perekupapp"><div class="app-header">Перекуп</div>
 <div class="content">
 <div class="tab-page active" id="tab-shop">
 <div class="dialog-box">151 модель телефона. Объявления под твой кошелёк — торгуйся, проверяй и зарабатывай.</div>
@@ -993,7 +993,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 </div>
 <div class="setting-row"><div class="title">Сброс</div><button class="btn red" style="margin:0;width:100%" onclick="openResetConfirm()">Сбросить прогресс</button></div>
 </div></div>
-<div class="app" id="app-workshopapp"><div class="app-header">Мастерская<span class="money" id="money2">0 ₽</span></div>
+<div class="app" id="app-workshopapp"><div class="app-header">Мастерская</div>
 <div class="content">
 <div class="dialog-box">Починка девайсов. Автоматически ставит состояние «Хорошее». Стоимость — 40% от прироста рыночной цены.</div>
 <div id="workshop-list"></div>
@@ -1022,7 +1022,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 </div>
 </div></div>
 <div class="app" id="app-casinoapp">
-  <div class="app-header">Казино<span class="money" id="casino-money">0 ₽</span></div>
+  <div class="app-header">Казино</div>
   <div class="casino-tabs">
     <button class="active" id="ct-btn-bonanza" onclick="switchCasinoTab('bonanza')">🍬 Бонанза</button>
     <button id="ct-btn-aviator" onclick="switchCasinoTab('aviator')">✈️ Aviator</button>
@@ -1373,7 +1373,7 @@ function pickNpc(list,recent){
 const REPAIR_TIME={2:30000,3:60000,4:45000};
 const REPAIR_COST_SHARE=0.4;
 let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="shop",inspectResume=null,nextPhoneId=1,priceModalPhoneId=null,autoUpdateTimer=null,autoUpdateAt=0;
-window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true}};
+window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true},credit(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money+value>Number.MAX_SAFE_INTEGER)return false;money=Math.round((money+value)*100)/100;saveGame();render();return true}};
 
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
 let market={label:"Обычный спрос",factor:1,updatedAt:0};
@@ -2150,7 +2150,8 @@ if(repairableCount>0){wb.textContent=repairableCount;wb.style.display="flex";}el
 }
 function updateRestockBtn(){const cost=Math.floor(money*0.30),btn=document.getElementById("restock-btn");if(!btn)return;if(cost<10){btn.textContent="Мало денег";btn.disabled=true}else{btn.textContent=`Обновить (${fmt(cost)})`;btn.disabled=false}}
 function redraw(){
-document.getElementById("money1").textContent=fmt(money);
+const m1=document.getElementById("money1");
+if(m1)m1.textContent=fmt(money);
 const m2=document.getElementById("money2");
 if(m2)m2.textContent=fmt(money);
 const m3=document.getElementById("casino-money");

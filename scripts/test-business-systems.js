@@ -446,7 +446,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     appIndex.includes("Международный рынок"));
 }
 
-// Starting funds are exactly 50,000 RUB and business opening requires a 1,000,000 RUB transfer.
+// Starting funds are 10,000,000 RUB; opening business consumes 1,000,000 RUB without funding the company.
 {
   const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
   const biz = fs.readFileSync(businessPath, "utf8");
@@ -458,7 +458,8 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
     biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
     biz.includes("Открыть за 1.000.000 ₽") &&
-    biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
+    biz.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') &&
+    !biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
 }
 // All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
 {
@@ -476,3 +477,13 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     app.includes('body[data-theme="' + theme + '"] .app-icon .icon')));
 }
 console.log("Business simulation tests: 37 passed.");
+
+// Bank and international markets must be usable before opening a business.
+pass("bank and market accessible without business", source.includes('const publicScreen=targetScreen==="bank"||targetScreen==="markets"') && source.includes('if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}'));
+pass("opening fee is spent and never transferred into company account", source.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') && !source.includes('state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST'));
+pass("personal bank RUB mirrors player wallet", source.includes('function syncPersonalWalletBalance()') && source.includes('state.accounts.RUB=balance'));
+pass("market purchases use player wallet before business is opened", source.includes('useCompanyAccount=state.businessOpeningPaid===true') && source.includes('window.PerepykPlayerWallet?.charge?.(price)'));
+
+const walletUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+pass("player balance is not duplicated in purchase, workshop, or casino headers", walletUi.includes('<div class="app-header">Перекуп</div>') && walletUi.includes('<div class="app-header">Мастерская</div>') && walletUi.includes('<div class="app-header">Казино</div>'));
+pass("wallet supports bank credits", walletUi.includes('credit(amount){const value=Number(amount)') && walletUi.includes('money=Math.round((money+value)*100)/100'));
