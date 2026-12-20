@@ -229,4 +229,86 @@ pass("catalog and competitor references", true);
     state.marketEvents[0].choice === "advertise" && multiplier > 1.3);
 }
 
-console.log("Business simulation smoke tests: 12 passed.");
+// Property upkeep charges the correct currency and flags arrears without seizing assets.
+{
+  const state = {
+    properties: [{ id: "shop", name: "Shop", type: "store", status: "open", currency: "RUB",
+      monthlyUpkeep: 1200, arrears: 0, nextUpkeepAt: now - day }],
+    companyAccounts: { RUB: 5000 }, ledger: []
+  };
+  runFunction("processPropertyCosts",
+    ["state", "employeeDepartmentFactor", "save", "screen", "render", "nextRecordId", "now"],
+    [state, () => 0, () => {}, "properties", () => {}, () => 1, now],
+    "processPropertyCosts(now);");
+  pass("property upkeep payment", state.companyAccounts.RUB === 3800 &&
+    state.properties[0].status === "open" && state.ledger[0].amount === -1200);
+}
+{
+  const state = {
+    properties: [{ id: "warehouse", type: "warehouse", status: "open", currency: "EUR",
+      monthlyUpkeep: 900, arrears: 0, nextUpkeepAt: now - day }],
+    companyAccounts: { EUR: 100 }, ledger: []
+  };
+  runFunction("processPropertyCosts",
+    ["state", "employeeDepartmentFactor", "save", "screen", "render", "nextRecordId", "now"],
+    [state, () => 0, () => {}, "properties", () => {}, () => 1, now],
+    "processPropertyCosts(now);");
+  pass("property insufficient funds protection", state.companyAccounts.EUR === 100 &&
+    state.properties[0].status === "payment_due" && state.properties[0].dueAmount === 900);
+}
+{
+  const state = {
+    properties: [{ id: "shop", type: "store", status: "payment_due", dueAmount: 900,
+      arrears: 200, nextUpkeepAt: now - day }]
+  };
+  runFunction("closePropertyForCosts",
+    ["state", "save", "render", "toast", "Date"],
+    [state, () => {}, () => {}, () => {}, Date],
+    "closePropertyForCosts('shop');");
+  pass("property closure preserves arrears", state.properties[0].status === "closed" &&
+    state.properties[0].arrears === 1100 && state.properties[0].dueAmount === 0);
+}
+
+// Payroll records salary debt without allowing a negative company balance.
+{
+  const state = {
+    employees: [{ id: 1, name: "Test", status: "active", salary: 2000, arrears: 0,
+      nextSalaryAt: now - day, motivation: 70, fatigue: 20, experience: 0, skill: 35 }],
+    companyAccounts: { RUB: 500 }, ledger: []
+  };
+  runFunction("processEmployeePayroll",
+    ["state", "save", "screen", "render", "now"],
+    [state, () => {}, "company", () => {}, now],
+    "processEmployeePayroll(now);");
+  pass("payroll debt protection", state.companyAccounts.RUB === 500 &&
+    state.employees[0].status === "salary_due" && state.employees[0].arrears === 2000 &&
+    state.employees[0].motivation === 62);
+}
+{
+  const state = {
+    employees: [{ id: 2, name: "Test", status: "active", salary: 1000, arrears: 0,
+      nextSalaryAt: now - day, motivation: 70, fatigue: 20, experience: 2, skill: 35 }],
+    companyAccounts: { RUB: 5000 }, ledger: []
+  };
+  runFunction("processEmployeePayroll",
+    ["state", "save", "screen", "render", "now"],
+    [state, () => {}, "company", () => {}, now],
+    "processEmployeePayroll(now);");
+  pass("payroll payment and employee progression", state.companyAccounts.RUB === 4000 &&
+    state.employees[0].status === "active" && state.employees[0].experience === 3 &&
+    state.employees[0].skill === 36 && state.ledger[0].amount === -1000);
+}
+{
+  const state = {
+    employees: [{ id: 3, status: "active", schedule: "part", fatigue: 50, motivation: 70,
+      nextWorkdayAt: now - day }]
+  };
+  runFunction("processEmployeeWorkday",
+    ["state", "save", "screen", "render", "now"],
+    [state, () => {}, "company", () => {}, now],
+    "processEmployeeWorkday(now);");
+  pass("part-time employee recovery", state.employees[0].fatigue === 42 &&
+    state.employees[0].nextWorkdayAt > now);
+}
+
+console.log("Business simulation tests: 18 passed.");
