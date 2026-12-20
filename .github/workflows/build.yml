@@ -35,6 +35,8 @@ jobs:
         run: node --check app/src/main/assets/business-mode.js
       - name: Validate offline 3D viewer JavaScript
         run: node --check app/src/main/assets/business-3d.js
+      - name: Test keypad and foldable phone 3D geometry
+        run: node scripts/test-phone-3d.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
       - name: Test business simulation systems
