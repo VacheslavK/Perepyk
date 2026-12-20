@@ -703,5 +703,6 @@ function each(id,fn){for(const v of viewers)if(v.id===id)fn(v)}
 function reset(id){each(id,v=>v.reset())}
 function setView(id,view){each(id,v=>v.view(view))}
 function toggleWear(id){let result=false;each(id,v=>{result=v.toggleWear()});return result}
+if(window.__PEREPYK_TEST__===true)window.__PEREPYK_TEST_BUILD__=build;
 window.Perepyk3D={mount,reset,setView,toggleWear};
 })();
