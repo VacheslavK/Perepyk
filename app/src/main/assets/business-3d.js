@@ -291,23 +291,23 @@ function buildKeypadPhone(name,wear,defects,profile){
  return new Float32Array(v)
 }
 function buildFoldablePhone(name,wear,defects,profile){
- const v=[],n=name.toLowerCase(),duo=profile?.cameraLayout==="iphone-duo"||/iphone[\s_-]*duo/.test(n),flip=profile?.cameraLayout==="samsung-flip-dual"||profile?.cameraLayout==="motorola-razr-cover"||/z[\s_-]*flip|razr/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,half=flip?h/2-.012:w/2-.012;
- const body=duo?[.48,.50,.54]:[.30,.33,.38],frame=duo?[.68,.70,.74]:[.58,.61,.66],glass=[.025,.035,.05],rear=duo?[.24,.26,.29]:[.16,.19,.23];
+ const v=[],n=name.toLowerCase(),duo=profile?.cameraLayout==="iphone-duo"||/iphone[\s_-]*duo/.test(n),pixelFold=profile?.cameraLayout==="pixel-fold-camera-bar"||/pixel fold/.test(n),samsungFold=profile?.cameraLayout==="samsung-fold-triple"||/z[ _-]*fold/.test(n),razr=profile?.cameraLayout==="motorola-razr-cover"||/razr/.test(n),flip=profile?.cameraLayout==="samsung-flip-dual"||razr||/z[ _-]*flip/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,corner=profile?.cornerRadius||.075,frame=profile?.frameMaterial==="titanium"?[.72,.74,.78]:[.58,.61,.66],body=duo?[.48,.50,.54]:[.30,.33,.38],glass=[.025,.035,.05],rear=duo?[.24,.26,.29]:[.16,.19,.23];
  if(flip){
-  for(const sign of [-1,1])roundedBox(v,0,sign*h*.25,sign*t*.05,w,h/2-.012,t,.065,body);
-  roundedBox(v,0,0,0,w*.96,.045,t*.92,.018,[.18,.20,.23]);
+  for(const sign of [-1,1])roundedBox(v,0,sign*h*.25,0,w,h/2-.012,t,corner,body);
+  roundedBox(v,0,0,0,w*.96,.045,t*1.12,.018,frame);
   roundedBox(v,0,h*.25,t*.57,w*.88,h*.34,.012,.045,glass);
+  roundedBox(v,0,h*.25,t*.64,w*.84,h*.30,.008,.035,[.025,.04,.06]);
+  roundedBox(v,0,-h*.25,t*.57,w*.88,h*.42,.012,.045,glass);
+  roundedBox(v,0,-h*.25,t*.64,w*.84,h*.38,.008,.035,[.025,.04,.06]);
   roundedBox(v,0,h*.25,-t*.58,w*.88,h*.34,.012,.045,rear);
-  const razr=profile?.cameraLayout==="motorola-razr-cover"||/razr/.test(n),newFlip=/flip[ _-]*[56]/.test(n),coverW=razr?.88:newFlip?.76:.43,coverH=razr?.48:newFlip?.43:.22;
+  roundedBox(v,0,-h*.25,-t*.58,w*.88,h*.42,.012,.045,rear);
+  const newFlip=/flip[ _-]*[56]/.test(n),coverW=razr?.88:newFlip?.76:.43,coverH=razr?.48:newFlip?.43:.22;
   roundedBox(v,0,h*.25,-t*.65,w*coverW,h*coverH,.012,.045,[.015,.025,.04]);
   const lensX=razr?w*.25:w*.29;
   for(const y of [h*.25+.10,h*.25-.08]){disc(v,lensX,y,-t*.67,.055,[.035,.045,.06]);disc(v,lensX,y,-t*.69,.032,[.14,.20,.29]);}
   box(v,0,0,0,w*.72,.055,t*1.12,frame);
-  roundedBox(v,0,-h*.25,t*.57,w*.88,h*.42,.012,.045,glass);
-  roundedBox(v,0,-h*.25,-t*.58,w*.88,h*.42,.012,.045,rear);
-  roundedBox(v,0,-h*.25,t*.64,w*.84,h*.38,.009,.035,[.035,.06,.09]);
  }else{
-  for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,.055,body);
+  for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,corner,body);
   roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
   roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
   roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
@@ -317,27 +317,16 @@ function buildFoldablePhone(name,wear,defects,profile){
    for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
    disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
    roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
-  }else{
-  for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,.055,body);
-  roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
-  roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
-  roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
-  roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
-  if(duo){
-   roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
-   for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
-   disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
-   roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
-  }else if(profile?.cameraLayout==="pixel-fold-camera-bar"||/pixel fold/.test(n)){
+  }else if(pixelFold){
    roundedBox(v,0,h*.36,-t*.65,w*.70,.30,.045,.11,[.20,.23,.27]);
    for(let i=0;i<3;i++){disc(v,-w*.22+i*w*.22,h*.36,-t*.70,.065,[.025,.035,.05]);disc(v,-w*.22+i*w*.22,h*.36,-t*.72,.042,[.12,.18,.26]);}
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
-  }else if(profile?.cameraLayout==="samsung-fold-triple"||/z[ _-]*fold/.test(n)){
+  }else if(samsungFold){
    for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }
  }
- for(const x of [-w*.5,w*.5])box(v,x,0,0,.018,h*.88,t*.72,frame);
+ if(!flip)box(v,0,0,0,.035,h*.92,t*1.08,frame);
  if(wear)box(v,.12,.18,t*.72,.30,.012,.008,[.76,.78,.81],-.25);
  if(defects.includes("display"))box(v,.08,.04,t*.73,.42,.012,.008,[.9,.18,.12]);
  if(defects.includes("camera"))disc(v,-w*.31,h*.34,-t*.74,.09,[.9,.18,.12]);
