@@ -42,6 +42,10 @@ assert.ok(competitorIds.length > 0, "Competitor seed catalog is empty");
 assert.deepEqual(competitorIds.filter(id => !catalogIds.includes(id)), [], "Competitor references missing catalog products");
 pass("catalog and competitor references", true);
 
+// 3D inspection controls must not claim every product has phone cameras.
+const marketRender = extractFunction("renderMarketProduct", "function buyMarketProduct");
+pass("category-specific 3D inspection labels", marketRender.includes("Чашки и оголовье") && marketRender.includes("Дисплей и порты") && marketRender.includes("Корпус и камеры") && !marketRender.includes("индивидуальной компоновкой камер"));
+
 // Market prices catch up missed days, respond to category events, and stay bounded.
 {
   const state = {
