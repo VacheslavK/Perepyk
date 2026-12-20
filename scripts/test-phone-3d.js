@@ -1,45 +1,72 @@
 const assert = require("assert");
 const fs = require("fs");
 const source = fs.readFileSync("app/src/main/assets/business-3d.js", "utf8");
-function pass(label, condition) { assert.ok(condition, label); console.log("PASS " + label); }
+const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
+function pass(label, condition) {
+  assert.ok(condition, label);
+  console.log("PASS " + label);
+}
 const checks = [
   ["dedicated keypad geometry", "function buildKeypadPhone("],
   ["dedicated foldable geometry", "function buildFoldablePhone("],
   ["Nokia 3310 keypad variant", "3310|nokia.?3310"],
   ["rugged phone geometry", "tank=/bq.?2432|tank/.test(n)"],
-  ["Fold and Flip name normalization", "z[\\s_-]*fold|z[\\s_-]*flip"],
-  ["foldable models routed to split geometry", "if(isFoldable)return buildFoldablePhone"],
-  ["iPhone Duo has Apple dimensional profile", "width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:\"iphone-duo\""],
-  ["iPhone Duo has its own rear camera and cover display geometry", "if(duo){"],
-  ["button phones routed to keypad geometry", "return buildKeypadPhone(nonPhone,wear,defects,profile)"]
+  ["Fold and Flip name normalization", "z[\\\\s_-]*fold|z[\\\\s_-]*flip"],
+  ["iPhone Duo uses Apple's foldable profile", 'screenLayout==="fold"'],
+  ["Flip phones use the outer cover display", 'screenLayout==="fold-cover"'],
+  ["foldables use individual inner-screen layouts", 'screenLayout==="fold-inner"'],
+  ["model-specific camera bump scaling", "cameraBumpScale=profile?.cameraBumpScale||1"],
+  ["model-specific corner radii", "corner=profile?.cornerRadius"],
+  ["model-specific frame materials", 'profile?.frameMaterial==="titanium"'],
+  ["Apple camera assemblies", 'layout==="iphone-17-pro-plateau"'],
+  ["Samsung camera assemblies", 'layout==="samsung-ultra-floating"'],
+  ["Pixel camera bars", 'layout==="pixel-9-10-pill"'],
+  ["Xiaomi and POCO camera islands", 'layout==="poco-wide-island"'],
+  ["Nothing glyph rear details", 'profile?.cameraLayout==="nothing-glyph-rings"'],
+  ["Sony vertical camera array", 'profile?.cameraLayout==="sony-vertical-triple"'],
+  ["iPhone Duo dual-camera geometry", "if(duo){"]
 ];
-let failed = 0;
-for (const [label, snippet] of checks) {
-  const ok = source.includes(snippet);
-  process.stdout.write((ok ? "PASS " : "FAIL ") + label + "\\n");
-  if (!ok) failed++;
-}
-if (failed) process.exit(1);
+for (const [label, snippet] of checks) pass(label, source.includes(snippet));
 
-const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 const catalogStart = html.indexOf("const MODELS=[");
 const catalogEnd = html.indexOf("\n];", catalogStart);
 assert.ok(catalogStart >= 0 && catalogEnd > catalogStart, "phone catalogue block not found");
 const catalog = [...html.slice(catalogStart, catalogEnd).matchAll(/name:"([^"]+)"/g)].map(m => m[1]);
+assert.equal(catalog.length, 171, "catalogue should contain 171 phone models");
+assert.equal(new Set(catalog).size, 171, "catalogue model names must be unique");
+
 const profileStart = source.indexOf("const MODEL_PROFILES=[");
 const profileEnd = source.indexOf("\n];", profileStart);
 assert.ok(profileStart >= 0 && profileEnd > profileStart, "3D model profile table not found");
-const profilePatterns = [...source.slice(profileStart, profileEnd).matchAll(/match:\/(.*?)\/,/g)].map(m => new RegExp(m[1]));
-const normalized = name => name.toLowerCase().replace(/[_-]+/g, " ");
-const missingProfiles = catalog.filter(name => !profilePatterns.some(pattern => pattern.test(name.toLowerCase()) || pattern.test(normalized(name))));
-assert.equal(catalog.length, 171, "catalogue should contain 171 phone models");
-assert.deepEqual(missingProfiles, [], "every catalogue phone must have its own physical profile");
-pass("all 171 phone models have individual dimension profiles", missingProfiles.length === 0);
-const profileRows = [...source.slice(profileStart, profileEnd).matchAll(/\{match:\/\^(.*?)\$\/,([^}]+)\}/g)].map(m => ({ pattern: new RegExp("^" + m[1] + "$"), fields: m[2] }));
-const missingCameraCounts = catalog.filter(name => !profileRows.some(row => row.pattern.test(name.toLowerCase()) && /cameraCount:\d+/.test(row.fields)));
-assert.deepEqual(missingCameraCounts, [], "every catalogue phone must have an individual rear-camera count");
-pass("all 171 phone models have individual rear-camera counts", missingCameraCounts.length === 0);
-pass("rear camera count drives model geometry", source.includes("cameraCount=Math.max(1,Math.min(5,profile?.cameraCount"));
-pass("keypad phones use their own dimensions", source.includes("function buildKeypadPhone(name,wear,defects,profile)"));
-pass("brand-specific rear camera layouts exist", ["isHonor","isHuawei","isOppo","isVivo","isAsus","isRealme","isTecno"].every(x => source.includes(x)));
-pass("iPhone Duo has an Apple-specific dimensional profile", source.includes('width:164.6,height:117.8,thickness:5.2'));
+const profileRows = [...source.slice(profileStart, profileEnd).matchAll(/\{match:\/\^(.*?)\$\/,([^}]+)\}/g)].map(m => ({
+  pattern: new RegExp("^" + m[1] + "$"),
+  fields: m[2]
+}));
+const activeProfiles = catalog.map(name => profileRows.filter(row => row.pattern.test(name.toLowerCase())).at(-1));
+const missingProfiles = catalog.filter((name, i) => !activeProfiles[i]);
+assert.deepEqual(missingProfiles, [], "every catalogue phone must have an exact individual profile");
+const requiredFields = ["height", "width", "thickness", "cameraCount", "cameraLayout", "screenLayout", "cornerRadius", "cameraBumpScale", "frameMaterial"];
+const incompleteProfiles = catalog.filter((name, i) => !requiredFields.every(field => new RegExp(field + ":").test(activeProfiles[i].fields)));
+assert.deepEqual(incompleteProfiles, [], "every model profile must define physical and visual details");
+const invalidDimensions = catalog.filter((name, i) => {
+  const fields = activeProfiles[i].fields;
+  const get = key => Number((fields.match(new RegExp(key + ":(\\\\d+(?:\\\\.\\\\d+)?)")) || [])[1]);
+  return !(get("height") > 0 && get("width") > 0 && get("thickness") > 0 && get("cornerRadius") > 0 && get("cameraBumpScale") > 0);
+});
+assert.deepEqual(invalidDimensions, [], "all model dimensions and geometry scales must be positive");
+const invalidCameraCounts = catalog.filter((name, i) => {
+  const value = Number((activeProfiles[i].fields.match(/cameraCount:(\\d+)/) || [])[1]);
+  return !Number.isInteger(value) || value < 0 || value > 5;
+});
+assert.deepEqual(invalidCameraCounts, [], "each model must have a valid individual rear camera count");
+const layouts = new Set(activeProfiles.map(row => (row.fields.match(/cameraLayout:"([^"]+)"/) || [])[1]));
+assert.ok(layouts.size >= 40, "model-specific camera layout coverage is too low");
+const screens = new Set(activeProfiles.map(row => (row.fields.match(/screenLayout:"([^"]+)"/) || [])[1]));
+assert.ok(screens.size >= 8, "model-specific front display layout coverage is too low");
+pass("171 unique catalogue models", catalog.length === 171);
+pass("171 exact individual 3D profiles", missingProfiles.length === 0);
+pass("all 171 profiles define dimensions, camera count, layout, frame and corner details", incompleteProfiles.length === 0);
+pass("all 171 models have valid physical dimensions and geometry scales", invalidDimensions.length === 0);
+pass("all 171 models have a valid rear camera count", invalidCameraCounts.length === 0);
+pass("camera layout variants cover 40+ distinct design families", layouts.size >= 40);
+pass("front display layouts cover 8+ screen designs", screens.size >= 8);
