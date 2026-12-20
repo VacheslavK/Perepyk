@@ -326,7 +326,6 @@ function buildFoldablePhone(name,wear,defects,profile){
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }
  }
- if(!flip)box(v,0,0,0,.035,h*.92,t*1.08,frame);
  if(wear)box(v,.12,.18,t*.72,.30,.012,.008,[.76,.78,.81],-.25);
  if(defects.includes("display"))box(v,.08,.04,t*.73,.42,.012,.008,[.9,.18,.12]);
  if(defects.includes("camera"))disc(v,-w*.31,h*.34,-t*.74,.09,[.9,.18,.12]);
