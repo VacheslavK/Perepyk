@@ -13,6 +13,23 @@ function box(v,cx,cy,cz,sx,sy,sz,col,angle){const x=sx/2,y=sy/2,z=sz/2,pts=[[-x,
 function roundedBox(v,cx,cy,cz,sx,sy,sz,r,col){const h=[sx/2,sy/2,sz/2],rad=Math.min(r,h[0]*.9,h[1]*.9,h[2]*.9),faces=[(u,w)=>[u*h[0],w*h[1],h[2]],(u,w)=>[u*h[0],w*h[1],-h[2]],(u,w)=>[-h[0],u*h[1],w*h[2]],(u,w)=>[h[0],u*h[1],w*h[2]],(u,w)=>[u*h[0],h[1],w*h[2]],(u,w)=>[u*h[0],-h[1],w*h[2]]],steps=7,point=(p)=>{const q=p.map((n,i)=>Math.max(-h[i]+rad,Math.min(h[i]-rad,n))),d=[p[0]-q[0],p[1]-q[1],p[2]-q[2]],len=Math.hypot(...d)||1;return q.map((n,i)=>n+d[i]*rad/len)};for(const face of faces)for(let y=0;y<steps;y++)for(let x=0;x<steps;x++){const u0=x/steps*2-1,u1=(x+1)/steps*2-1,w0=y/steps*2-1,w1=(y+1)/steps*2-1,pts=[point(face(u0,w0)),point(face(u1,w0)),point(face(u1,w1)),point(face(u0,w1))];for(const k of [0,1,2,0,2,3]){const p=pts[k];v.push(cx+p[0],cy+p[1],cz+p[2],col[0],col[1],col[2])}}}
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function scaleGeometry(v,factor){for(let i=0;i<v.length;i+=6){v[i]*=factor;v[i+1]*=factor;v[i+2]*=factor}return new Float32Array(v)}
+function fitCameraGeometry(v,start,end,w,h,name){
+ if(end<=start)return null;
+ const margin=Math.min(.025,w*.025,h*.025);
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(let i=start;i<end;i+=6){minX=Math.min(minX,v[i]);maxX=Math.max(maxX,v[i]);minY=Math.min(minY,v[i+1]);maxY=Math.max(maxY,v[i+1])}
+ const scale=Math.min(1,(w-2*margin)/Math.max(.0001,maxX-minX),(h-2*margin)/Math.max(.0001,maxY-minY)),cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ for(let i=start;i<end;i+=6){v[i]=cx+(v[i]-cx)*scale;v[i+1]=cy+(v[i+1]-cy)*scale}
+ const sx0=cx+(minX-cx)*scale,sx1=cx+(maxX-cx)*scale,sy0=cy+(minY-cy)*scale,sy1=cy+(maxY-cy)*scale;
+ const dx=sx0 < -w/2+margin ? -w/2+margin-sx0 : sx1 > w/2-margin ? w/2-margin-sx1 : 0;
+ const dy=sy0 < -h/2+margin ? -h/2+margin-sy0 : sy1 > h/2-margin ? h/2-margin-sy1 : 0;
+ for(let i=start;i<end;i+=6){v[i]+=dx;v[i+1]+=dy}
+ const bounds={minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity};
+ for(let i=start;i<end;i+=6){bounds.minX=Math.min(bounds.minX,v[i]);bounds.maxX=Math.max(bounds.maxX,v[i]);bounds.minY=Math.min(bounds.minY,v[i+1]);bounds.maxY=Math.max(bounds.maxY,v[i+1])}
+ if(window.__PEREPYK_TEST__===true)window.__PEREPYK_TEST_CAMERA_BOUNDS__={name,bounds,bodyWidth:w,bodyHeight:h};
+ return bounds;
+}
+
 const MODEL_PROFILES=[
  {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo",closedWidth:84.1,closedHeight:117.8,closedThickness:11.3,innerDisplay:7.6,outerDisplay:5.4,innerCamera:"under-display",outerCamera:"center-stage"},
  {match:/iphone 17 pro max/,width:78.0,height:163.4,thickness:8.75,cameraScale:1.10},
@@ -256,13 +273,14 @@ function buildKeypadPhone(name,wear,defects,profile){
  if(samsung){roundedBox(v,0,-height*.42,thick*.67,width*.56,.07,.025,.02,[.16,.18,.20]);}
  if(tank){for(const x of [-width*.39,width*.39])for(const y of [-.2,.1,.38])box(v,x,y,0,.035,.16,.09,[.38,.40,.42]);}
  roundedBox(v,0,-height*.49,0,width*.18,.018,thick*.55,.008,[.55,.57,.60]);
- const cameraCount=profile?.cameraCount||0;
+ const cameraGeometryStart=v.length,cameraCount=profile?.cameraCount||0;
  if(cameraCount>0){
   disc(v,-width*.30,height*.34,-thick*.58,.09,[.035,.045,.055]);
   disc(v,-width*.30,height*.34,-thick*.64,.055,[.12,.18,.25]);
   if(cameraCount>1)disc(v,-width*.12,height*.34,-thick*.64,.035,[.78,.80,.72]);
  }
  if(tank){for(const x of [-width*.18,width*.18])disc(v,x,height*.49,0,.045,[.92,.88,.68]);}
+ fitCameraGeometry(v,cameraGeometryStart,v.length,width,height,name);
  if(wear)box(v,-width*.20,height*.30,thick*.79,width*.30,.012,.008,[.78,.80,.82],-.2);
  if(defects.includes("display"))box(v,.08,screenY,thick*.81,width*.30,.012,.008,[.9,.18,.12]);
  if(defects.includes("buttons"))box(v,width*.50,-.05,0,.035,.20,.08,[.9,.18,.12]);
@@ -286,8 +304,10 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,-h*.25,-t*.58,w*.88,h*.42,.012,.045,rear);
   const newFlip=/flip[ _-]*[56]/.test(n),coverW=razr?.88:newFlip?.76:.43,coverH=razr?.48:newFlip?.43:.22;
   roundedBox(v,0,h*.25,-t*.65,w*coverW,h*coverH,.012,.045,[.015,.025,.04]);
+  const foldCameraStart=v.length;
   const lensX=razr?w*.25:w*.29;
   for(const y of [h*.25+.10,h*.25-.08]){disc(v,lensX,y,-t*.67,.055,[.035,.045,.06]);disc(v,lensX,y,-t*.69,.032,[.14,.20,.29]);}
+  fitCameraGeometry(v,foldCameraStart,v.length,w,h,name);
   box(v,0,0,0,w*.72,.055,t*1.12,frame);
  }else{
   for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,corner,body);
@@ -295,6 +315,7 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
   roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
   roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
+  const foldCameraStart=v.length;
   if(duo){
    roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
    for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
@@ -309,6 +330,7 @@ function buildFoldablePhone(name,wear,defects,profile){
    for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }
+  fitCameraGeometry(v,foldCameraStart,v.length,w,h,name);
  }
  if(wear)box(v,.12,.18,t*.72,.30,.012,.008,[.76,.78,.81],-.25);
  if(defects.includes("display"))box(v,.08,.04,t*.73,.42,.012,.008,[.9,.18,.12]);
@@ -614,25 +636,7 @@ if(isAppleBrand){
  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.22-i*.15,.085*cameraScale);
  disc(v,-w*.08,cameraY+.22,rearZ-.035,.03,[.82,.83,.76]);
 }
-const cameraGeometryEnd=v.length;
-const cameraMargin=Math.min(.025,w*.025,h*.025);
-let cameraMinX=Infinity,cameraMaxX=-Infinity,cameraMinY=Infinity,cameraMaxY=-Infinity;
-for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){cameraMinX=Math.min(cameraMinX,v[i]);cameraMaxX=Math.max(cameraMaxX,v[i]);cameraMinY=Math.min(cameraMinY,v[i+1]);cameraMaxY=Math.max(cameraMaxY,v[i+1])}
-if(cameraGeometryEnd>cameraGeometryStart){
- const cameraScaleToFit=Math.min(1,(w-2*cameraMargin)/Math.max(.0001,cameraMaxX-cameraMinX),(h-2*cameraMargin)/Math.max(.0001,cameraMaxY-cameraMinY));
- const cameraCenterX=(cameraMinX+cameraMaxX)/2,cameraCenterY=(cameraMinY+cameraMaxY)/2;
- for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){v[i]=cameraCenterX+(v[i]-cameraCenterX)*cameraScaleToFit;v[i+1]=cameraCenterY+(v[i+1]-cameraCenterY)*cameraScaleToFit}
- const fittedMinX=cameraCenterX+(cameraMinX-cameraCenterX)*cameraScaleToFit,fittedMaxX=cameraCenterX+(cameraMaxX-cameraCenterX)*cameraScaleToFit;
- const fittedMinY=cameraCenterY+(cameraMinY-cameraCenterY)*cameraScaleToFit,fittedMaxY=cameraCenterY+(cameraMaxY-cameraCenterY)*cameraScaleToFit;
- const shiftX=fittedMinX < -w/2+cameraMargin ? -w/2+cameraMargin-fittedMinX : fittedMaxX > w/2-cameraMargin ? w/2-cameraMargin-fittedMaxX : 0;
- const shiftY=fittedMinY < -h/2+cameraMargin ? -h/2+cameraMargin-fittedMinY : fittedMaxY > h/2-cameraMargin ? h/2-cameraMargin-fittedMaxY : 0;
- for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){v[i]+=shiftX;v[i+1]+=shiftY}
-}
-if(window.__PEREPYK_TEST__===true){
- const b={minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity};
- for(let i=cameraGeometryStart;i<cameraGeometryEnd;i+=6){const x=v[i],y=v[i+1],z=v[i+2];b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);b.minZ=Math.min(b.minZ,z);b.maxZ=Math.max(b.maxZ,z)}
- window.__PEREPYK_TEST_CAMERA_BOUNDS__={name:id,bounds:b,bodyWidth:w,bodyHeight:h};
-}
+fitCameraGeometry(v,cameraGeometryStart,v.length,w,h,id);
 const left=-w/2-.008,right=w/2+.008;
 if(isAppleBrand){box(v,left,h*.25,0,.022,.28,.055,metal);box(v,left,h*.04,0,.022,.22,.055,metal);box(v,right,h*.20,0,.022,.38,.055,metal)}
 else{box(v,left,h*.30,0,.022,.34,.055,metal);box(v,left,h*.06,0,.022,.26,.055,metal);box(v,right,h*.22,0,.022,.34,.055,metal)}
