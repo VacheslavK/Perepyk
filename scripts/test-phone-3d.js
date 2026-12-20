@@ -1,6 +1,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const source = fs.readFileSync("app/src/main/assets/business-3d.js", "utf8");
+function pass(label, condition) { assert.ok(condition, label); console.log("PASS " + label); }
 const checks = [
   ["dedicated keypad geometry", "function buildKeypadPhone("],
   ["dedicated foldable geometry", "function buildFoldablePhone("],
