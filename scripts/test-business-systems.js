@@ -446,7 +446,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     appIndex.includes("Международный рынок"));
 }
 
-// Starting funds are exactly 50,000 RUB and business opening requires a 1,000,000 RUB transfer.
+// Starting funds are 10,000,000 RUB; opening business consumes 1,000,000 RUB without funding the company.
 {
   const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
   const biz = fs.readFileSync(businessPath, "utf8");
@@ -458,7 +458,8 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
     biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
     biz.includes("Открыть за 1.000.000 ₽") &&
-    biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
+    biz.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') &&
+    !biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
 }
 // All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
 {
