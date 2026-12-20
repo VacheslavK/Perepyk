@@ -205,7 +205,7 @@ body{background:var(--paper);color:var(--ink)}
 .home-clock{margin-top:17vh;color:var(--ink);text-align:left;padding:0 24px}
 .home-clock .time{font-size:clamp(58px,16vw,82px);font-weight:900;letter-spacing:-5px;line-height:1}
 .home-clock .date{color:var(--muted);font-size:13px;text-align:left;margin-top:10px;text-transform:uppercase;letter-spacing:1.2px}
-.apps-grid{margin-top:auto;margin-bottom:8vh;padding:22px 18px;max-width:560px;gap:24px 12px;background:var(--paper2);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.apps-grid{margin-top:auto;margin-bottom:5vh;padding:14px 12px;max-width:560px;gap:13px 8px;background:var(--paper2);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .app-icon .icon{width:62px;height:62px;border-radius:19px;background:#292721!important;box-shadow:0 5px 0 #d6cbb8,0 8px 15px rgba(38,30,20,.12);border:1px solid rgba(0,0,0,.08)}
 .app-icon:nth-child(2) .icon{background:#68734c!important}.app-icon:nth-child(3) .icon{background:#e65d2f!important}.app-icon:nth-child(4) .icon{background:#b98b4a!important}.app-icon:nth-child(5) .icon{background:#7c6255!important}
 .app-icon .label{color:var(--ink);text-shadow:none;font-size:12px;font-weight:800}
@@ -899,6 +899,17 @@ body[data-theme="space"] .game-canvas{border:2px solid #6c9dff;box-shadow:0 0 20
 body[data-theme] #flappy-game .game-over,body[data-theme] #racing-game .game-over{background:color-mix(in srgb,var(--th-head) 92%,transparent);color:var(--th-ink);backdrop-filter:blur(7px)}
 body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .game-over-title{color:var(--th-accent)}
 
+
+/* Smartphone launcher: 4 columns x 5 rows, paged home screens */
+.apps-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;min-height:0;max-height:58vh;overflow:hidden}
+.home-page{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:13px 8px;width:100%;height:100%;}
+.home-page .app-icon{min-width:0;justify-content:center}
+.home-page .app-icon .icon{width:clamp(48px,15vw,62px);height:clamp(48px,15vw,62px);font-size:clamp(24px,7vw,32px)}
+.home-page .app-icon .label{max-width:100%;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-pages{display:flex;justify-content:center;gap:9px;padding:0 0 13px}
+.home-pages button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#b9ad9b;opacity:.65}
+.home-pages button.active{background:var(--orange);opacity:1;transform:scale(1.25)}
+#biz-tabs{display:none!important}
 </style>
 <link rel="stylesheet" href="business-mode.css">\n</head>
 <body class="nav-gesture">
@@ -914,7 +925,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 <div class="app-icon" onclick="openApp('casinoapp')"><div class="icon" style="background:linear-gradient(135deg,#e63946,#f4a261)">🎰</div><div class="label">Казино</div></div>
 <div class="app-icon" onclick="openApp('businessapp')"><div class="icon" style="background:linear-gradient(135deg,#12a878,#176c83)">🏢</div><div class="label">Бизнес</div></div>
 </div>
-<div class="home-dots">● ○ ○</div>
+<div class="home-pages" id="home-pages" aria-label="Страницы рабочего стола"></div>
 </div>
 <div class="app" id="app-perekupapp"><div class="app-header">Перекуп<span class="money" id="money1">0 ₽</span></div>
 <div class="content">
@@ -946,6 +957,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 </div>
 </div>
 <div class="app" id="app-settingsapp"><div class="app-header">Настройки</div><div class="content">
+<div class="setting-row"><div class="title">👤 Аккаунт и облако</div><div style="color:#aaa;font-size:13px;line-height:1.45;margin:6px 0 10px">Вход по почте или через Google, восстановление пароля и синхронизация игрового прогресса.</div><button class="btn green" style="margin:0;width:100%" onclick="openAccountSettings()">Открыть настройки аккаунта</button></div>
 <div class="setting-row"><div class="title">Навигация</div>
 <div class="seg"><button id="nav-gesture-btn" onclick="setNav('gesture')">Полоска (iPhone)</button><button id="nav-buttons-btn" onclick="setNav('buttons')">Кнопки (Android)</button></div>
 </div>
@@ -3398,6 +3410,35 @@ restock(true);
 if(!Storage.hasLS){
 setTimeout(function(){toast("⚠️ localStorage недоступен — прогресс не сохранится между вкладками")},800);
 }
+</script>
+<script>
+/* ===== PHONE HOME SCREEN / PAGINATION ===== */
+(function(){
+ const apps=[
+  {label:"Покупка",icon:"🛒",color:"#2f6fed",id:"perekupapp",tab:"shop"},
+  {label:"Склад",icon:"📦",color:"#68734c",id:"perekupapp",tab:"stock"},
+  {label:"Продажа",icon:"💰",color:"#e65d2f",id:"perekupapp",tab:"sell"},
+  {label:"Настройки",icon:"⚙️",color:"#77777d",id:"settingsapp"},
+  {label:"Игры",icon:"🎮",color:"#9b4bd1",id:"gamesapp"},
+  {label:"Мастерская",icon:"🛠️",color:"#d88719",id:"workshopapp",badge:"workshop-badge"},
+  {label:"Казино",icon:"🎰",color:"#c64b52",id:"casinoapp"},
+  {label:"Бизнес",icon:"🏢",color:"#168b78",id:"businessapp",tab:"overview"},
+  {label:"Рынки",icon:"🌍",color:"#287eae",id:"businessapp",tab:"markets"},
+  {label:"Конкуренты",icon:"🏁",color:"#8c6748",id:"businessapp",tab:"competitors"},
+  {label:"События",icon:"📅",color:"#a45d86",id:"businessapp",tab:"events"},
+  {label:"Банк",icon:"🏦",color:"#477b91",id:"businessapp",tab:"bank"},
+  {label:"Компания",icon:"🏛️",color:"#68734c",id:"businessapp",tab:"company"},
+  {label:"Объекты",icon:"🏭",color:"#9a7440",id:"businessapp",tab:"properties"},
+  {label:"Мастерская бизнеса",icon:"🔧",color:"#bd633d",id:"businessapp",tab:"workshop"},
+  {label:"Производство",icon:"📱",color:"#456d9e",id:"businessapp",tab:"production"}
+ ];
+ const grid=document.querySelector(".apps-grid"),dots=document.getElementById("home-pages");if(!grid||!dots)return;
+ const perPage=20,pages=Math.ceil(apps.length/perPage);let page=0,startX=0,startY=0;
+ function render(){grid.innerHTML="";for(let p=0;p<pages;p++){const panel=document.createElement("div");panel.className="home-page";panel.style.display=p===page?"grid":"none";apps.slice(p*perPage,(p+1)*perPage).forEach(a=>{const el=document.createElement("div");el.className="app-icon";el.setAttribute("role","button");el.tabIndex=0;el.innerHTML='<div class="icon" style="background:'+a.color+'">'+a.icon+(a.badge?'<span class="badge" id="'+a.badge+'" style="display:none">0</span>':"")+'</div><div class="label">'+a.label+'</div>';const launch=()=>openApp(a.id,a.tab);el.addEventListener("click",launch);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();launch()}});panel.appendChild(el)});grid.appendChild(panel)}dots.innerHTML="";for(let p=0;p<pages;p++){const b=document.createElement("button");b.type="button";b.className=p===page?"active":"";b.setAttribute("aria-label","Страница "+(p+1));b.addEventListener("click",()=>{page=p;render()});dots.appendChild(b)}}
+ grid.addEventListener("touchstart",e=>{const t=e.touches[0];startX=t.clientX;startY=t.clientY},{passive:true});grid.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){page=Math.max(0,Math.min(pages-1,page+(dx<0?1:-1)));render()}},{passive:true});
+ window.openAccountSettings=function(){if(window.PerepykCloud?.open)window.PerepykCloud.open();else alert("Модуль аккаунта ещё загружается. Попробуй открыть настройки через мгновение.")};
+ render();
+})();
 </script>
 <script src="business-3d.js"></script>
 <script src="business-mode.js"></script>\n<script src="business-cloud.js"></script>
