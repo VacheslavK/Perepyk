@@ -237,27 +237,38 @@ const MODEL_PROFILES=[
 function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.replace(/[_-]+/g," "),key=simple.replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key)||p.match.test(simple))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
 
-function buildKeypadPhone(name,wear,defects){
- const v=[],n=name.toLowerCase(),classic=/3310|nokia.?3310/.test(n),rugged=/tank|d514|e181|xenium/.test(n),width=classic?.82:rugged?.92:.78,height=classic?1.55:rugged?1.88:1.72,thick=classic?.19:rugged?.25:.16,body=classic?[.10,.28,.62]:rugged?[.16,.19,.22]:[.22,.25,.29],edge=classic?[.16,.36,.72]:rugged?[.31,.34,.36]:[.36,.39,.42],screen=classic?[.18,.27,.20]:[.035,.07,.10];
- roundedBox(v,0,0,0,width,height,thick,.12,body);
- roundedBox(v,0,height*.22,thick*.54,width*.78,height*.48,.035,.035,edge);
- roundedBox(v,0,height*.22,thick*.72,width*.66,height*.34,.012,.018,screen);
- if(classic){roundedBox(v,0,height*.22,thick*.78,width*.56,height*.24,.006,.008,[.28,.39,.27]);}
- else{roundedBox(v,0,height*.22,thick*.78,width*.58,height*.24,.006,.008,[.035,.08,.12]);}
- const navY=-height*.13;
- roundedBox(v,0,navY,thick*.68,width*.43,.105,.035,.04,classic?[.72,.75,.79]:[.12,.15,.18]);
- for(const x of [-.14,.14])disc(v,x,navY,thick*.79,.035,[.72,.76,.80]);
- const rows=4,cols=3,keyW=width*.19,keyH=height*.052,startY=-height*.27;
+function buildKeypadPhone(name,wear,defects,profile){
+ const v=[],n=name.toLowerCase(),classic=/3310|nokia.?3310/.test(n),samsung=/e1200/.test(n),nokia105=/nokia.?105/.test(n),tank=/bq.?2432|tank/.test(n),vertex=/vertex.?d514/.test(n),philips=/xenium.?e181|philips/.test(n),rugged=tank||/d514|e181|xenium/.test(n);
+ const h=profile?1.80:classic?1.55:1.72,w=profile?1.80*profile.width/profile.height:classic?.82:rugged?.92:.78,t=profile?Math.max(.13,1.80*profile.thickness/profile.height):classic?.19:rugged?.25:.16;
+ const width=w,height=h,thick=t,body=classic?[.10,.28,.62]:tank?[.16,.19,.22]:samsung?[.20,.22,.25]:philips?[.18,.21,.23]:vertex?[.34,.36,.39]:[.22,.25,.29],edge=classic?[.16,.36,.72]:tank?[.31,.34,.36]:vertex?[.63,.65,.68]:[.36,.39,.42],screen=classic?[.18,.27,.20]:[.035,.07,.10];
+ roundedBox(v,0,0,0,width,height,thick,tank?.18:.12,body);
+ if(tank){for(const x of [-width*.47,width*.47])for(const y of [-height*.43,height*.43])roundedBox(v,x,y,0,width*.10,height*.12,thick*1.04,.045,[.28,.31,.33]);}
+ const screenH=samsung?.24:(classic?.47:philips||vertex||tank?.48:nokia105?.40:.45),screenW=samsung?.58:(classic?.72:.78),screenY=height*.24;
+ roundedBox(v,0,screenY,thick*.54,width*.86,height*.54,.035,.035,edge);
+ roundedBox(v,0,screenY,thick*.72,width*screenW,screenH,.012,.018,screen);
+ roundedBox(v,0,screenY,thick*.78,width*screenW*.88,screenH*.78,.006,.008,classic?[.28,.39,.27]:samsung?[.13,.16,.13]:[.035,.08,.12]);
+ if(samsung){roundedBox(v,0,screenY,thick*.80,width*.48,screenH*.60,.004,.006,[.17,.20,.17]);}
+ const navY=-height*.14,navW=width*(samsung?.50:.43);
+ roundedBox(v,0,navY,thick*.68,navW,.105,.035,.04,classic?[.72,.75,.79]:[.12,.15,.18]);
+ for(const x of [-width*.17,width*.17])disc(v,x,navY,thick*.79,.035,[.72,.76,.80]);
+ const rows=samsung?4:4,cols=3,keyW=width*.19,keyH=height*.052,startY=-height*.27;
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
   const x=(c-1)*width*.245,y=startY-r*height*.105;
-  roundedBox(v,x,y,thick*.70,keyW,keyH,.035,.018,classic?[.82,.84,.87]:rugged?[.12,.14,.16]:[.42,.45,.48]);
-  if(!classic){disc(v,x,y,thick*.79,.009,[.82,.84,.86]);}
+  roundedBox(v,x,y,thick*.70,keyW,keyH,.035,.018,classic?[.82,.84,.87]:tank?[.12,.14,.16]:vertex?[.57,.59,.62]:[.42,.45,.48]);
+  if(!classic)disc(v,x,y,thick*.79,.009,[.82,.84,.86]);
  }
- if(/e1200|nokia.?105/.test(n)){roundedBox(v,0,height*.43,thick*.72,width*.54,.035,.012,.012,[.12,.15,.18]);}
- if(rugged){for(const x of [-width*.39,width*.39])for(const y of [-.2,.1,.38])box(v,x,y,0,.035,.16,.09,[.38,.40,.42]);}
+ if(samsung){roundedBox(v,0,-height*.42,thick*.67,width*.56,.07,.025,.02,[.16,.18,.20]);}
+ if(tank){for(const x of [-width*.39,width*.39])for(const y of [-.2,.1,.38])box(v,x,y,0,.035,.16,.09,[.38,.40,.42]);}
  roundedBox(v,0,-height*.49,0,width*.18,.018,thick*.55,.008,[.55,.57,.60]);
+ const cameraCount=profile?.cameraCount||0;
+ if(cameraCount>0){
+  disc(v,-width*.30,height*.34,-thick*.58,.09,[.035,.045,.055]);
+  disc(v,-width*.30,height*.34,-thick*.64,.055,[.12,.18,.25]);
+  if(cameraCount>1)disc(v,-width*.12,height*.34,-thick*.64,.035,[.78,.80,.72]);
+ }
+ if(tank){for(const x of [-width*.18,width*.18])disc(v,x,height*.49,0,.045,[.92,.88,.68]);}
  if(wear)box(v,-width*.20,height*.30,thick*.79,width*.30,.012,.008,[.78,.80,.82],-.2);
- if(defects.includes("display"))box(v,.08,height*.22,thick*.81,width*.30,.012,.008,[.9,.18,.12]);
+ if(defects.includes("display"))box(v,.08,screenY,thick*.81,width*.30,.012,.008,[.9,.18,.12]);
  if(defects.includes("buttons"))box(v,width*.50,-.05,0,.035,.20,.08,[.9,.18,.12]);
  if(defects.includes("battery"))roundedBox(v,0,-height*.10,-thick*.60,width*.52,height*.35,.018,.02,[.9,.18,.12]);
  if(defects.includes("charging"))box(v,0,-height*.51,0,.14,.035,.035,[.9,.18,.12]);
@@ -309,7 +320,7 @@ function buildFoldablePhone(name,wear,defects,profile){
 
 function build(id,wear,defects){const nonPhone=String(id||"").toLowerCase(),v=[],profile=modelProfile(nonPhone),isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
 const isFoldable=/z[\s_-]*fold|z[\s_-]*flip|razr|pixel[\s_-]*fold|iphone[\s_-]*duo/.test(nonPhone);
-if(/nokia|e1200|bq.?2432|vertex.?d514|philips.?xenium/.test(nonPhone))return buildKeypadPhone(nonPhone,wear,defects);
+if(/nokia|e1200|bq.?2432|vertex.?d514|philips.?xenium/.test(nonPhone))return buildKeypadPhone(nonPhone,wear,defects,profile);
 if(isFoldable)return buildFoldablePhone(nonPhone,wear,defects,profile);
 if(/airpods|wh1000|headphone/.test(nonPhone)){
  const apple=nonPhone.includes("airpods");
