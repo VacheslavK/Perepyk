@@ -1361,6 +1361,7 @@ function pickNpc(list,recent){
 const REPAIR_TIME={2:30000,3:60000,4:45000};
 const REPAIR_COST_SHARE=0.4;
 let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="shop",inspectResume=null,nextPhoneId=1,priceModalPhoneId=null,autoUpdateTimer=null,autoUpdateAt=0;
+window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true}};
 
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
 let market={label:"Обычный спрос",factor:1,updatedAt:0};
