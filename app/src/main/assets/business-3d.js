@@ -1,6 +1,8 @@
 /* Perepyk offline WebGL phone inspection module */
 (()=>{"use strict";
 const viewers=new Set();let activeWebglContexts=0;const MAX_WEBGL_CONTEXTS=3;
+function bindPointerGestures(canvas,onRotate,onZoom){const active=new Map();let previousDistance=0;const distance=()=>{const p=[...active.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};canvas.style.touchAction="none";canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}previousDistance=distance();e.preventDefault()});canvas.addEventListener("pointermove",e=>{const old=active.get(e.pointerId);if(!old)return;const dx=e.clientX-old.x,dy=e.clientY-old.y;active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1)onRotate(dx,dy);else{const next=distance();if(previousDistance&&next)onZoom(previousDistance-next);previousDistance=next}e.preventDefault()});const end=e=>{active.delete(e.pointerId);previousDistance=distance()};["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,end));canvas.addEventListener("wheel",e=>{e.preventDefault();onZoom(-e.deltaY*.8)},{passive:false})}
+
 const VS="attribute vec3 aPos;attribute vec3 aColor;attribute vec3 aNormal;uniform mat4 uMVP;varying vec3 vColor;varying vec3 vNormal;varying vec3 vPosition;void main(){gl_Position=uMVP*vec4(aPos,1.0);vColor=aColor;vNormal=aNormal;vPosition=aPos;}";
 const FS="precision mediump float;varying vec3 vColor;varying vec3 vNormal;varying vec3 vPosition;void main(){vec3 n=normalize(vNormal);vec3 l=normalize(vec3(-0.45,0.72,0.9));float diffuse=max(dot(n,l),0.0);float rim=pow(1.0-max(dot(n,normalize(vec3(0.0,0.0,1.0))),0.0),2.0)*0.12;float light=0.34+diffuse*0.72+rim;vec3 base=vColor*light;float spec=pow(max(dot(reflect(-l,n),normalize(vec3(0.0,0.0,1.0))),0.0),24.0)*0.20;gl_FragColor=vec4(min(base+spec,vec3(1.0)),1.0);}";
 function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
@@ -124,13 +126,13 @@ return new Float32Array(v)}
 function mountFallback(canvas,id,key){
  let ctx=null;try{ctx=canvas.getContext("2d")}catch(e){}
  if(!ctx){canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Графический осмотр недоступен на этом устройстве.</p>');return null}
- let angle=0,wear=false,drag=false,lastX=0;
+ let angle=0,wear=false,scale=1;
  canvas.width=Math.max(280,canvas.clientWidth||320)*2;canvas.height=560;
  canvas.style.width="100%";canvas.style.height="280px";canvas.style.display="block";
  const rounded=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
  const draw=()=>{
   const w=canvas.width,h=canvas.height,name=String(id).toLowerCase(),back=Math.cos(angle)<-.25,side=Math.abs(Math.sin(angle))>.78;
-  ctx.clearRect(0,0,w,h);ctx.fillStyle="#090e18";ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.05,1.05);
+  ctx.clearRect(0,0,w,h);ctx.fillStyle="#090e18";ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.05*scale,1.05*scale);
   if(/airpods|wh1000|headphone/.test(name)){
    if(/airpods/.test(name)){
     for(const x of [-92,92]){ctx.fillStyle="#d9dde4";rounded(x-34,-80,68,132,30);ctx.fillStyle="#aeb6c3";rounded(x-12,20,24,112,12);ctx.fillStyle="#313b4b";ctx.beginPath();ctx.ellipse(x,-75,18,24,0,0,Math.PI*2);ctx.fill()}
@@ -164,7 +166,7 @@ function mountFallback(canvas,id,key){
  };
  draw();
  const api={id:key||id,reset(){angle=0;wear=false;draw()},view(v){angle=v==="front"?0:v==="back"?Math.PI:Math.PI/2;draw()},toggleWear(){wear=!wear;draw();return wear}};
- viewers.add(api);canvas.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener("pointermove",e=>{if(!drag)return;angle+=(e.clientX-lastX)*.018;lastX=e.clientX;draw()});["pointerup","pointercancel","lostpointercapture"].forEach(t=>canvas.addEventListener(t,()=>drag=false));return api
+ viewers.add(api);bindPointerGestures(canvas,(dx)=>{angle+=dx*.018;draw()},delta=>{scale=Math.max(.72,Math.min(1.55,scale+delta*.002));draw()});return api
 }
 function mount(canvas,id,initialWear,key,defectList){if(!canvas||canvas.dataset.viewerReady)return;canvas.dataset.viewerReady="1";canvas.style.display="block";canvas.style.width="100%";canvas.style.maxWidth="100%";canvas.style.height="280px";canvas.style.touchAction="none";canvas.style.borderRadius="12px";canvas.style.background="#090e18";if(activeWebglContexts>=MAX_WEBGL_CONTEXTS){mountFallback(canvas,id,key);return}let gl;try{gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){}if(!gl){mountFallback(canvas,id,key);return}activeWebglContexts++;
 const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
@@ -178,8 +180,7 @@ function draw(){frame=0;if(!canvas.isConnected){cleanup();return}if(!visible||!p
 if(typeof IntersectionObserver!=="undefined"){observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.target===canvas){visible=e.isIntersecting;if(visible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}});observer.observe(canvas)}
 document.addEventListener("visibilitychange",onVisibility);
 if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(()=>schedule());resizeObserver.observe(canvas)}else window.addEventListener("resize",schedule);
-upload();canvas.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-lx)*.009;rx=Math.max(-1.42,Math.min(1.42,rx+(e.clientY-ly)*.009));lx=e.clientX;ly=e.clientY});["pointerup","pointercancel","lostpointercapture"].forEach(t=>canvas.addEventListener(t,()=>drag=false));canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(2.05,Math.min(4.8,zoom+e.deltaY*.003))},{passive:false});
-let pinch=0,touchX=0,touchY=0;canvas.addEventListener("touchstart",e=>{if(e.touches.length===1){touchX=e.touches[0].clientX;touchY=e.touches[0].clientY}else if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}},{passive:true});canvas.addEventListener("touchmove",e=>{if(e.touches.length===1&&typeof window.PointerEvent==="undefined"){const t=e.touches[0];ry+=(t.clientX-touchX)*.009;rx=Math.max(-1.42,Math.min(1.42,rx+(t.clientY-touchY)*.009));touchX=t.clientX;touchY=t.clientY;schedule()}else if(e.touches.length===2&&pinch){const n=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom=Math.max(2.05,Math.min(4.8,zoom+(pinch-n)*.008));pinch=n;schedule()}},{passive:true});canvas.addEventListener("touchend",()=>pinch=0,{passive:true});
+upload();bindPointerGestures(canvas,(dx,dy)=>{ry+=dx*.009;rx=Math.max(-1.42,Math.min(1.42,rx+dy*.009));schedule()},delta=>{zoom=Math.max(2.05,Math.min(4.8,zoom+delta*.004));schedule()});
 api={id:key||id,reset(){rx=-.16;ry=.48;zoom=2.85;wear=false;upload();schedule()},view(v){if(v==="front"){rx=0;ry=0}else if(v==="back"){rx=0;ry=Math.PI}else if(v==="side"){rx=0;ry=Math.PI/2}schedule()},toggleWear(){wear=!wear;upload();schedule();return wear}};viewers.add(api);if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(()=>{if(!canvas.isConnected)cleanup()});mutationObserver.observe(document.documentElement,{childList:true,subtree:true})}schedule();return api
 }catch(err){activeWebglContexts=Math.max(0,activeWebglContexts-1);canvas.dataset.viewerReady="";canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Не удалось запустить 3D-осмотр: '+String(err.message||err)+'</p>')}}
 function each(id,fn){for(const v of viewers)if(v.id===id)fn(v)}
