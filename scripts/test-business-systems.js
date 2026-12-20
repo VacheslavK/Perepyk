@@ -195,4 +195,4 @@ pass("catalog and competitor references");
     state.marketEvents[0].choice === "advertise" && multiplier > 1.3);
 }
 
-console.log("Business simulation smoke tests: 10 passed.");
+console.log("Business simulation smoke tests: 11 passed.");
