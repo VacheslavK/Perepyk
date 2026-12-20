@@ -125,7 +125,7 @@ function marketItemsFor(countryId){
   const marketFactor=Math.max(.8,Math.min(1.3,Number(factors[p.id])||1)),converted=p.price*marketFactor*fxFactor*regionalFactor,price=whole?Math.round(converted):Math.round(converted*100)/100,change=Math.round((marketFactor*regionalFactor-1)*100);
   return {...p,currency:country.currency,price,marketFactor,marketTrend:change>1?"Цена растёт на рынке":change< -1?"Цена ниже базового уровня":"Цена близка к базовой",sourceLabel:"Источник базовой цены (США)",
    details:"Ориентировочная игровая цена для рынка "+country.name+". Пересчитана из базовой цены США по курсу и динамике игрового рынка; это не подтверждённая цена местного магазина."};
- }).filter(p=>marketOffersFor(p).some(o=>o.price<=marketPriceLimit(p.currency)));
+ }).filter(p=>p.price<=marketPriceLimit(p.currency));
 }
 
 
