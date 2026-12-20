@@ -917,6 +917,18 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 .apps-grid .home-page .app-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;padding:2px!important;}
 .apps-grid .home-page .app-icon .label{display:block!important;visibility:visible!important;opacity:1!important;max-width:100%!important;padding:3px 5px!important;border-radius:6px!important;background:rgba(36,35,31,.88)!important;color:#fff!important;text-shadow:none!important;font-size:11px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 .apps-grid .home-page .app-icon .icon{flex:0 0 auto!important;}
+
+/* Launcher icons follow the selected game theme instead of sharing one generic tile. */
+body[data-theme="vintage"] .app-icon .icon{border-radius:5px!important;border:2px solid #8e7655!important;box-shadow:3px 4px 0 #b6a384!important;background:linear-gradient(145deg,#fff8e9,#d9c8a9)!important;color:#493b2c}
+body[data-theme="3d"] .app-icon .icon{border-radius:24px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 7px 0 #d9b8cb,0 11px 20px rgba(112,60,104,.2)!important;background:linear-gradient(145deg,#fff,#f7b7da)!important}
+body[data-theme="underground"] .app-icon .icon{border-radius:10px!important;border:1px solid #39e6a5!important;box-shadow:0 0 0 2px #102d28,0 0 16px rgba(57,230,165,.3)!important;background:linear-gradient(145deg,#162b2a,#07100f)!important}
+body[data-theme="street"] .app-icon .icon{border-radius:8px!important;border:3px solid #fff8e8!important;box-shadow:3px 4px 0 #b94a28!important;background:linear-gradient(145deg,#ffb36b,#e85a2c)!important;transform:rotate(-2deg)}
+body[data-theme="kingdom"] .app-icon .icon{border-radius:18px!important;border:2px solid #d5b75b!important;box-shadow:0 0 0 3px #4d3568,0 6px 15px rgba(0,0,0,.4)!important;background:linear-gradient(145deg,#5b3b80,#211637)!important}
+body[data-theme="minimal"] .app-icon .icon{border-radius:15px!important;border:1px solid #d6deea!important;box-shadow:0 4px 12px rgba(30,60,100,.10)!important;background:linear-gradient(145deg,#fff,#e7eef8)!important}
+body[data-theme="kawaii"] .app-icon .icon{border-radius:25px!important;border:2px solid #fff!important;box-shadow:0 5px 0 #e8a9c7,0 8px 14px rgba(194,90,145,.16)!important;background:linear-gradient(145deg,#fff,#ffd8ea)!important}
+body[data-theme="mall"] .app-icon .icon{border-radius:13px!important;border:1px solid #d2dfec!important;box-shadow:0 5px 14px rgba(34,80,130,.18)!important;background:linear-gradient(145deg,#fff,#dce9f7)!important}
+body[data-theme="arcade"] .app-icon .icon{border-radius:4px!important;border:2px solid #ff4bd8!important;box-shadow:0 0 0 2px #21143b,0 0 18px rgba(255,75,216,.45)!important;background:linear-gradient(145deg,#32165a,#100b22)!important;image-rendering:pixelated}
+body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px solid #6c9dff!important;box-shadow:0 0 0 2px #18264a,0 0 18px rgba(108,157,255,.32)!important;background:radial-gradient(circle at 30% 20%,#496bb0,#111a36 72%)!important}
 </style>
 <link rel="stylesheet" href="business-mode.css">\n</head>
 <body class="nav-gesture">
@@ -1348,7 +1360,7 @@ const BUYER_STYLES={
 "Подарок к празднику":{greet:["Здравствуйте! Подбираю телефон в подарок"],askPrice:["Сколько хотите?"],tooExpensive:["Нужно ещё оставить деньги на подарок"],maxOffer:["Могу предложить {sum}"],howMuch:["Есть небольшой торг?"],accept:["Беру, спасибо"],deal:["Надеюсь, понравится!"],refuse:["Поищу вариант подешевле"],bye:["Хорошего дня"]}};
 const INSPECT=[{screen:"Без дефектов",btnScreen:"Цел",body:"Как из коробки"},{screen:"Микроцарапины",btnScreen:"Лёгкие потёртости",body:"Почти нет"},{screen:"Царапин нет",btnScreen:"Клавиши залоснены",body:"Заметные царапины"},{screen:"Трещина в углу",btnScreen:"Трещина",body:"Скол на рамке"},{screen:"Потёртости, без трещин",btnScreen:"Клавиши потёрты",body:"Заметный износ корпуса"}];
 const THEMES=[{"id":"vintage","name":"Винтажная барахолка","icon":"🪧","base":"#f3eddf","accent":"#e65d2f"},{"id":"3d","name":"Мультяшный 3D","icon":"🧸","base":"#fff0f7","accent":"#ff4fa3"},{"id":"underground","name":"Подпольный техно-рынок","icon":"💾","base":"#10151a","accent":"#39e6a5"},{"id":"street","name":"Уличный маркет","icon":"🎨","base":"#f4ead7","accent":"#f05a28"},{"id":"kingdom","name":"Королевство гаджетов","icon":"👑","base":"#211637","accent":"#f6c453"},{"id":"minimal","name":"Минималистичный техно-магазин","icon":"✨","base":"#f2f5f9","accent":"#246bdb"},{"id":"kawaii","name":"Японский кавайный магазин","icon":"🌸","base":"#fff0f6","accent":"#f17ab5"},{"id":"mall","name":"Большой торговый центр","icon":"🏬","base":"#edf3f8","accent":"#2477d4"},{"id":"arcade","name":"Ретро-аркада 90-х","icon":"🕹️","base":"#17102b","accent":"#ff4bd8"},{"id":"space","name":"Космическая торговая станция","icon":"🚀","base":"#10172e","accent":"#6c9dff"}];
-const START_MONEY=30000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
+const START_MONEY=50000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
 const recentSellerNames=[],recentBuyerNames=[];
 function pickNpc(list,recent){
   const fresh=list.filter(name=>!recent.includes(name));
@@ -1361,6 +1373,7 @@ function pickNpc(list,recent){
 const REPAIR_TIME={2:30000,3:60000,4:45000};
 const REPAIR_COST_SHARE=0.4;
 let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="shop",inspectResume=null,nextPhoneId=1,priceModalPhoneId=null,autoUpdateTimer=null,autoUpdateAt=0;
+window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true}};
 
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
 let market={label:"Обычный спрос",factor:1,updatedAt:0};

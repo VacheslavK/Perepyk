@@ -420,7 +420,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
 {
   const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
-    viewer.includes('canvas.style.touchAction="none"') && viewer.includes('canvas.addEventListener("touchmove"'));
+    viewer.includes('canvas.style.touchAction="none"') && viewer.includes("function bindPointerGestures") && viewer.includes('canvas.addEventListener("pointerdown"') && viewer.includes('canvas.addEventListener("pointermove"') && viewer.includes('"pointerup","pointercancel","lostpointercapture"'));
   pass("WebGL compatibility inspection fallback", viewer.includes("function mountFallback") &&
     viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
@@ -445,4 +445,29 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("Purchase launcher contains the international market entry", appIndex.includes('openPurchaseMarket("purchase-market-content")') &&
     appIndex.includes("Международный рынок"));
 }
-console.log("Business simulation tests: 33 passed.");
+
+// Starting funds are exactly 50,000 RUB and business opening requires a 1,000,000 RUB transfer.
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const biz = fs.readFileSync(businessPath, "utf8");
+  pass("player starts with exactly 50,000 RUB", app.includes("const START_MONEY=50000"));
+  pass("business does not duplicate starting funds and requires one million", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
+    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
+    biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") && biz.includes("state.accounts.RUB=BUSINESS_OPENING_COST"));
+}
+// All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
+{
+  const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+  pass("unified touch and mouse gesture controls", viewer.includes("function bindPointerGestures") &&
+    viewer.includes("active.size===1") && viewer.includes("onZoom(previousDistance-nextDistance)") === false &&
+    viewer.includes("bindPointerGestures(canvas"));
+}
+
+// Every launcher theme applies its own visual treatment to app icons.
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const themes = ["vintage", "3d", "underground", "street", "kingdom", "minimal", "kawaii", "mall", "arcade", "space"];
+  pass("launcher app icons have a distinct treatment for every theme", themes.every(theme =>
+    app.includes('body[data-theme="' + theme + '"] .app-icon .icon')));
+}
+console.log("Business simulation tests: 37 passed.");
