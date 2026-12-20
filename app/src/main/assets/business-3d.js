@@ -13,8 +13,44 @@ function box(v,cx,cy,cz,sx,sy,sz,col,angle){const x=sx/2,y=sy/2,z=sz/2,pts=[[-x,
 function roundedBox(v,cx,cy,cz,sx,sy,sz,r,col){const h=[sx/2,sy/2,sz/2],rad=Math.min(r,h[0]*.9,h[1]*.9,h[2]*.9),faces=[(u,w)=>[u*h[0],w*h[1],h[2]],(u,w)=>[u*h[0],w*h[1],-h[2]],(u,w)=>[-h[0],u*h[1],w*h[2]],(u,w)=>[h[0],u*h[1],w*h[2]],(u,w)=>[u*h[0],h[1],w*h[2]],(u,w)=>[u*h[0],-h[1],w*h[2]]],steps=7,point=(p)=>{const q=p.map((n,i)=>Math.max(-h[i]+rad,Math.min(h[i]-rad,n))),d=[p[0]-q[0],p[1]-q[1],p[2]-q[2]],len=Math.hypot(...d)||1;return q.map((n,i)=>n+d[i]*rad/len)};for(const face of faces)for(let y=0;y<steps;y++)for(let x=0;x<steps;x++){const u0=x/steps*2-1,u1=(x+1)/steps*2-1,w0=y/steps*2-1,w1=(y+1)/steps*2-1,pts=[point(face(u0,w0)),point(face(u1,w0)),point(face(u1,w1)),point(face(u0,w1))];for(const k of [0,1,2,0,2,3]){const p=pts[k];v.push(cx+p[0],cy+p[1],cz+p[2],col[0],col[1],col[2])}}}
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function scaleGeometry(v,factor){for(let i=0;i<v.length;i+=6){v[i]*=factor;v[i+1]*=factor;v[i+2]*=factor}return new Float32Array(v)}
+const MODEL_PROFILES=[
+ {match:/iphone 17 pro max/,width:78.0,height:163.4,thickness:8.75,cameraScale:1.10},
+ {match:/iphone 17 pro/,width:71.9,height:150.0,thickness:8.75,cameraScale:1.06},
+ {match:/iphone 17 air/,width:74.7,height:156.2,thickness:5.6,cameraScale:.96},
+ {match:/iphone 17/,width:71.5,height:149.6,thickness:7.95,cameraScale:.98},
+ {match:/iphone 16 pro max/,width:77.6,height:163.0,thickness:8.25,cameraScale:1.10},
+ {match:/iphone 16 pro/,width:71.5,height:149.6,thickness:8.25,cameraScale:1.04},
+ {match:/iphone 16/,width:71.6,height:147.6,thickness:7.8,cameraScale:.96},
+ {match:/iphone 15 pro max/,width:76.7,height:159.9,thickness:8.25,cameraScale:1.08},
+ {match:/iphone 15/,width:71.6,height:147.6,thickness:7.8,cameraScale:.96},
+ {match:/iphone 14 pro max/,width:77.6,height:160.7,thickness:7.85,cameraScale:1.08},
+ {match:/iphone 14/,width:71.5,height:146.7,thickness:7.8,cameraScale:.96},
+ {match:/iphone 13/,width:71.5,height:146.7,thickness:7.65,cameraScale:.95},
+ {match:/iphone 12/,width:71.5,height:146.7,thickness:7.4,cameraScale:.94},
+ {match:/iphone se/,width:67.3,height:138.4,thickness:7.3,cameraScale:.72},
+ {match:/galaxy s26 ultra/,width:78.1,height:163.6,thickness:7.9,cameraScale:1.12},
+ {match:/galaxy s26\+/,width:75.8,height:158.4,thickness:7.3,cameraScale:1.05},
+ {match:/galaxy s26/,width:71.7,height:149.6,thickness:7.2,cameraScale:.98},
+ {match:/galaxy s25 ultra/,width:77.6,height:162.8,thickness:8.2,cameraScale:1.12},
+ {match:/galaxy s25/,width:70.5,height:146.9,thickness:7.2,cameraScale:.96},
+ {match:/galaxy s24 ultra/,width:79.0,height:162.3,thickness:8.6,cameraScale:1.12},
+ {match:/galaxy s24/,width:70.6,height:147.0,thickness:7.6,cameraScale:.96},
+ {match:/galaxy z fold/,width:132.6,height:158.4,thickness:5.6,cameraScale:1.04},
+ {match:/galaxy z flip/,width:71.9,height:165.1,thickness:6.9,cameraScale:.88},
+ {match:/pixel 10 pro xl/,width:76.6,height:162.8,thickness:8.5,cameraScale:1.12},
+ {match:/pixel 10 pro/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.02},
+ {match:/pixel 10/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.0},
+ {match:/pixel 9/,width:72.0,height:152.8,thickness:8.5,cameraScale:.98},
+ {match:/pixel 8/,width:70.8,height:150.5,thickness:8.9,cameraScale:.96},
+ {match:/xiaomi 17 ultra/,width:77.6,height:162.9,thickness:8.3,cameraScale:1.22},
+ {match:/xiaomi 17/,width:71.8,height:151.1,thickness:8.1,cameraScale:1.0},
+ {match:/oneplus 15/,width:76.7,height:161.4,thickness:8.1,cameraScale:1.08},
+ {match:/nothing phone \(3\)/,width:75.6,height:160.0,thickness:8.99,cameraScale:1.0},
+ {match:/sony xperia 1 vii/,width:74.0,height:162.0,thickness:8.2,cameraScale:.88}
+];
+function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ");return MODEL_PROFILES.find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
-function build(id,wear,defects){const nonPhone=String(id||"").toLowerCase(),v=[],isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
+function build(id,wear,defects){const nonPhone=String(id||"").toLowerCase(),v=[],profile=modelProfile(nonPhone),isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
 if(/airpods|wh1000|headphone/.test(nonPhone)){
  const apple=nonPhone.includes("airpods");
  if(apple){roundedBox(v,0,-.50,-.02,.82,.38,.30,.15,[.86,.88,.92]);roundedBox(v,0,-.31,.13,.78,.035,.025,.015,[.68,.72,.79]);for(const x of [-.25,.25]){roundedBox(v,x,.08,0,.19,.24,.17,.085,[.91,.93,.96]);roundedBox(v,x,-.10,.015,.075,.28,.075,.035,[.84,.87,.91]);disc(v,x,.12,.09,.055,[.20,.24,.30]);disc(v,x,.12,.105,.025,[.55,.61,.69])}disc(v,0,-.48,.14,.025,[.18,.22,.28])}
@@ -111,8 +147,8 @@ if(/anker_45w|charger|usb_c_cable|cable|iphone_case|case|nano_sim|sim|smart_plug
 
 if(/custom_/.test(nonPhone)){const width=/6p9/.test(nonPhone)?1.00:/6p1/.test(nonPhone)?.86:.93,height=/6p9/.test(nonPhone)?1.98:/6p1/.test(nonPhone)?1.78:1.90,thickness=/max/.test(nonPhone)?.15:/long/.test(nonPhone)?.13:.11,body=/titanium/.test(nonPhone)?[.42,.45,.50]:/aluminum/.test(nonPhone)?[.58,.61,.66]:/glass/.test(nonPhone)?[.18,.22,.28]:[.25,.28,.33],screen=[.025,.035,.052],accent=/silver/.test(nonPhone)?[.76,.79,.83]:/blue/.test(nonPhone)?[.12,.30,.62]:/green/.test(nonPhone)?[.12,.42,.30]:[.10,.12,.16];box(v,0,0,0,width,height,thickness,body);box(v,0,0,thickness*.52,width-.055,height-.055,.012,accent);box(v,0,0,thickness*.60,width-.11,height-.14,.008,screen);box(v,0,height*.44,thickness*.66,.18,.025,.01,[.008,.012,.019]);box(v,-width*.51,.28,0,.018,.28,.045,body);box(v,width*.51,.24,0,.018,.34,.045,body);box(v,0,-height*.50,0,.22,.012,.045,body);const cameraCount=/pro|triple/.test(nonPhone)?3:2;box(v,-width*.29,height*.34,-thickness*.62,.34,.38,.035,body);for(let i=0;i<cameraCount;i++){const cx=-width*.37+(i%2)*.15,cy=height*.43-Math.floor(i/2)*.14;disc(v,cx,cy,-thickness*.66,.052,[.035,.045,.065]);disc(v,cx,cy,-thickness*.69,.025,[.16,.22,.30])}if(defects.includes("display"))box(v,.08,.04,thickness*.67,.42,.018,.012,[.9,.18,.12]);if(defects.includes("battery"))box(v,0,-.12,-thickness*.66,.32,.52,.02,[.9,.18,.12]);if(defects.includes("camera"))disc(v,-width*.29,height*.34,-thickness*.72,.075,[.9,.18,.12]);if(defects.includes("audio"))box(v,width*.30,-height*.48,0,.18,.035,.025,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-height*.51,0,.18,.05,.05,[.9,.18,.12]);if(defects.includes("buttons"))box(v,width*.51,.10,0,.035,.20,.07,[.9,.18,.12]);if(defects.includes("wireless"))disc(v,width*.28,-height*.34,-thickness*.66,.055,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,0,height*.40,thickness*.67,.045,[.9,.18,.12]);return new Float32Array(v)}
 
-const isFold=nonPhone.indexOf("zfold")>=0,isPro=/pro|ultra/.test(nonPhone),isPixelBrand=isPixel,isAppleBrand=isApple,isSamsung=nonPhone.indexOf("galaxy")>=0,isXiaomi=/xiaomi|redmi|poco/.test(nonPhone),isSony=/sony|xperia/.test(nonPhone),isNothing=nonPhone.indexOf("nothing")>=0,isOnePlus=nonPhone.indexOf("oneplus")>=0,isMotorola=/motorola|moto/.test(nonPhone);
-const w=isFold?1.18:isSony?.88:isAppleBrand?(isPro?.96:.92):isPixelBrand?.93:.94,h=isFold?1.78:isSony?1.98:isAppleBrand?1.94:isPixelBrand?1.92:1.93,t=isFold?.16:.115,corner=isFold?.085:.075;
+const isFold=/zfold|z flip|razr|pixel fold|iphone duo/.test(nonPhone),isPro=/pro|ultra/.test(nonPhone),isPixelBrand=isPixel,isAppleBrand=isApple,isSamsung=nonPhone.indexOf("galaxy")>=0,isXiaomi=/xiaomi|redmi|poco/.test(nonPhone),isSony=/sony|xperia/.test(nonPhone),isNothing=nonPhone.indexOf("nothing")>=0,isOnePlus=nonPhone.indexOf("oneplus")>=0,isMotorola=/motorola|moto/.test(nonPhone);
+const h=1.93,w=profile?1.93*profile.width/profile.height:isFold?1.18:isSony?.88:isAppleBrand?(isPro?.96:.92):isPixelBrand?.93:.94,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):isFold?.16:.115,corner=isFold?.085:.075,cameraScale=profile?.cameraScale||1;
 const body=isAppleBrand?[.48,.50,.54]:isPixelBrand?[.36,.40,.44]:isSamsung?[.30,.34,.40]:isNothing?[.27,.30,.32]:isXiaomi?[.40,.42,.46]:isSony?[.25,.28,.32]:isMotorola?[.34,.37,.40]:[.34,.38,.44],glass=[.012,.018,.028],back=isAppleBrand?[.18,.20,.23]:isPixelBrand?[.28,.32,.36]:isSamsung?[.13,.16,.20]:isNothing?[.10,.12,.14]:isXiaomi?[.18,.20,.23]:isSony?[.12,.15,.19]:[.16,.19,.23],metal=[.66,.69,.74];
 roundedBox(v,0,0,0,w,h,t,corner,body);
 roundedBox(v,0,0,t*.53,w-.045,h-.045,.014,corner*.82,[.035,.042,.055]);
@@ -122,9 +158,9 @@ else{disc(v,0,h*.445,t*.68,.026,[.002,.004,.008]);disc(v,0,h*.445,t*.69,.012,[.0
 roundedBox(v,0,0,-t*.53,w-.045,h-.045,.014,corner*.82,back);
 for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
 const rearZ=-t*.66,lens=(x,y,r)=>{disc(v,x,y,rearZ-.012,r,[.055,.065,.080]);disc(v,x,y,rearZ-.021,r*.72,[.012,.020,.034]);disc(v,x,y,rearZ-.027,r*.42,[.12,.19,.28]);disc(v,x,y,rearZ-.030,r*.18,[.38,.50,.64])};
-if(isAppleBrand){const bx=-w*.29,by=h*.34;roundedBox(v,bx,by,rearZ-.005,isPro?.43:.39,isPro?.48:.43,.045,.075,[.29,.31,.35]);if(isPro){lens(bx-.105,by+.105,.095);lens(bx+.105,by+.105,.095);lens(bx-.105,by-.105,.095);disc(v,bx+.105,by-.105,rearZ-.035,.035,[.82,.83,.76]);disc(v,bx+.105,by+.035,rearZ-.035,.025,[.20,.22,.24])}else{lens(bx-.085,by+.085,.092);lens(bx+.085,by-.085,.092);disc(v,bx+.10,by+.12,rearZ-.035,.028,[.82,.83,.76])}}
-else if(isPixelBrand){roundedBox(v,0,h*.355,rearZ-.004,w*.84,.245,.045,.105,[.22,.25,.29]);lens(-.25,h*.355,.082);lens(0,h*.355,.082);lens(.25,h*.355,.082);disc(v,w*.36,h*.355,rearZ-.035,.032,[.82,.83,.76])}
-else if(isSamsung){if(isFold)roundedBox(v,-w*.31,h*.32,rearZ-.004,.30,.79,.045,.12,[.24,.27,.31]);for(const y of (isFold?[h*.49,h*.32,h*.15]:[h*.42,h*.27,h*.12]))lens(-w*.31,y,.087);disc(v,-w*.06,h*.42,rearZ-.035,.032,[.82,.83,.76])}
+if(isAppleBrand){const bx=-w*.29,by=h*.34;roundedBox(v,bx,by,rearZ-.005,isPro?.43:.39,isPro?.48:.43,.045,.075,[.29,.31,.35]);if(isPro){lens(bx-.105,by+.105,.095*cameraScale);lens(bx+.105,by+.105,.095*cameraScale);lens(bx-.105,by-.105,.095*cameraScale);disc(v,bx+.105,by-.105,rearZ-.035,.035,[.82,.83,.76]);disc(v,bx+.105,by+.035,rearZ-.035,.025,[.20,.22,.24])}else{lens(bx-.085,by+.085,.092*cameraScale);lens(bx+.085,by-.085,.092*cameraScale);disc(v,bx+.10,by+.12,rearZ-.035,.028,[.82,.83,.76])}}
+else if(isPixelBrand){roundedBox(v,0,h*.355,rearZ-.004,w*.84,.245,.045,.105,[.22,.25,.29]);lens(-.25*cameraScale,h*.355,.082*cameraScale);lens(0,h*.355,.082*cameraScale);lens(.25*cameraScale,h*.355,.082*cameraScale);disc(v,w*.36,h*.355,rearZ-.035,.032,[.82,.83,.76])}
+else if(isSamsung){if(isFold)roundedBox(v,-w*.31,h*.32,rearZ-.004,.30,.79,.045,.12,[.24,.27,.31]);for(const y of (isFold?[h*.49,h*.32,h*.15]:[h*.42,h*.27,h*.12]))lens(-w*.31,y,.087*cameraScale);disc(v,-w*.06,h*.42,rearZ-.035,.032,[.82,.83,.76])}
 else if(isXiaomi){disc(v,-w*.29,h*.34,rearZ-.008,.245,[.24,.26,.29]);lens(-w*.38,h*.43,.078);lens(-w*.20,h*.43,.078);lens(-w*.38,h*.25,.078);lens(-w*.20,h*.25,.078);disc(v,-w*.08,h*.45,rearZ-.035,.032,[.82,.83,.76])}
 else if(isSony){for(const y of [h*.45,h*.29,h*.13])lens(-w*.30,y,.078);disc(v,-w*.08,h*.45,rearZ-.035,.03,[.82,.83,.76])}
 else if(isNothing){lens(-w*.29,h*.43,.105);lens(-w*.29,h*.20,.105);for(const y of [-h*.28,-h*.05,h*.38])box(v,w*.16,y,rearZ-.025,.018,.30,.012,[.72,.76,.80]);box(v,w*.16,h*.38,rearZ-.025,.30,.018,.012,[.72,.76,.80]);box(v,w*.16,-h*.28,rearZ-.025,.30,.018,.012,[.72,.76,.80])}
