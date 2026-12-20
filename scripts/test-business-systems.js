@@ -409,7 +409,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     "replacement_display", "replacement_battery", "ipad_air_m3", "galaxy_tab_s11"];
   const catalog = { us: ids.map((id, i) => ({ id, name: id, price: 100 + i, category: "Техника" })) };
   const assortments = countries.map(c => runFunction("marketItemsFor",
-    ["countries", "state", "marketCatalog", "countryId"], [countries, state, catalog, c.id],
+    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"], [countries, state, catalog, c.id, () => Infinity],
     "return marketItemsFor(countryId);"));
   pass("regional market assortments", assortments.slice(1).every((items, i) =>
     items.length > 0 && items.map(p => p.id).join("|") !== assortments[0].map(p => p.id).join("|") &&
