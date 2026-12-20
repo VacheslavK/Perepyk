@@ -204,6 +204,18 @@ const MODEL_PROFILES=[
  {match:/^poco f8 ultra$/,height:163.3,width:77.8,thickness:7.9,cameraScale:1,cameraCount:3},
  {match:/^poco f7$/,height:163.1,width:77.9,thickness:8.2,cameraScale:1,cameraCount:2},
  {match:/^poco x6 pro$/,height:160.5,width:74.3,thickness:8.3,cameraScale:1,cameraCount:3},
+ {match:/^realme c55$/,height:165.6,width:75.9,thickness:7.89,cameraScale:1,cameraCount:2},
+ {match:/^honor x8$/,height:163.4,width:74.7,thickness:7.45,cameraScale:1,cameraCount:4},
+ {match:/^honor 90$/,height:161.9,width:74.1,thickness:7.8,cameraScale:1,cameraCount:3},
+ {match:/^honor x9b$/,height:163.6,width:75.5,thickness:7.98,cameraScale:1,cameraCount:3},
+ {match:/^honor magic5 pro$/,height:162.9,width:76.7,thickness:8.77,cameraScale:1,cameraCount:3},
+ {match:/^honor magic6 pro$/,height:162.5,width:75.8,thickness:8.9,cameraScale:1,cameraCount:3},
+ {match:/^honor magic8 pro$/,height:161.15,width:75,thickness:8.32,cameraScale:1,cameraCount:3},
+ {match:/^huawei p30 pro$/,height:158,width:73.4,thickness:8.4,cameraScale:1,cameraCount:4},
+ {match:/^huawei p40 pro$/,height:158.2,width:72.6,thickness:9,cameraScale:1,cameraCount:4},
+ {match:/^huawei mate 40 pro$/,height:162.9,width:75.5,thickness:9.1,cameraScale:1,cameraCount:4},
+ {match:/^huawei pura 80 pro$/,height:163,width:76.1,thickness:8.3,cameraScale:1,cameraCount:4},
+ {match:/^tecno spark 10$/,height:163.89,width:75.39,thickness:8.4,cameraScale:1,cameraCount:1},
 ];
 function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.replace(/[_-]+/g," "),key=simple.replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key)||p.match.test(simple))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
