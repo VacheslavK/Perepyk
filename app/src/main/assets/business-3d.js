@@ -445,14 +445,37 @@ for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
 const rearZ=-t*.66,lens=(x,y,r)=>{disc(v,x,y,rearZ-.012,r,[.055,.065,.080]);disc(v,x,y,rearZ-.021,r*.72,[.012,.020,.034]);disc(v,x,y,rearZ-.027,r*.42,[.12,.19,.28]);disc(v,x,y,rearZ-.030,r*.18,[.38,.50,.64])};
 const cameraCount=Math.max(1,Math.min(5,profile?.cameraCount||(isPro?3:2))),cameraY=h*.34;
 if(isAppleBrand){
- const bx=profile?.cameraLayout==="iphone17pro"?0:-w*.29;
- const bumpW=cameraCount===1?.30:cameraCount===2?.39:.47,bumpH=cameraCount===1?.34:cameraCount===2?.42:.49;
- if(profile?.cameraLayout==="iphone17pro")roundedBox(v,0,cameraY,rearZ-.005,w*.90,.53,.052,.09,[.29,.31,.35]);
- else roundedBox(v,bx,cameraY,rearZ-.005,bumpW,bumpH,.045,.075,[.29,.31,.35]);
- const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.075,.075],[.075,-.075]]:cameraCount===3?[[-.09,.09],[.09,.09],[-.09,-.09]]:[[-.10,.10],[.10,.10],[-.10,-.10],[.10,-.10]];
- for(const p of pts)lens(bx+p[0],cameraY+p[1],.092*cameraScale);
- disc(v,bx+(cameraCount>=3?.13:.10),cameraY+(cameraCount>=3?.13:.10),rearZ-.035,.032,[.82,.83,.76]);
- if(cameraCount>=3)disc(v,bx+.13,cameraY-.02,rearZ-.035,.024,[.20,.22,.24]);
+ const layout=profile?.cameraLayout,bx=-w*.29;
+ if(layout==="iphone-17-pro-plateau"){
+  roundedBox(v,0,cameraY,rearZ-.005,w*.90,.53,.052,.09,[.29,.31,.35]);
+  const pts=[[-.17,.08],[0,-.10],[.17,.08]];
+  for(let i=0;i<Math.min(3,cameraCount);i++)lens(pts[i][0],cameraY+pts[i][1],.092*cameraScale);
+  disc(v,w*.32,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="iphone-air-single"){
+  roundedBox(v,0,cameraY,rearZ-.005,w*.58,.30,.045,.12,[.29,.31,.35]);
+  lens(0,cameraY,.092*cameraScale);disc(v,w*.19,cameraY,rearZ-.035,.03,[.82,.83,.76]);
+ }else if(layout==="iphone-home-single"){
+  lens(bx,cameraY,.092*cameraScale);
+ }else if(layout==="iphone-xs-dual"){
+  roundedBox(v,bx,cameraY,rearZ-.005,.30,.58,.045,.10,[.29,.31,.35]);
+  for(let i=0;i<2;i++)lens(bx,cameraY+.14-i*.28,.092*cameraScale);
+ }else if(layout==="iphone-pro-triple"){
+  roundedBox(v,bx,cameraY,rearZ-.005,.49,.50,.045,.09,[.29,.31,.35]);
+  const pts=[[-.09,.09],[.09,.09],[-.09,-.09]];
+  for(let i=0;i<Math.min(3,cameraCount);i++)lens(bx+pts[i][0],cameraY+pts[i][1],.092*cameraScale);
+  disc(v,bx+.14,cameraY-.10,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="iphone-square-single-or-dual"){
+  const count=Math.min(2,cameraCount);
+  roundedBox(v,bx,cameraY,rearZ-.005,.43,.45,.045,.09,[.29,.31,.35]);
+  const pts=count===1?[[0,0]]:[[-.08,.08],[.08,-.08]];
+  for(const p of pts)lens(bx+p[0],cameraY+p[1],.092*cameraScale);
+  disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
+ }else{
+  roundedBox(v,bx,cameraY,rearZ-.005,.43,.45,.045,.09,[.29,.31,.35]);
+  const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.08,.08],[.08,-.08]]:[[-.09,.09],[.09,.09],[-.09,-.09]];
+  for(let i=0;i<Math.min(cameraCount,pts.length);i++)lens(bx+pts[i][0],cameraY+pts[i][1],.092*cameraScale);
+  disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
+ }
 }else if(isPixelBrand){
  const barW=w*.84;
  roundedBox(v,0,cameraY,rearZ-.004,barW,.245,.045,.105,[.22,.25,.29]);
@@ -460,23 +483,184 @@ if(isAppleBrand){
  for(let i=0;i<cameraCount;i++)lens(-gap*(cameraCount-1)/2+i*gap,cameraY,.079*cameraScale);
  disc(v,w*.36,cameraY,rearZ-.035,.032,[.82,.83,.76]);
 }else if(isSamsung){
- if(isFold)roundedBox(v,-w*.31,cameraY,rearZ-.004,.30,.79,.045,.12,[.24,.27,.31]);
- const ultra=profile?.cameraLayout==="samsung-ultra"||cameraCount>=4;
- if(ultra)roundedBox(v,-w*.22,cameraY,rearZ-.004,.58,.82,.045,.11,[.23,.26,.30]);
- for(let i=0;i<cameraCount;i++){
-  const x=ultra&&i>=3?w*.02:-w*.30;
-  const y=ultra?(i>=3?cameraY+.10-(i-3)*.18:cameraY+.38-(i%3)*.29):cameraY+.30-i*.28;
-  lens(x,y,(ultra&&i>=3?.052:.084)*cameraScale);
+ const layout=profile?.cameraLayout;
+ if(layout==="samsung-s10-horizontal"){
+  roundedBox(v,-w*.22,cameraY,rearZ-.005,.67,.29,.04,.10,[.20,.23,.27]);
+  for(let i=0;i<cameraCount;i++)lens(-w*.43+i*.20,cameraY,.075*cameraScale);
+ }else if(layout==="samsung-note10-vertical"||layout==="samsung-note20-rectangle"||layout==="samsung-note20-ultra-island"){
+  const wide=layout==="samsung-note20-ultra-island";
+  roundedBox(v,-w*.29,cameraY,rearZ-.005,wide?.42:.31,wide?.72:.62,.045,.10,[.22,.25,.29]);
+  for(let i=0;i<cameraCount;i++)lens(-w*.29,cameraY+.23-i*.20,.078*cameraScale);
+  disc(v,-w*.12,cameraY+.25,rearZ-.035,.03,[.82,.83,.76]);
+ }else if(layout==="samsung-ultra-floating"){
+  const pts=[[-.30,.38],[-.30,.12],[-.30,-.14],[-.06,.28],[-.06,-.12]];
+  for(let i=0;i<cameraCount;i++)lens(w*pts[i][0],cameraY+h*pts[i][1],.078*cameraScale);
+  disc(v,-w*.02,cameraY+h*.39,rearZ-.035,.03,[.82,.83,.76]);
+ }else{
+  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
+  disc(v,-w*.06,cameraY+.12,rearZ-.035,.032,[.82,.83,.76]);
  }
- disc(v,ultra?w*.19:-w*.06,cameraY+.12,rearZ-.035,.032,[.82,.83,.76]);
-}else if(isXiaomi){
- const cx=-w*.29,cy=cameraY;
- const ultra=profile?.cameraLayout==="xiaomi-ultra"||cameraCount>=4;
- disc(v,cx,cy,rearZ-.008,ultra?.285:.245,[.22,.24,.27]);
- disc(v,cx,cy,rearZ-.018,ultra?.245:.205,[.32,.34,.37]);
- const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.08,.06],[.08,-.06]]:cameraCount===3?[[-.09,.09],[.09,.09],[0,-.09]]:[[-.10,.10],[.10,.10],[-.10,-.10],[.10,-.10]];
- for(const p of pts)lens(cx+p[0],cy+p[1],.078*cameraScale);
- disc(v,cx+.18,cy+.18,rearZ-.035,.032,[.82,.83,.76]);
+}else if(isHonor){
+ const magic=/magic/.test(nonPhone),cx=-w*.26,cy=cameraY;
+ if(magic){disc(v,cx,cy,rearZ-.008,.275,[.19,.21,.24]);disc(v,cx,cy,rearZ-.018,.235,[.32,.34,.37]);}
+ else roundedBox(v,cx,cy,rearZ-.005,.43,.58,.045,.10,[.24,.27,.31]);
+ for(let i=0;i<cameraCount;i++){const pts=magic?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[-.10,.17],[.10,.17],[-.10,-.05],[.10,-.05]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.074*cameraScale);}
+ disc(v,cx+.19,cy+.18,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isHuawei){
+ const ring=/mate 40|pura 80/.test(nonPhone),cx=-w*.27,cy=cameraY;
+ if(ring){disc(v,cx,cy,rearZ-.008,.29,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.25,[.32,.34,.37]);}
+ else roundedBox(v,cx,cy,rearZ-.005,.39,.66,.045,.09,[.22,.25,.29]);
+ for(let i=0;i<cameraCount;i++){const pts=ring?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[0,.22],[0,.05],[0,-.12],[0,-.27]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
+ disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isOppo){
+ const find=/find x/.test(nonPhone),cx=-w*.27,cy=cameraY;
+ roundedBox(v,cx,cy,rearZ-.005,find?.54:.39,find?.63:.54,.05,.11,find?[.20,.22,.25]:[.25,.27,.30]);
+ for(let i=0;i<cameraCount;i++){const x=cx+(i%2)*.16-.08,y=cy+.18-Math.floor(i/2)*.20;lens(x,y,.078*cameraScale);}
+ disc(v,cx+.17,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isVivo){
+ const flagship=/x\d{2,3}/.test(nonPhone),cx=-w*.27,cy=cameraY;
+ if(flagship){disc(v,cx,cy,rearZ-.008,.28,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.24,[.32,.34,.37]);}
+ else roundedBox(v,cx,cy,rearZ-.005,.40,.55,.045,.10,[.23,.25,.28]);
+ for(let i=0;i<cameraCount;i++){const pts=flagship?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[0,.18],[0,0],[0,-.18]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
+ disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isAsus){
+ roundedBox(v,-w*.27,cameraY,rearZ-.005,.58,.40,.045,.09,[.20,.22,.25]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.43+i*.17,cameraY,.078*cameraScale);
+ roundedBox(v,w*.16,-h*.12,rearZ-.01,.34,.28,.012,.05,[.22,.24,.27]);
+}else if(isRealme){
+ roundedBox(v,-w*.28,cameraY,rearZ-.005,.43,.56,.045,.10,[.22,.24,.27]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.37+(i%2)*.17,cameraY+.17-Math.floor(i/2)*.19,.082*cameraScale);
+ disc(v,-w*.08,cameraY+.17,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isTecno){
+ roundedBox(v,-w*.28,cameraY,rearZ-.005,.43,.50,.045,.10,[.24,.26,.29]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.35+(i%2)*.16,cameraY+.12-Math.floor(i/2)*.20,.082*cameraScale);
+ disc(v,-w*.08,cameraY+.14,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isSony){
+ for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.36-i*.25,.078*cameraScale);
+ disc(v,-w*.08,cameraY+.36,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isNothing){
+ const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.10,.10],[.10,.10]]:cameraCount===3?[[-.10,.10],[.10,.10],[-.10,-.10]]:[[-.10,.10],[.10,.10],[-.10,-.10],[.10,-.10]];
+ for(const p of pts)lens(-w*.29+p[0],cameraY+p[1],.09*cameraScale);
+ for(const y of [-h*.30,-h*.05,h*.34])box(v,w*.19,y,rearZ-.025,.018,.27,.012,[.72,.76,.80]);
+ for(const x of [.05,.19,.33])box(v,w*x,h*.34,rearZ-.025,.10,.018,.012,[.72,.76,.80]);
+ box(v,w*.19,-h*.30,rearZ-.025,.28,.018,.012,[.72,.76,.80]);
+}else if(isOnePlus){
+ const cx=-w*.28,cy=cameraY;
+ disc(v,cx,cy,rearZ-.008,.255,[.22,.24,.27]);disc(v,cx,cy,rearZ-.018,.22,[.32,.34,.37]);
+ const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.08,.08],[.08,-.08]]:cameraCount===3?[[-.09,.09],[.09,.09],[0,-.10]]:[[-.10,.10],[.10,.10],[-.10,-.10],[.10,-.10]];
+ for(const p of pts)lens(cx+p[0],cy+p[1],.082*cameraScale);
+ disc(v,cx+.20,cy+.18,rearZ-.035,.03,[.82,.83,.76]);
+}else if(isMotorola){
+ roundedBox(v,-w*.29,cameraY,rearZ-.005,.40,.48,.045,.12,[.24,.27,.30]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.37+(i%2)*.17,cameraY+.14-Math.floor(i/2)*.19,.085*cameraScale);
+ disc(v,-w*.08,cameraY+.18,rearZ-.035,.03,[.82,.83,.76]);
+}else{
+ roundedBox(v,-w*.30,cameraY,rearZ-.004,.32,.52,.045,.08,[.24,.27,.31]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.22-i*.15,.085*cameraScale);
+ disc(v,-w*.08,cameraY+.22,rearZ-.035,.03,[.82,.83,.76]);
+}
+const left=-w/2-.008,right=w/2+.008;
+if(isAppleBrand){box(v,left,h*.25,0,.022,.28,.055,metal);box(v,left,h*.04,0,.022,.22,.055,metal);box(v,right,h*.20,0,.022,.38,.055,metal)}
+else{box(v,left,h*.30,0,.022,.34,.055,metal);box(v,left,h*.06,0,.022,.26,.055,metal);box(v,right,h*.22,0,.022,.34,.055,metal)}
+box(v,0,-h/2,t*.02,.25,.018,t*.76,metal);
+for(let i=0;i<5;i++){disc(v,-.28+i*.14,-h*.49,t*.42,.012,[.025,.03,.04]);disc(v,.28-i*.14,-h*.49,t*.42,.012,[.025,.03,.04])}
+if(isFold){box(v,0,0,-t*.02,.035,h*.92,t*.94,[.49,.52,.57]);box(v,0,0,t*.10,.012,h*.90,.014,[.20,.23,.27]);roundedBox(v,w*.49,0,0,.045,h*.91,t*.82,.018,[.53,.56,.61])}
+if(wear){box(v,.12,.18,t*.64,.30,.012,.008,[.72,.74,.78],-.32);box(v,.18,.15,t*.64,.22,.009,.008,[.88,.90,.94],.28);box(v,-.22,-.25,-t*.67,.28,.009,.008,[.70,.72,.76],-.4)}
+if(defects.includes("display")){box(v,-.12,.12,t*.68,.48,.009,.007,[.92,.94,.98],-.62);box(v,.03,-.02,t*.68,.34,.008,.007,[.92,.94,.98],.48)}
+if(defects.includes("camera"))disc(v,-w*.30,h*.34,rearZ-.045,.11,[.85,.12,.10]);
+if(defects.includes("charging"))box(v,0,-h*.50,t*.08,.17,.025,.02,[.85,.16,.12]);
+if(defects.includes("audio")){disc(v,-.18,-h*.49,t*.48,.035,[.82,.18,.14]);disc(v,.18,-h*.49,t*.48,.035,[.82,.18,.14])}
+if(defects.includes("buttons"))box(v,right,h*.12,0,.03,.20,.06,[.86,.20,.14]);
+if(defects.includes("battery"))box(v,0,-.12,-t*.68,.42,.64,.018,[.78,.22,.13]);
+if(defects.includes("wireless"))disc(v,.27,-.42,rearZ-.025,.065,[.9,.28,.12]);
+if(defects.includes("sensors"))disc(v,.28,.20,rearZ-.025,.055,[.9,.28,.12]);
+return new Float32Array(v)}
+function mountFallback(canvas,id,key){
+ let ctx=null;try{ctx=canvas.getContext("2d")}catch(e){}
+ if(!ctx){canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Графический осмотр недоступен на этом устройстве.</p>');return null}
+ let angle=0,wear=false,scale=1;
+ canvas.width=Math.max(280,canvas.clientWidth||320)*2;canvas.height=560;
+ canvas.style.width="100%";canvas.style.height="280px";canvas.style.display="block";
+ const rounded=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
+ const draw=()=>{
+  const w=canvas.width,h=canvas.height,name=String(id).toLowerCase(),back=Math.cos(angle)<-.25,side=Math.abs(Math.sin(angle))>.78;
+  ctx.clearRect(0,0,w,h);ctx.fillStyle="#090e18";ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.05*scale,1.05*scale);
+  if(/airpods|wh1000|headphone/.test(name)){
+   if(/airpods/.test(name)){
+    for(const x of [-92,92]){ctx.fillStyle="#d9dde4";rounded(x-34,-80,68,132,30);ctx.fillStyle="#aeb6c3";rounded(x-12,20,24,112,12);ctx.fillStyle="#313b4b";ctx.beginPath();ctx.ellipse(x,-75,18,24,0,0,Math.PI*2);ctx.fill()}
+    ctx.fillStyle="#dfe4eb";rounded(-105,145,210,65,28);ctx.fillStyle="#9aa7b8";ctx.fillRect(-18,171,36,5);
+   }else{
+    ctx.strokeStyle="#202a38";ctx.lineWidth=28;ctx.beginPath();ctx.arc(0,-16,116,Math.PI,0);ctx.stroke();
+    ctx.strokeStyle="#65758a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-16,116,Math.PI,0);ctx.stroke();
+    for(const x of [-116,116]){ctx.fillStyle="#273446";rounded(x-42,-28,84,150,34);ctx.fillStyle="#111b2a";rounded(x-31,-16,62,126,28);ctx.fillStyle="#526176";ctx.beginPath();ctx.ellipse(x,43,23,39,0,0,Math.PI*2);ctx.fill()}
+   }
+  }else if(/powerbank/.test(name)){
+   ctx.fillStyle="#29384a";rounded(-126,-190,252,380,34);ctx.strokeStyle="#718096";ctx.lineWidth=5;ctx.strokeRect(-120,-184,240,368);
+   ctx.fillStyle="#111b29";rounded(-72,-148,144,42,12);ctx.fillStyle="#a8d7e8";ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.fillText("100%",0,-120);
+   for(let x=-42;x<=42;x+=28){ctx.fillStyle="#63c7a2";ctx.beginPath();ctx.arc(x,-70,5,0,Math.PI*2);ctx.fill()}
+   ctx.fillStyle="#090e18";rounded(-38,157,76,15,6);ctx.fillStyle="#090e18";rounded(55,157,30,15,5);
+   ctx.fillStyle="#8292a8";ctx.font="18px Arial";ctx.fillText("POWER BANK",0,110);
+  }else if(/macbook/.test(name)){
+   ctx.fillStyle="#7b8797";rounded(-160,-154,320,245,18);ctx.fillStyle="#111b2a";rounded(-146,-140,292,218,10);ctx.fillStyle="#283c54";rounded(-134,-128,268,194,5);
+   ctx.fillStyle="#9aa8b8";ctx.beginPath();ctx.moveTo(-182,100);ctx.lineTo(182,100);ctx.lineTo(145,133);ctx.lineTo(-145,133);ctx.closePath();ctx.fill();ctx.fillStyle="#59677a";rounded(-42,105,84,5,3);
+  }else if(/ipad|galaxy_tab/.test(name)){
+   ctx.fillStyle="#303c4d";rounded(-130,-194,260,388,28);ctx.fillStyle="#080f1b";rounded(-116,-180,232,360,19);ctx.fillStyle="#1d3955";rounded(-105,-168,210,336,12);ctx.fillStyle="#8997a8";ctx.beginPath();ctx.arc(0,177,4,0,Math.PI*2);ctx.fill();
+  }else{
+   const wide=/watch/.test(name),bw=wide?130:190,bh=wide?150:360;
+   ctx.fillStyle="#273446";rounded(-bw/2,-bh/2,bw,bh,wide?34:34);ctx.strokeStyle="#718096";ctx.lineWidth=5;ctx.stroke();
+   if(back){ctx.fillStyle="#39485b";rounded(-bw/2+12,-bh/2+12,bw-24,bh-24,24);
+    if(/iphone|pixel|galaxy|phone|zfold|custom_/.test(name)){ctx.fillStyle="#101827";rounded(-bw/2+22,-bh/2+22,Math.min(90,bw*.46),Math.min(112,bh*.32),16);for(let n=0;n<3;n++){ctx.fillStyle="#080e18";ctx.beginPath();ctx.arc(-bw/2+42+(n%2)*30,-bh/2+42+Math.floor(n/2)*30,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#8292a8";ctx.stroke()}}
+   }else if(side){ctx.fillStyle="#a9b5c4";rounded(-bw/2+8,-bh/2+8,Math.max(9,bw*.10),bh-16,6)}
+   else{ctx.fillStyle="#080f1b";rounded(-bw/2+9,-bh/2+9,bw-18,bh-18,24);ctx.fillStyle="#1d3955";rounded(-bw/2+17,-bh/2+48,bw-34,bh-96,14);ctx.fillStyle="#a7bed9";ctx.font="bold 18px Arial";ctx.textAlign="center";ctx.fillText("PEREPYK",0,5)}
+  }
+  if(wear){ctx.strokeStyle="#d5dce5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-55,25);ctx.lineTo(25,45);ctx.stroke()}
+  ctx.restore();ctx.fillStyle="#cbd5e1";ctx.font="20px Arial";ctx.textAlign="center";ctx.fillText("Режим совместимости · "+(side?"боковая грань":back?"задняя сторона":"передняя сторона"),w/2,h-30)
+ };
+ draw();
+ const api={id:key||id,reset(){angle=0;wear=false;draw()},view(v){angle=v==="front"?0:v==="back"?Math.PI:Math.PI/2;draw()},toggleWear(){wear=!wear;draw();return wear}};
+ viewers.add(api);bindPointerGestures(canvas,(dx)=>{angle+=dx*.018;draw()},delta=>{scale=Math.max(.72,Math.min(1.55,scale+delta*.002));draw()});return api
+}
+function mount(canvas,id,initialWear,key,defectList){if(!canvas||canvas.dataset.viewerReady)return;canvas.dataset.viewerReady="1";canvas.style.display="block";canvas.style.width="100%";canvas.style.maxWidth="100%";canvas.style.height="280px";canvas.style.touchAction="none";canvas.style.borderRadius="12px";canvas.style.background="#090e18";if(activeWebglContexts>=MAX_WEBGL_CONTEXTS){mountFallback(canvas,id,key);return}let gl;try{gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){}if(!gl){mountFallback(canvas,id,key);return}activeWebglContexts++;
+const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+try{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,VS));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.useProgram(p);const buf=gl.createBuffer(),pos=gl.getAttribLocation(p,"aPos"),color=gl.getAttribLocation(p,"aColor"),normal=gl.getAttribLocation(p,"aNormal"),uni=gl.getUniformLocation(p,"uMVP");gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);gl.enableVertexAttribArray(normal);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,36,24);
+let rx=-.16,ry=.48,zoom=2.85,wear=!!initialWear,defects=String(defectList||"").split(",").filter(Boolean),drag=false,lx=0,ly=0,data,frame=0,visible=typeof IntersectionObserver==="undefined",pageVisible=!document.hidden,observer=null,mutationObserver=null,resizeObserver=null,api=null,cleaned=false;
+function upload(){data=litGeometry(build(id,wear,defects));gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}
+function cleanup(){if(cleaned)return;cleaned=true;if(frame){cancelAnimationFrame(frame);frame=0}if(observer)observer.disconnect();if(mutationObserver)mutationObserver.disconnect();if(resizeObserver)resizeObserver.disconnect();else window.removeEventListener("resize",schedule);document.removeEventListener("visibilitychange",onVisibility);viewers.delete(api);activeWebglContexts=Math.max(0,activeWebglContexts-1);gl.deleteBuffer(buf);gl.deleteProgram(p)}
+function schedule(){if(!cleaned&&!frame&&visible&&pageVisible)frame=requestAnimationFrame(draw)}
+function onVisibility(){pageVisible=!document.hidden;if(pageVisible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}
+function draw(){frame=0;if(!canvas.isConnected){cleanup();return}if(!visible||!pageVisible)return;const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),d=Math.min(window.devicePixelRatio||1,2);if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d)}gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(.035,.055,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const m=mul(proj(.72,w/h,.1,20),mul(trans(-zoom),rot(rx,ry)));gl.uniformMatrix4fv(uni,false,m);gl.drawArrays(gl.TRIANGLES,0,data.length/9)}
+if(typeof IntersectionObserver!=="undefined"){observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.target===canvas){visible=e.isIntersecting;if(visible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}});observer.observe(canvas)}
+document.addEventListener("visibilitychange",onVisibility);
+if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(()=>schedule());resizeObserver.observe(canvas)}else window.addEventListener("resize",schedule);
+upload();bindPointerGestures(canvas,(dx,dy)=>{ry+=dx*.009;rx=Math.max(-1.42,Math.min(1.42,rx+dy*.009));schedule()},delta=>{zoom=Math.max(2.05,Math.min(4.8,zoom+delta*.004));schedule()});
+api={id:key||id,reset(){rx=-.16;ry=.48;zoom=2.85;wear=false;upload();schedule()},view(v){if(v==="front"){rx=0;ry=0}else if(v==="back"){rx=0;ry=Math.PI}else if(v==="side"){rx=0;ry=Math.PI/2}schedule()},toggleWear(){wear=!wear;upload();schedule();return wear}};viewers.add(api);if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(()=>{if(!canvas.isConnected)cleanup()});mutationObserver.observe(document.documentElement,{childList:true,subtree:true})}schedule();return api
+}catch(err){activeWebglContexts=Math.max(0,activeWebglContexts-1);canvas.dataset.viewerReady="";canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Не удалось запустить 3D-осмотр: '+String(err.message||err)+'</p>')}}
+function each(id,fn){for(const v of viewers)if(v.id===id)fn(v)}
+function reset(id){each(id,v=>v.reset())}
+function setView(id,view){each(id,v=>v.view(view))}
+function toggleWear(id){let result=false;each(id,v=>{result=v.toggleWear()});return result}
+window.Perepyk3D={mount,reset,setView,toggleWear};
+})()}else if(isXiaomi){
+ const layout=profile?.cameraLayout,cx=-w*.29,cy=cameraY;
+ if(layout==="xiaomi-ultra-round"||layout==="xiaomi-17-square"){
+  const radius=layout==="xiaomi-ultra-round"?.30:.25;
+  disc(v,cx,cy,rearZ-.008,radius,[.22,.24,.27]);disc(v,cx,cy,rearZ-.018,radius*.84,[.32,.34,.37]);
+  const pts=cameraCount>=4?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[-.09,.09],[.09,.09],[0,-.09]];
+  for(let i=0;i<Math.min(cameraCount,pts.length);i++)lens(cx+pts[i][0],cy+pts[i][1],.078*cameraScale);
+  disc(v,cx+.18,cy+.18,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="poco-wide-island"){
+  roundedBox(v,-w*.13,cy,rearZ-.005,w*.65,.56,.05,.10,[.16,.19,.23]);
+  for(let i=0;i<cameraCount;i++)lens(-w*.34+(i%2)*.22,cy+.15-Math.floor(i/2)*.22,.078*cameraScale);
+  disc(v,w*.10,cy+.16,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="redmi-poco-rect"){
+  roundedBox(v,cx,cy,rearZ-.005,.43,.60,.045,.10,[.23,.25,.29]);
+  for(let i=0;i<cameraCount;i++)lens(cx+(i%2)*.16-.08,cy+.20-Math.floor(i/2)*.19,.078*cameraScale);
+  disc(v,cx+.17,cy+.20,rearZ-.035,.032,[.82,.83,.76]);
+ }else{
+  roundedBox(v,cx,cy,rearZ-.005,.45,.50,.045,.10,[.23,.25,.29]);
+  for(let i=0;i<cameraCount;i++)lens(cx+(i%2)*.16-.08,cy+.16-Math.floor(i/2)*.19,.078*cameraScale);
+  disc(v,cx+.17,cy+.18,rearZ-.035,.032,[.82,.83,.76]);
+ }
 }else if(isHonor){
  const magic=/magic/.test(nonPhone),cx=-w*.26,cy=cameraY;
  if(magic){disc(v,cx,cy,rearZ-.008,.275,[.19,.21,.24]);disc(v,cx,cy,rearZ-.018,.235,[.32,.34,.37]);}
