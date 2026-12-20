@@ -11,6 +11,13 @@ The Android client uses the existing Supabase project for account authentication
    `https://otefbqxfeeoepasxmqzg.supabase.co/auth/v1/callback`
 4. **Prevent use of leaked passwords** is a plan-limited Supabase Auth feature (Pro and above). If the project is on the Free plan, the Dashboard may show it as unavailable. Do not upgrade solely for this toggle; document the remaining Auth security warning instead. The Perepyk client enforces a minimum of 8 characters, but that is not a substitute for checking compromised passwords.
 5. Keep **Secure email change**, **Secure password change**, and **Require current password when updating** enabled. Email confirmation can remain enabled; confirmation links must return to the configured Perepyk redirect URL.
+6. For native Android email confirmation with PKCE, open **Authentication → Emails → Confirm signup** and set the confirmation link to this template URL (keep the HTML-escaped `&amp;` separators):
+   ```html
+   <h2>Подтверждение адреса Perepyk</h2>
+   <p>Нажми ссылку, чтобы подтвердить email и завершить регистрацию.</p>
+   <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email">Подтвердить email</a></p>
+   ```
+   The app sends `perepyk://auth/callback` as `redirect_to`; this template passes the one-time token hash directly to the Android deep link, where the app verifies it with Supabase. Do not use the default `{{ .ConfirmationURL }}` for this native PKCE flow.
 
 ## Cloud save storage
 
