@@ -1454,14 +1454,46 @@ let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="sho
 window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true},credit(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money+value>Number.MAX_SAFE_INTEGER)return false;money=Math.round((money+value)*100)/100;saveGame();render();return true}};
 
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
-const PROPERTY_RENT_PERIOD=30*24*60*60*1000;
+const PROPERTY_ONLINE_RENT_PERIOD=10*60*1000;
+const PROPERTY_OFFLINE_RENT_PERIOD=60*60*1000;
+const PROPERTY_RENT_SCHEDULE_VERSION=2;
 const PROPERTY_CATALOG=[
  {key:"studio",name:"Студия",city:"Таллин",type:"Квартира",price:3200000,rent:28000,area:"28 м²",description:"Компактная студия для одного арендатора."},
  {key:"onebed",name:"Однокомнатная квартира",city:"Рига",type:"Квартира",price:4600000,rent:39000,area:"42 м²",description:"Отдельная спальня и кухня-гостиная."},
  {key:"twobed",name:"Двухкомнатная квартира",city:"Вильнюс",type:"Квартира",price:6900000,rent:57000,area:"61 м²",description:"Подходит паре или небольшой семье."},
  {key:"suburb",name:"Дом в пригороде",city:"Тарту",type:"Дом",price:9800000,rent:82000,area:"96 м²",description:"Небольшой частный дом с участком."},
  {key:"premium",name:"Премиум-апартаменты",city:"Таллин",type:"Апартаменты",price:14500000,rent:118000,area:"83 м²",description:"Дорогой объект в хорошем районе."},
- {key:"office",name:"Небольшой офис",city:"Хельсинки",type:"Коммерческое помещение",price:18500000,rent:145000,area:"105 м²",description:"Отдельное коммерческое помещение под аренду."}
+ {key:"office",name:"Небольшой офис",city:"Хельсинки",type:"Коммерческое помещение",price:18500000,rent:145000,area:"105 м²",description:"Отдельное коммерческое помещение под аренду."},
+{key:"loft",name:"Лофт в центре",city:"Таллин",type:"Лофт",price:11200000,rent:96000,area:"74 м²",description:"Открытая планировка в переоборудованном здании."},
+ {key:"penthouse",name:"Пентхаус с террасой",city:"Таллин",type:"Пентхаус",price:38500000,rent:310000,area:"168 м²",description:"Верхний этаж, панорамные окна и терраса."},
+ {key:"townhouse",name:"Таунхаус",city:"Пярну",type:"Таунхаус",price:16800000,rent:138000,area:"122 м²",description:"Два этажа и собственный небольшой двор."},
+ {key:"cottage",name:"Загородный коттедж",city:"Хаапсалу",type:"Коттедж",price:22400000,rent:175000,area:"154 м²",description:"Дом для семейного отдыха у побережья."},
+ {key:"villa",name:"Вилла с бассейном",city:"Пярну",type:"Вилла",price:52700000,rent:425000,area:"245 м²",description:"Большая вилла с бассейном и садом."},
+ {key:"micro",name:"Микроквартира",city:"Таллин",type:"Квартира",price:2100000,rent:18500,area:"19 м²",description:"Небольшое жильё рядом с транспортом."},
+ {key:"family",name:"Семейная квартира",city:"Тарту",type:"Квартира",price:8900000,rent:74000,area:"88 м²",description:"Три комнаты и отдельная кухня."},
+ {key:"duplex",name:"Двухуровневая квартира",city:"Рига",type:"Дуплекс",price:13200000,rent:108000,area:"104 м²",description:"Два жилых уровня в городском доме."},
+ {key:"penthouse_riga",name:"Пентхаус в центре",city:"Рига",type:"Пентхаус",price:29800000,rent:245000,area:"151 м²",description:"Просторная квартира с видом на город."},
+ {key:"student",name:"Студенческая квартира",city:"Тарту",type:"Квартира",price:3900000,rent:34000,area:"36 м²",description:"Практичное жильё рядом с университетом."},
+ {key:"cabin",name:"Лесной домик",city:"Отепя",type:"Загородный дом",price:7400000,rent:61000,area:"67 м²",description:"Небольшой дом для спокойного отдыха."},
+ {key:"farm",name:"Фермерский дом",city:"Выру",type:"Дом с участком",price:12600000,rent:99000,area:"138 м²",description:"Жилой дом с большим земельным участком."},
+ {key:"shop",name:"Уличный магазин",city:"Таллин",type:"Торговое помещение",price:15600000,rent:132000,area:"92 м²",description:"Помещение с витриной на проходной улице."},
+ {key:"cafe",name:"Помещение под кафе",city:"Рига",type:"HoReCa",price:19400000,rent:165000,area:"126 м²",description:"Зал и подсобная зона для кафе."},
+ {key:"restaurant",name:"Ресторанное помещение",city:"Вильнюс",type:"HoReCa",price:31200000,rent:260000,area:"218 м²",description:"Большое помещение под ресторан."},
+ {key:"warehouse",name:"Складской блок",city:"Тарту",type:"Склад",price:17800000,rent:142000,area:"310 м²",description:"Склад с удобным подъездом для грузового транспорта."},
+ {key:"logistics",name:"Логистический ангар",city:"Рига",type:"Складской комплекс",price:46200000,rent:365000,area:"820 м²",description:"Ангар для хранения и распределения товаров."},
+ {key:"cowork",name:"Офис в коворкинге",city:"Таллин",type:"Офис",price:6800000,rent:59000,area:"48 м²",description:"Небольшой офисный блок в деловом пространстве."},
+ {key:"floor",name:"Офисный этаж",city:"Хельсинки",type:"Офис",price:58500000,rent:470000,area:"540 м²",description:"Целый этаж в современном бизнес-центре."},
+ {key:"clinic",name:"Медицинский кабинет",city:"Вильнюс",type:"Коммерческое помещение",price:9800000,rent:85000,area:"64 м²",description:"Подходит для частного кабинета или небольшой клиники."},
+ {key:"salon",name:"Салон красоты",city:"Таллин",type:"Коммерческое помещение",price:8200000,rent:71000,area:"59 м²",description:"Готовое помещение с несколькими рабочими зонами."},
+ {key:"parking",name:"Паркинг на 12 мест",city:"Таллин",type:"Паркинг",price:6300000,rent:52000,area:"180 м²",description:"Закрытая парковочная зона в жилом квартале."},
+ {key:"garage",name:"Гаражный бокс",city:"Тарту",type:"Гараж",price:1850000,rent:16000,area:"24 м²",description:"Индивидуальный гараж с электричеством."},
+ {key:"hotel",name:"Мини-отель",city:"Пярну",type:"Гостиница",price:64900000,rent:510000,area:"690 м²",description:"Небольшой гостиничный объект для туристического сезона."},
+ {key:"hostel",name:"Хостел",city:"Рига",type:"Гостиница",price:35400000,rent:285000,area:"390 м²",description:"Многоместное размещение в городской части."},
+ {key:"retail",name:"Торговый павильон",city:"Вильнюс",type:"Торговое помещение",price:4600000,rent:39000,area:"31 м²",description:"Компактная точка для розничной торговли."},
+ {key:"industrial",name:"Производственный цех",city:"Нарва",type:"Промышленное помещение",price:28600000,rent:225000,area:"460 м²",description:"Цех с отдельной зоной погрузки."},
+ {key:"workshop",name:"Автомастерская",city:"Таллин",type:"Автосервис",price:23900000,rent:195000,area:"275 м²",description:"Бокс с подъёмниками и клиентской зоной."},
+ {key:"land",name:"Участок под застройку",city:"Тарту",type:"Земельный участок",price:14900000,rent:115000,area:"1 200 м²",description:"Участок под временное коммерческое использование."},
+ {key:"seaside",name:"Апартаменты у моря",city:"Пярну",type:"Апартаменты",price:17800000,rent:148000,area:"96 м²",description:"Квартира для долгосрочной или сезонной аренды."}
 ];
 let properties=[],nextPropertyId=1,propertyTotalRent=0;
 let market={label:"Обычный спрос",factor:1,updatedAt:0};
@@ -1530,6 +1562,7 @@ business:business,
 properties:properties,
 nextPropertyId:nextPropertyId,
 propertyTotalRent:propertyTotalRent,
+propertyRentScheduleVersion:PROPERTY_RENT_SCHEDULE_VERSION,
 market:market,
 currentTab:currentTab,
 autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),
@@ -1562,7 +1595,8 @@ dailySales:Number.isFinite(b.dailySales)?Math.max(0,Math.min(3,Math.floor(b.dail
 achievements:Array.isArray(b.achievements)?b.achievements.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)):[]
 };
 }
-properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>({id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now(),rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}));
+const propertyScheduleMigrated=s.propertyRentScheduleVersion!==PROPERTY_RENT_SCHEDULE_VERSION;
+properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>({id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:propertyScheduleMigrated?Date.now():(Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now()),rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}));
 nextPropertyId=Math.max(Number.isFinite(s.nextPropertyId)?Math.floor(s.nextPropertyId):1,...properties.map(p=>p.id+1),1);
 propertyTotalRent=Number.isFinite(s.propertyTotalRent)?Math.max(0,s.propertyTotalRent):0;
 if(s.market&&typeof s.market==="object"){
@@ -1596,8 +1630,10 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
-const rentSettled=processPropertyRent(Date.now(),false);
-if(s.startMoneyMigrated!==true||storageMigrated||rentSettled)saveGame();
+const rentSettled=processPropertyRent(Date.now(),false,true);
+const propertySessionStartedAt=Date.now();
+properties.forEach(p=>p.lastRentAt=propertySessionStartedAt);
+if(s.startMoneyMigrated!==true||storageMigrated||rentSettled||propertyScheduleMigrated||properties.length)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
@@ -2270,17 +2306,18 @@ function render(){redraw();scheduleSave()}
 
 let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2500)}
 
-function processPropertyRent(now,shouldSave){
+function processPropertyRent(now,shouldSave,offline){
  let changed=false;
+ const period=offline?PROPERTY_OFFLINE_RENT_PERIOD:PROPERTY_ONLINE_RENT_PERIOD;
  properties.forEach(p=>{
   if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0)p.lastRentAt=now;
   const elapsed=Math.max(0,now-p.lastRentAt);
-  const periods=Math.min(1200,Math.floor(elapsed/PROPERTY_RENT_PERIOD));
+  const periods=Math.min(1200,Math.floor(elapsed/period));
   if(periods>0){
    const income=Math.round(p.rent*periods);
    money=Math.round((money+income)*100)/100;
    propertyTotalRent+=income;
-   p.lastRentAt+=periods*PROPERTY_RENT_PERIOD;
+   p.lastRentAt+=periods*period;
    changed=true;
   }
  });
@@ -2293,7 +2330,7 @@ function buyProperty(key){
  if(money<item.price){toast("Недостаточно личных денег");return}
  money=Math.round((money-item.price)*100)/100;
  properties.push({id:nextPropertyId++,key:item.key,boughtAt:Date.now(),lastRentAt:Date.now(),rent:item.rent,price:item.price});
- saveGame();renderProperties();render();toast("Недвижимость куплена. Аренда начисляется раз в 30 дней.");
+ saveGame();renderProperties();render();toast("Недвижимость куплена. Выплата: раз в 10 минут в игре, раз в час вне игры.");
 }
 function sellProperty(id){
  const p=properties.find(x=>x.id===id);if(!p)return;
@@ -2304,21 +2341,22 @@ function sellProperty(id){
 }
 function renderProperties(){
  const root=document.getElementById("realestate-content");if(!root)return;
- processPropertyRent(Date.now(),true);
- const monthly=properties.reduce((sum,p)=>sum+p.rent,0);
- const next=properties.length?Math.max(0,Math.min(...properties.map(p=>PROPERTY_RENT_PERIOD-(Date.now()-p.lastRentAt)))):0;
- const until=properties.length?Math.ceil(next/86400000)+" дн.":"—";
+ processPropertyRent(Date.now(),true,false);
+ const payout=properties.reduce((sum,p)=>sum+p.rent,0);
  const owned=properties.length?properties.map(p=>{
-  const c=PROPERTY_CATALOG.find(x=>x.key===p.key),remaining=Math.max(0,Math.ceil((PROPERTY_RENT_PERIOD-(Date.now()-p.lastRentAt))/86400000));
-  return '<div class="realestate-card"><div class="realestate-icon">🏠</div><div class="realestate-info"><b>'+c.name+'</b><div class="realestate-meta">'+c.city+' · '+c.type+' · '+c.area+'<br>Аренда: <strong>'+fmt(p.rent)+'/мес.</strong><br>Следующая выплата: через '+remaining+' дн.</div><div class="realestate-actions"><button class="btn red" onclick="sellProperty('+p.id+')">Продать за '+fmt(Math.round(p.price*.8))+'</button></div></div></div>';
+  const c=PROPERTY_CATALOG.find(x=>x.key===p.key);
+  const remaining=Math.max(0,Math.ceil((PROPERTY_ONLINE_RENT_PERIOD-(Date.now()-p.lastRentAt))/60000));
+  return '<div class="realestate-card"><div class="realestate-icon">🏠</div><div class="realestate-info"><b>'+c.name+'</b><div class="realestate-meta">'+c.city+' · '+c.type+' · '+c.area+'<br>Аренда: <strong>'+fmt(p.rent)+'/выплату</strong><br>Следующая выплата: примерно через '+remaining+' мин. активной игры</div><div class="realestate-actions"><button class="btn red" onclick="sellProperty('+p.id+')">Продать за '+fmt(Math.round(p.price*.8))+'</button></div></div></div>';
  }).join(""):'<div class="realestate-empty">Пока нет объектов. Купи первую квартиру или помещение, чтобы получать арендный доход. Бизнес для этого не нужен.</div>';
- const market=PROPERTY_CATALOG.map(p=>'<div class="realestate-card"><div class="realestate-icon">'+(p.type==="Дом"?"🏡":p.type==="Коммерческое помещение"?"🏢":"🏠")+'</div><div class="realestate-info"><b>'+p.name+'</b><div class="realestate-meta">'+p.city+' · '+p.type+' · '+p.area+'<br>'+p.description+'</div><div class="realestate-price">'+fmt(p.price)+'</div><div class="realestate-meta">Арендная плата: <strong>'+fmt(p.rent)+'/мес.</strong></div><div class="realestate-actions"><button class="btn green" onclick="buyProperty(\''+p.key+'\')">Купить</button></div></div></div>').join("");
- root.innerHTML='<div class="realestate-hero"><small>ЛИЧНЫЕ ИНВЕСТИЦИИ · НЕ ЗАВИСИТ ОТ БИЗНЕСА</small><strong>'+fmt(money)+'</strong><small>Доступно на личном счёте</small><div style="display:flex;gap:18px;margin-top:14px"><div><small>Объектов</small><b style="display:block;font-size:20px">'+properties.length+'</b></div><div><small>Доход за месяц</small><b style="display:block;font-size:20px">'+fmt(monthly)+'</b></div><div><small>Всего получено</small><b style="display:block;font-size:20px">'+fmt(propertyTotalRent)+'</b></div></div></div><div class="realestate-meta">Выплата начисляется автоматически каждые 30 дней владения. Пока игра закрыта, прошедшее время тоже учитывается. Следующая выплата: '+until+'.</div><div class="realestate-section">Мои объекты</div>'+owned+'<div class="realestate-section">Рынок недвижимости</div>'+market;
+ const market=PROPERTY_CATALOG.map(p=>'<div class="realestate-card"><div class="realestate-icon">'+(p.type==="Дом"||p.type==="Коттедж"||p.type==="Вилла"?"🏡":p.type==="Коммерческое помещение"||p.type==="Офис"||p.type==="Склад"?"🏢":"🏠")+'</div><div class="realestate-info"><b>'+p.name+'</b><div class="realestate-meta">'+p.city+' · '+p.type+' · '+p.area+'<br>'+p.description+'</div><div class="realestate-price">'+fmt(p.price)+'</div><div class="realestate-meta">Арендная плата: <strong>'+fmt(p.rent)+'/выплату</strong></div><div class="realestate-actions"><button class="btn green" onclick="buyProperty(\''+p.key+'\')">Купить</button></div></div></div>').join("");
+ root.innerHTML='<div class="realestate-hero"><small>ЛИЧНЫЕ ИНВЕСТИЦИИ · НЕ ЗАВИСИТ ОТ БИЗНЕСА</small><strong>'+fmt(money)+'</strong><small>Доступно на личном счёте</small><div style="display:flex;gap:18px;margin-top:14px"><div><small>Объектов</small><b style="display:block;font-size:20px">'+properties.length+'</b></div><div><small>Доход за выплату</small><b style="display:block;font-size:20px">'+fmt(payout)+'</b></div><div><small>Всего получено</small><b style="display:block;font-size:20px">'+fmt(propertyTotalRent)+'</b></div></div></div><div class="realestate-meta">Каждый объект приносит указанную сумму раз в 10 минут активной игры или раз в час вне игры. Выплаты автоматически добавляются к личному балансу.</div><div class="realestate-section">Мои объекты</div>'+owned+'<div class="realestate-section">Рынок недвижимости</div>'+market;
 }
 
 function updateClock(){const d=new Date(),hm=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");document.getElementById("clock").textContent=hm;document.getElementById("home-time").textContent=hm;const days=["вс","пн","вт","ср","чт","пт","сб"];document.getElementById("home-date").textContent=days[d.getDay()]+", "+d.getDate()}
 setInterval(updateClock,1000);updateClock();
-setInterval(function(){if(processPropertyRent(Date.now(),true)){if(currentApp==="realestateapp")renderProperties();render()}},60000);
+setInterval(function(){const offline=document.hidden===true;if(processPropertyRent(Date.now(),true,offline)){if(currentApp==="realestateapp")renderProperties();render()}},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){const resumedAt=Date.now();const settled=processPropertyRent(resumedAt,true,true);properties.forEach(p=>p.lastRentAt=resumedAt);saveGame();if(settled){if(currentApp==="realestateapp")renderProperties();render()}}else{properties.forEach(p=>p.lastRentAt=Date.now());saveGame()}});
+window.addEventListener("pagehide",function(){properties.forEach(p=>p.lastRentAt=Date.now());saveGame()});
 
 /* ===== ИГРЫ (Flappy / Race) ===== */
 const gamesState={menuVisible:true,flappy:{running:false,state:null},racing:{running:false,state:null}};
