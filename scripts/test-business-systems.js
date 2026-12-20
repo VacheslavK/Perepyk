@@ -487,3 +487,14 @@ pass("market purchases use player wallet before business is opened", source.incl
 const walletUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
 pass("player balance is not duplicated in purchase, workshop, or casino headers", walletUi.includes('<div class="app-header">Перекуп</div>') && walletUi.includes('<div class="app-header">Мастерская</div>') && walletUi.includes('<div class="app-header">Казино</div>'));
 pass("wallet supports bank credits", walletUi.includes('credit(amount){const value=Number(amount)') && walletUi.includes('money=Math.round((money+value)*100)/100'));
+
+// 4.4: market assortment is budget-aware, the new business app inherits themes,
+// and 3D phones have manufacturer-specific geometry instead of one generic shell.
+pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("marketOffersFor(p).some(o=>o.price<=marketPriceLimit(p.currency))"));
+pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price<=maxPrice)") && source.includes("price>marketPriceLimit(p.currency)"));
+const phoneUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены до 150%"));
+const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
+pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
+const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=id.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)"));
