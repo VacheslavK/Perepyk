@@ -1,0 +1,240 @@
+# Каталог телефонов Perepyk
+
+В каталоге игры на ветке 4.6 содержится **173 позиции**. Это список игровых объявлений, а не утверждение, что все позиции являются актуальными моделями на рынке. Отдельно помечены вымышленные позиции и реплика.
+
+## Apple iPhone
+
+- iPhone SE (2020)
+- iPhone XR
+- iPhone 11
+- iPhone 12
+- iPhone 13
+- iPhone Duo *(вымышленная складная модель)*
+- iPhone 12 Pro
+- iPhone 12 Pro Max
+- iPhone 13 mini
+- iPhone 13 Pro
+- iPhone 13 Pro Max
+- iPhone 14
+- iPhone 14 Pro
+- iPhone 14 Pro Max
+- iPhone 15
+- iPhone 15 Pro
+- iPhone 15 Pro Max
+- iPhone 16
+- iPhone 16 Pro
+- iPhone 16 Pro Max
+- iPhone 11 Pro
+- iPhone 11 Pro Max
+- iPhone 12 mini
+- iPhone SE (2022)
+- iPhone 14 Plus
+- iPhone 15 Plus
+- iPhone 16 Plus
+- iPhone 16e
+- iPhone 17
+- iPhone 17 Pro
+- iPhone 8
+- iPhone X
+- iPhone XS
+- iPhone XS Max
+- iPhone  XR 128 ГБ
+- iPhone 17 Pro Max
+- iPhone 17 Pro Max
+- iPhone 17 Air
+
+## Samsung
+
+- Samsung Galaxy A05
+- Samsung Galaxy A14
+- Samsung Galaxy A54
+- Samsung Galaxy S21
+- Samsung Galaxy S23
+- Samsung Galaxy Note 10
+- Samsung Galaxy Z Flip 4
+- Samsung Galaxy A32
+- Samsung Galaxy A52s
+- Samsung Galaxy A55
+- Samsung Galaxy A56
+- Samsung Galaxy S22
+- Samsung Galaxy S22 Ultra
+- Samsung Galaxy S23 FE
+- Samsung Galaxy S24
+- Samsung Galaxy S24 Ultra
+- Samsung Galaxy S25
+- Samsung Galaxy S20 FE
+- Samsung Galaxy S21 FE
+- Samsung Galaxy S21 Ultra
+- Samsung Galaxy S22+
+- Samsung Galaxy S23+
+- Samsung Galaxy S23 Ultra
+- Samsung Galaxy S24+
+- Samsung Galaxy S24 FE
+- Samsung Galaxy S25+
+- Samsung Galaxy Z Fold5
+- Samsung Galaxy S23 Ultra (реплика) *(реплика, не оригинальная модель)*
+- Samsung E1200
+- Samsung Galaxy S10
+- Samsung Galaxy S10+
+- Samsung Galaxy S20
+- Samsung Galaxy S20 Ultra
+- Samsung Galaxy Note 20
+- Samsung Galaxy Note 20 Ultra
+- Samsung Galaxy Z Flip 5
+- Samsung Galaxy Z Flip 6
+- Samsung Galaxy Z Fold 4
+- Samsung Galaxy Z Fold 6
+- Samsung Galaxy S25 Ultra
+- Samsung Galaxy S26
+- Samsung Galaxy S26+
+- Samsung Galaxy S26 Ultra
+
+## Xiaomi / Redmi / POCO
+
+- Xiaomi Redmi 9A
+- Xiaomi Redmi Note 12
+- Xiaomi 13
+- POCO X5 Pro
+- Xiaomi Redmi Note 13
+- POCO X6 Pro
+- POCO X7 Pro
+- Xiaomi 13T Pro
+- Xiaomi 14
+- Xiaomi 14T
+- Xiaomi 14T Pro
+- Xiaomi Redmi Note 14
+- Xiaomi Redmi Note 14 Pro
+- Xiaomi Redmi Note 14 Pro+
+- POCO F6
+- POCO F7
+- POCO X6
+- POCO M6 Pro
+- Xiaomi Redmi 10
+- Xiaomi Redmi 12
+- Xiaomi Redmi 13C
+- Xiaomi Redmi Note 10 Pro
+- Xiaomi Redmi Note 11
+- Xiaomi Redmi Note 11 Pro
+- Xiaomi Redmi Note 12 Pro
+- Xiaomi Redmi Note 13 Pro
+- Xiaomi 12
+- Xiaomi 12T Pro
+- Xiaomi 14 Ultra
+- POCO F5
+- POCO F5 Pro
+- POCO X5
+- Xiaomi 17
+- Xiaomi 17 Ultra
+- Redmi Note 15 Pro+
+- POCO F8 Ultra
+
+## realme
+
+- Realme C55
+
+## HONOR
+
+- Honor X8
+- HONOR Magic6 Pro
+- HONOR 90
+- HONOR X9b
+- HONOR Magic5 Pro
+- HONOR Magic8 Pro
+
+## Huawei
+
+- HUAWEI nova Y61
+- HUAWEI P30 Pro
+- HUAWEI P40 Pro
+- HUAWEI Mate 40 Pro
+- HUAWEI Pura 80 Pro
+
+## TECNO
+
+- Tecno Spark 10
+
+## Google Pixel
+
+- Google Pixel 7
+- Google Pixel 8
+- Google Pixel 8 Pro
+- Google Pixel 8a
+- Google Pixel 9
+- Google Pixel 9 Pro
+- Google Pixel 6
+- Google Pixel 6 Pro
+- Google Pixel 7a
+- Google Pixel Fold
+- Google Pixel 10
+- Google Pixel 10 Pro
+- Google Pixel 10 Pro XL
+
+## Sony
+
+- Sony Xperia 5 III
+- Sony Xperia 1 IV
+- Sony Xperia 1 VII
+
+## OnePlus
+
+- OnePlus 12
+- OnePlus 10 Pro
+- OnePlus 11
+- OnePlus Nord 3
+- OnePlus 15
+
+## Motorola
+
+- Motorola Edge 50 Pro
+- Motorola Razr 50
+- Motorola Edge 70
+
+## Nothing
+
+- Nothing Phone (2a)
+- Nothing Phone (3a)
+- Nothing Phone (2)
+- Nothing Phone (3)
+
+## OPPO
+
+- OPPO Reno12 5G
+- OPPO Find X5 Pro
+- OPPO Reno 10
+- OPPO Find X9 Pro
+
+## Кнопочные телефоны
+
+- Nokia 105
+- Nokia 3310
+- BQ-2432 Tank
+- Vertex D514
+- Philips Xenium E181
+
+## Прочие / специальные
+
+- Vivo V29
+- Vivo X90 Pro
+
+## ASUS
+
+- ASUS ROG Phone 6
+- ASUS Zenfone 10
+- ASUS ROG Phone 9 Pro
+
+## vivo
+
+- vivo X300 Pro
+
+# Источники для геометрии и проверки характеристик
+
+- Apple iPhone 17: https://www.apple.com/iphone-17/specs/ — габариты 149,6 × 71,5 × 7,95 мм, внешний вид и камера.
+- Samsung Galaxy S26: https://www.samsung.com/us/smartphones/galaxy-s26/ — габариты линейки, толщина, вес и компоновка камер.
+- Samsung Galaxy S25: https://www.samsungmobilepress.com/media-assets/galaxy-s25?tab=specs — габариты и расположение камер.
+- Google Pixel: https://support.google.com/pixelphone/answer/7158570?hl=en — официальная таблица размеров и характеристик Pixel.
+- Xiaomi 17: https://www.hinnavaatlus.ee/products/Mobiiltelefonid/Mobiiltelefonid/f99a836a949c31c2160f9e0bc10e20d6/ — опубликованные размеры и конструкция; для финальной геометрии предпочтителен официальный чертёж производителя.
+- Сравнение габаритов и доступных 3D-видов: https://www.pcpartperformance.com/phones/ — вспомогательная сверка размеров, не замена первичным источникам.
+
+# Примечание по 3D
+
+В версии 4.6 добавлены модельные профили размеров для ряда актуальных линеек iPhone, Galaxy, Pixel, Xiaomi, OnePlus и Sony. Остальные позиции пока используют геометрию по семейству производителя и типу устройства. Поэтому этот каталог не следует считать завершённой индивидуальной реконструкцией всех 173 корпусов: для неё нужно последовательно подтвердить размеры, толщину, форму блока камер, кнопки и разъёмы каждой модели по первичным материалам производителя.
