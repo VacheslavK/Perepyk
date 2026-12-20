@@ -9,8 +9,8 @@ The Android client uses the existing Supabase project for account authentication
 2. In **Authentication → Sign In / Providers**, enable Email (password) sign-in.
 3. To enable Google sign-in, enable Google and enter the OAuth Client ID and Client Secret from Google Cloud. In Google Cloud, add this Supabase callback URL as an authorized redirect URI:
    `https://otefbqxfeeoepasxmqzg.supabase.co/auth/v1/callback`
-4. Enable leaked-password protection in **Authentication → Password Security**. The current Supabase security advisor reports this setting as disabled, so treat enabling it as a release prerequisite.
-5. Keep email confirmation enabled if desired. Confirmation links are routed back through the Perepyk deep link.
+4. **Prevent use of leaked passwords** is a plan-limited Supabase Auth feature (Pro and above). If the project is on the Free plan, the Dashboard may show it as unavailable. Do not upgrade solely for this toggle; document the remaining Auth security warning instead. The Perepyk client enforces a minimum of 8 characters, but that is not a substitute for checking compromised passwords.
+5. Keep **Secure email change**, **Secure password change**, and **Require current password when updating** enabled. Email confirmation can remain enabled; confirmation links must return to the configured Perepyk redirect URL.
 
 ## Cloud save storage
 
