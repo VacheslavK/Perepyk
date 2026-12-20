@@ -54,5 +54,29 @@ check("failed local cloud replacement rolls back the prior save",
   /previousRaw===null/.test(business) &&
   /localStorage\.setItem\(KEY,previousRaw\)/.test(business));
 
+// Native save-file exchange must preserve the existing progress on invalid imports.
+const index = read("app/src/main/assets/index.html");
+check("legacy export includes a versioned save package",
+  /format:"perepyk-save",formatVersion:1/.test(index) &&
+  /AndroidBridge\.exportSave\(payload\)/.test(index));
+check("legacy import validates save structure before writing",
+  /Array\.isArray\(saved\.shop\)/.test(index) &&
+  /Array\.isArray\(saved\.stock\)/.test(index) &&
+  index.indexOf("Storage.set(\"perekup_save\",saveRaw)") >
+    index.indexOf('throw new Error("Файл сохранения повреждён или несовместим")'));
+check("legacy import creates a backup before replacing progress",
+  index.indexOf('Storage.set("perekup_import_backup"') <
+    index.indexOf('Storage.set("perekup_save",saveRaw)'));
+check("business import validates version and preserves prior save",
+  /format:"perepyk-business-save",formatVersion:1/.test(business) &&
+  /KEY+"_before_import"/.test(business) &&
+  /validBusinessState\(pkg\.data\)/.test(business));
+check("native file picker enforces size limit and safely quotes imported JSON",
+  /buffer\.size\(\) \+ count > 15000000/.test(activity) &&
+  /JSONObject\.quote\(json\)/.test(activity) &&
+  /ACTION_OPEN_DOCUMENT/.test(activity));
+check("native export writes UTF-8 data and clears pending payload",
+  /out\.write\(pendingExport\.getBytes\(StandardCharsets\.UTF_8\)\)/.test(activity) &&
+  /finally\s*\{\s*pendingExport = null;/.test(activity));
 console.log("Android auth and cloud-save wiring checks: " + checks.length + " passed.");
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
