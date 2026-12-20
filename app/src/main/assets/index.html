@@ -2303,12 +2303,13 @@ let toastTimer;function toast(msg){const t=document.getElementById("toast");t.te
 
 function processPropertyRent(now,shouldSave,mode){
  const currentMode=mode==="active"?"active":"offline";
- let changed=false,progressed=false;
+ let changed=false,progressed=false,modeChanged=false;
  properties.forEach(p=>{
   if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0){p.lastRentAt=now;p.activeRentProgressMs=0;p.offlineRentProgressMs=0;p.rentMode=currentMode;return}
   if(!Number.isFinite(p.activeRentProgressMs)||p.activeRentProgressMs<0)p.activeRentProgressMs=0;
   if(!Number.isFinite(p.offlineRentProgressMs)||p.offlineRentProgressMs<0)p.offlineRentProgressMs=0;
   const previousMode=p.rentMode==="active"?"active":"offline";
+  if(previousMode!==currentMode)modeChanged=true;
   const elapsed=Math.max(0,now-p.lastRentAt);
   if(elapsed>0){
    if(previousMode==="active")p.activeRentProgressMs=Math.min(p.activeRentProgressMs+elapsed,PROPERTY_ACTIVE_PERIOD*1200);
@@ -2328,7 +2329,7 @@ function processPropertyRent(now,shouldSave,mode){
   p.lastRentAt=now;
   p.rentMode=currentMode;
  });
- if(shouldSave&&(changed||progressed))saveGame();
+ if(shouldSave&&(changed||progressed||modeChanged))saveGame();
  return changed;
 }
 function buyProperty(key){
