@@ -1311,6 +1311,53 @@ const MODELS=[
 {name:"OnePlus 15",base:70000},{name:"Nothing Phone (3)",base:52000},{name:"Motorola Edge 70",base:48000},{name:"Sony Xperia 1 VII",base:85000},
 {name:"HONOR Magic8 Pro",base:90000},{name:"HUAWEI Pura 80 Pro",base:82000},{name:"OPPO Find X9 Pro",base:90000},{name:"vivo X300 Pro",base:88000},{name:"ASUS ROG Phone 9 Pro",base:75000}
 ];
+
+// Manufacturer-confirmed storage configurations. Empty lists mean that the exact
+// regional variants have not yet been verified; never invent a capacity.
+const PHONE_STORAGE_OPTIONS={
+ "iPhone SE (2020)":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone XR":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone 11":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone 12":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone 13":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone Duo":["256 ГБ","512 ГБ","1 ТБ","2 ТБ"],
+ "iPhone 12 Pro":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 12 Pro Max":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 13 mini":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 13 Pro":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 13 Pro Max":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 14":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 14 Pro":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 14 Pro Max":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 15":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 15 Pro":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 15 Pro Max":["256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 16":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 16 Pro":["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 16 Pro Max":["256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 11 Pro":["64 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 11 Pro Max":["64 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 12 mini":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone SE (2022)":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone 14 Plus":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 15 Plus":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 16 Plus":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 16e":["128 ГБ","256 ГБ","512 ГБ"],
+ "iPhone 17":["256 ГБ","512 ГБ"],
+ "iPhone 17 Pro":["256 ГБ","512 ГБ","1 ТБ"],
+ "iPhone 17 Pro Max":["256 ГБ","512 ГБ","1 ТБ","2 ТБ"],
+ "iPhone 8":["64 ГБ","128 ГБ","256 ГБ"],
+ "iPhone X":["64 ГБ","256 ГБ"],
+ "iPhone XS":["64 ГБ","256 ГБ","512 ГБ"],
+ "iPhone XS Max":["64 ГБ","256 ГБ","512 ГБ"],
+ "iPhone  XR 128 ГБ":["128 ГБ"],
+ "iPhone 17 Air":["256 ГБ","512 ГБ","1 ТБ"]
+};
+function phoneStorageOptions(name){
+ const key=String(name||"").trim();
+ return Array.isArray(PHONE_STORAGE_OPTIONS[key])?PHONE_STORAGE_OPTIONS[key]:[];
+}
+
 const SELLERS=[
 "Дядя Ашот","Аноним с Авито","Студент перед сессией","Бабушка (телефон внучки)","Странный тип в капюшоне","Курьер, срочно нужны деньги",
 "Мастер из сервиса","Молодой папа","Коллекционер техники","Таксист на смене","Переезжающий сосед","Фотограф-фрилансер",
@@ -1613,7 +1660,7 @@ const fair=Math.round(m.base*wear/100)*100;
 const isDummy=kind!=="button"&&Math.random()<DUMMY_CHANCE;
 const dead=isDummy?true:Math.random()<DEAD_CHANCE;
 const battery=between(kind==="button"?80:kind==="fake"?60:72,100);
-const memory=kind==="button"?"—":rnd(["64 ГБ","128 ГБ","256 ГБ","512 ГБ"]);
+const storageOptions=kind==="button"?[]:phoneStorageOptions(m.name);\nconst memory=kind==="button"?"—":storageOptions.length?rnd(storageOptions):"Неизвестно";
 const colors=kind==="button"?["Чёрный","Синий"]:["Чёрный","Белый","Серый","Синий","Зелёный","Фиолетовый","Золотой"];
 const icloudLocked=kind!=="button"&&kind!=="fake"&&!isDummy&&Math.random()<0.025;
 const stolen=kind!=="button"&&kind!=="fake"&&!isDummy&&!icloudLocked&&Math.random()<0.025;
