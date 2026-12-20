@@ -85,3 +85,22 @@
 #purchase-market-content .biz-3d-actions .biz-btn{font-size:11px;padding:8px}
 #purchase-market-content .biz-3d-caption{font-size:10px;color:#7f91a9;margin-top:8px;line-height:1.4}
 #purchase-market-content .biz-note{padding:10px;border-radius:11px;background:#17283a;color:#b6c8df;font-size:12px;line-height:1.5;margin:10px 0}
+
+
+/* Perepyk 4.4: business and marketplace inherit the selected system theme. */
+#app-businessapp{--biz-bg:var(--th-bg,#090d14);--biz-panel:var(--th-panel,#172438);--biz-ink:var(--th-ink,#eef3fb);--biz-muted:var(--th-muted,#91a0b5);--biz-line:var(--th-line,#293b53);--biz-accent:var(--th-accent,#3478e5);--biz-radius:var(--th-radius,17px);background:var(--biz-bg)!important;color:var(--biz-ink)!important}
+#app-businessapp .app-header,#app-businessapp .biz-tabs{background:var(--th-head,var(--biz-panel))!important;color:var(--biz-ink)!important;border-color:var(--biz-line)!important}
+#app-businessapp .business-content{background:var(--biz-bg)!important;color:var(--biz-ink)!important}
+#app-businessapp .biz-card,#app-businessapp .biz-modal-box{background:var(--biz-panel)!important;color:var(--biz-ink)!important;border-color:var(--biz-line)!important;border-radius:var(--biz-radius)!important}
+#app-businessapp .biz-stat,#app-businessapp .biz-country,#app-businessapp .biz-choice,#app-businessapp .biz-note{background:color-mix(in srgb,var(--biz-panel) 84%,var(--biz-bg))!important;color:var(--biz-ink)!important;border-color:var(--biz-line)!important}
+#app-businessapp .biz-muted,#app-businessapp .biz-eyebrow,#app-businessapp .biz-country small{color:var(--biz-muted)!important}
+#app-businessapp .biz-btn,#app-businessapp .biz-tabs button.active{background:var(--biz-accent)!important;color:#fff!important}
+#app-businessapp .biz-btn.secondary,#app-businessapp .biz-tabs button{background:color-mix(in srgb,var(--biz-accent) 15%,var(--biz-panel))!important;color:var(--biz-ink)!important;border:1px solid var(--biz-line)!important}
+#app-businessapp .biz-btn.ghost{background:transparent!important;color:var(--biz-ink)!important;border-color:var(--biz-accent)!important}
+#app-businessapp .biz-money{color:var(--th-accent2,var(--biz-accent))!important}
+#app-businessapp .biz-3d-wrap,#app-businessapp .biz-3d-canvas{border-color:var(--biz-line)!important;border-radius:var(--biz-radius)!important}
+#app-perekupapp #purchase-market-content{background:var(--th-bg,#090d14)!important;color:var(--th-ink,#eef3fb)!important;border:1px solid var(--th-line,#293b53);border-radius:var(--th-radius,16px)!important}
+#purchase-market-content .biz-card,#purchase-market-content .biz-country{background:var(--th-panel,#172438)!important;color:var(--th-ink,#eef3fb)!important;border-color:var(--th-line,#293b53)!important;border-radius:var(--th-radius,16px)!important}
+#purchase-market-content .biz-muted,#purchase-market-content .biz-eyebrow{color:var(--th-muted,#91a0b5)!important}
+#purchase-market-content .biz-btn{background:var(--th-accent,#3478e5)!important;color:#fff!important;border-radius:var(--th-radius,12px)!important}
+#purchase-market-content .biz-btn.secondary,#purchase-market-content .biz-btn.ghost{background:var(--th-panel,#172438)!important;color:var(--th-ink,#eef3fb)!important;border:1px solid var(--th-line,#293b53)!important}
