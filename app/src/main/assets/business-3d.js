@@ -291,7 +291,7 @@ function buildKeypadPhone(name,wear,defects,profile){
  return new Float32Array(v)
 }
 function buildFoldablePhone(name,wear,defects,profile){
- const v=[],n=name.toLowerCase(),duo=profile?.cameraLayout==="iphone-duo"||/iphone[\s_-]*duo/.test(n),pixelFold=profile?.cameraLayout==="pixel-fold-camera-bar"||/pixel fold/.test(n),samsungFold=profile?.cameraLayout==="samsung-fold-triple"||/z[ _-]*fold/.test(n),razr=profile?.cameraLayout==="motorola-razr-cover"||/razr/.test(n),flip=profile?.cameraLayout==="samsung-flip-dual"||razr||/z[ _-]*flip/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,corner=profile?.cornerRadius||.075,frame=profile?.frameMaterial==="titanium"?[.72,.74,.78]:[.58,.61,.66],body=duo?[.48,.50,.54]:[.30,.33,.38],glass=[.025,.035,.05],rear=duo?[.24,.26,.29]:[.16,.19,.23];
+ const v=[],n=name.toLowerCase(),duo=profile?.screenLayout==="fold"||profile?.cameraLayout==="iphone-duo"||/iphone[\s_-]*duo/.test(n),pixelFold=profile?.screenLayout==="fold-inner"&&profile?.cameraLayout==="pixel-fold-camera-bar",samsungFold=profile?.screenLayout==="fold-inner"&&profile?.cameraLayout==="samsung-fold-triple",razr=profile?.cameraLayout==="motorola-razr-cover"||/razr/.test(n),flip=profile?.screenLayout==="fold-cover"||profile?.cameraLayout==="samsung-flip-dual"||razr||/z[ _-]*flip/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,corner=profile?.cornerRadius||.075,frame=profile?.frameMaterial==="titanium"?[.72,.74,.78]:[.58,.61,.66],body=duo?[.48,.50,.54]:[.30,.33,.38],glass=[.025,.035,.05],rear=duo?[.24,.26,.29]:[.16,.19,.23];
  if(flip){
   for(const sign of [-1,1])roundedBox(v,0,sign*h*.25,0,w,h/2-.012,t,corner,body);
   roundedBox(v,0,0,0,w*.96,.045,t*1.12,.018,frame);
@@ -449,8 +449,8 @@ if(classicFront){
  roundedBox(v,0,h*.455,t*.68,.23,.025,.01,.012,[.025,.03,.04]);
  disc(v,w*.27,h*.445,t*.69,.018,[.025,.035,.05]);
 }else if(isAppleBrand){
- const dynamic=screenLayout==="dynamic-island";
- roundedBox(v,0,h*.445,t*.68,dynamic?.19:.34,dynamic?.055:.085,.012,dynamic?.028:.035,[.002,.004,.008]);
+ const dynamic=screenLayout==="dynamic-island",notch=screenLayout==="notch";
+ roundedBox(v,0,h*.445,t*.68,dynamic?.19:notch?.34:.24,dynamic?.055:notch?.085:.045,.012,dynamic?.028:notch?.035:.022,[.002,.004,.008]);
  disc(v,dynamic?.075:.11,h*.445,t*.69,.012,[.035,.08,.14]);
 }else{
  const frontX=screenLayout==="hole-left"?-w*.22:0;
