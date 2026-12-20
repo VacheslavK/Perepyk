@@ -1596,8 +1596,8 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
-processPropertyRent(Date.now(),false);
-if(s.startMoneyMigrated!==true||storageMigrated)saveGame();
+const rentSettled=processPropertyRent(Date.now(),false);
+if(s.startMoneyMigrated!==true||storageMigrated||rentSettled)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
