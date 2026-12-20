@@ -476,3 +476,9 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     app.includes('body[data-theme="' + theme + '"] .app-icon .icon')));
 }
 console.log("Business simulation tests: 37 passed.");
+
+// Bank and international markets must be usable before opening a business.
+pass("bank and market accessible without business", source.includes('const publicScreen=targetScreen==="bank"||targetScreen==="markets"') && source.includes('if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}'));
+pass("opening fee is spent and never transferred into company account", source.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') && !source.includes('state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST'));
+pass("personal bank RUB mirrors player wallet", source.includes('function syncPersonalWalletBalance()') && source.includes('state.accounts.RUB=balance'));
+pass("market purchases use player wallet before business is opened", source.includes('useCompanyAccount=state.businessOpeningPaid===true') && source.includes('window.PerepykPlayerWallet?.charge?.(price)'));
