@@ -483,3 +483,7 @@ pass("bank and market accessible without business", source.includes('const publi
 pass("opening fee is spent and never transferred into company account", source.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') && !source.includes('state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST'));
 pass("personal bank RUB mirrors player wallet", source.includes('function syncPersonalWalletBalance()') && source.includes('state.accounts.RUB=balance'));
 pass("market purchases use player wallet before business is opened", source.includes('useCompanyAccount=state.businessOpeningPaid===true') && source.includes('window.PerepykPlayerWallet?.charge?.(price)'));
+
+const walletUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+pass("player balance is not duplicated in purchase, workshop, or casino headers", walletUi.includes('<div class="app-header">Перекуп</div>') && walletUi.includes('<div class="app-header">Мастерская</div>') && walletUi.includes('<div class="app-header">Казино</div>'));
+pass("wallet supports bank credits", walletUi.includes('credit(amount){const value=Number(amount)') && walletUi.includes('money=Math.round((money+value)*100)/100'));
