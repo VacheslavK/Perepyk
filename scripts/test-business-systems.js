@@ -143,10 +143,10 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   const state = { marketPriceFactors: { phone: 1.2 }, exchangeRates: { rates: { USD: 1, JPY: 150 } } };
   const countries = [{ id: "us", name: "USA", currency: "USD" }, { id: "jp", name: "Japan", currency: "JPY" }];
   const catalog = { us: [{ id: "phone", name: "Phone", price: 100, category: "Смартфон" }] };
-  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId"],
-    [countries, state, catalog, "us"], "return marketItemsFor(countryId);");
-  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId"],
-    [countries, state, catalog, "jp"], "return marketItemsFor(countryId);");
+  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
+    [countries, state, catalog, "us", () => Infinity], "return marketItemsFor(countryId);");
+  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
+    [countries, state, catalog, "jp", () => Infinity], "return marketItemsFor(countryId);");
   pass("localized market prices", us[0].price === 120 && jp[0].price === 18000 && jp[0].currency === "JPY");
 }
 
@@ -409,7 +409,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     "replacement_display", "replacement_battery", "ipad_air_m3", "galaxy_tab_s11"];
   const catalog = { us: ids.map((id, i) => ({ id, name: id, price: 100 + i, category: "Техника" })) };
   const assortments = countries.map(c => runFunction("marketItemsFor",
-    ["countries", "state", "marketCatalog", "countryId"], [countries, state, catalog, c.id],
+    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"], [countries, state, catalog, c.id, () => Infinity],
     "return marketItemsFor(countryId);"));
   pass("regional market assortments", assortments.slice(1).every((items, i) =>
     items.length > 0 && items.map(p => p.id).join("|") !== assortments[0].map(p => p.id).join("|") &&
@@ -425,7 +425,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
     viewer.includes("attribute vec3 aNormal") && viewer.includes("function roundedBox") &&
-    viewer.includes("roundedBox(v,0,0,0,.94,1.9,.11"));
+    viewer.includes("roundedBox(v,0,0,0,w,h,t,corner,body)"));
   pass("3D renderer avoids permanent animation loop", !viewer.includes("gl.drawArrays(gl.TRIANGLES,0,data.length/9);schedule()") &&
     viewer.includes("resizeObserver.observe(canvas)"));
   const market = fs.readFileSync(businessPath, "utf8");
@@ -487,3 +487,14 @@ pass("market purchases use player wallet before business is opened", source.incl
 const walletUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
 pass("player balance is not duplicated in purchase, workshop, or casino headers", walletUi.includes('<div class="app-header">Перекуп</div>') && walletUi.includes('<div class="app-header">Мастерская</div>') && walletUi.includes('<div class="app-header">Казино</div>'));
 pass("wallet supports bank credits", walletUi.includes('credit(amount){const value=Number(amount)') && walletUi.includes('money=Math.round((money+value)*100)/100'));
+
+// 4.4: market assortment is budget-aware, the new business app inherits themes,
+// and 3D phones have manufacturer-specific geometry instead of one generic shell.
+pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("p.price<=marketPriceLimit(p.currency)"));
+pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price<=maxPrice)") && source.includes("price>marketPriceLimit(p.currency)"));
+const phoneUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены до 150%"));
+const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
+pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
+const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
