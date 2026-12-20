@@ -57,7 +57,7 @@ const MODEL_PROFILES=[
  {match:/nothing phone \(3\)/,width:75.59,height:160.6,thickness:8.99,cameraScale:1.0,cameraLayout:"nothing-3"},
  {match:/pixel 10 pro xl/,width:76.6,height:162.8,thickness:8.5,cameraScale:1.12,cameraLayout:"pixel-bar"},
  {match:/pixel 10 pro/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.02,cameraLayout:"pixel-bar"},
- {match:/pixel 10/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.0,cameraLayout:"pixel-bar"}
+ {match:/pixel 10/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.0,cameraLayout:"pixel-bar"},
  {match:/^iphone xr$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:1},
  {match:/^iphone 11$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:2},
  {match:/^iphone 12$/,height:146.7,width:71.5,thickness:7.4,cameraScale:1,cameraCount:2},
