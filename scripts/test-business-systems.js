@@ -143,10 +143,10 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   const state = { marketPriceFactors: { phone: 1.2 }, exchangeRates: { rates: { USD: 1, JPY: 150 } } };
   const countries = [{ id: "us", name: "USA", currency: "USD" }, { id: "jp", name: "Japan", currency: "JPY" }];
   const catalog = { us: [{ id: "phone", name: "Phone", price: 100, category: "Смартфон" }] };
-  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
-    [countries, state, catalog, "us", () => Infinity], "return marketItemsFor(countryId);");
-  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
-    [countries, state, catalog, "jp", () => Infinity], "return marketItemsFor(countryId);");
+  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"],
+    [countries, state, catalog, "us", () => Infinity, () => 0], "return marketItemsFor(countryId);");
+  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"],
+    [countries, state, catalog, "jp", () => Infinity, () => 0], "return marketItemsFor(countryId);");
   pass("localized market prices", us[0].price === 120 && jp[0].price === 18000 && jp[0].currency === "JPY");
 }
 
@@ -409,7 +409,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     "replacement_display", "replacement_battery", "ipad_air_m3", "galaxy_tab_s11"];
   const catalog = { us: ids.map((id, i) => ({ id, name: id, price: 100 + i, category: "Техника" })) };
   const assortments = countries.map(c => runFunction("marketItemsFor",
-    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"], [countries, state, catalog, c.id, () => Infinity],
+    ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"], [countries, state, catalog, c.id, () => Infinity, () => 0],
     "return marketItemsFor(countryId);"));
   pass("regional market assortments", assortments.slice(1).every((items, i) =>
     items.length > 0 && items.map(p => p.id).join("|") !== assortments[0].map(p => p.id).join("|") &&
@@ -490,11 +490,32 @@ pass("wallet supports bank credits", walletUi.includes('credit(amount){const val
 
 // 4.4: market assortment is budget-aware, the new business app inherits themes,
 // and 3D phones have manufacturer-specific geometry instead of one generic shell.
-pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("p.price<=marketPriceLimit(p.currency)"));
-pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price<=maxPrice)") && source.includes("price>marketPriceLimit(p.currency)"));
+pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)"));
+pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice)") && source.includes("price<marketMinimumPrice(p.currency)||price>marketPriceLimit(p.currency)"));
 const phoneUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
 pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены до 150%"));
 const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
 pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
+
+// Existing personal and business balances migrate into one live account without duplication.
+{
+  let walletBalance = 5000;
+  const wallet = { getBalance: () => walletBalance,
+    credit: n => { walletBalance = Math.round((walletBalance + n) * 100) / 100; return true; },
+    charge: n => { if (walletBalance < n) return false; walletBalance = Math.round((walletBalance - n) * 100) / 100; return true; } };
+  const state = { accounts: { RUB: 5000, USD: 100, EUR: 0 },
+    companyAccounts: { RUB: 1000, USD: 50, EUR: 25 } };
+  runFunction("bindUnifiedAccounts", ["window", "s"], [{ PerepykPlayerWallet: wallet }, state],
+    "return bindUnifiedAccounts(s);");
+  state.companyAccounts.RUB = 5500;
+  pass("legacy balances merge into one live account", walletBalance === 5500 &&
+    state.accounts.RUB === 5500 && state.accounts.USD === 150 && state.companyAccounts.USD === 150 &&
+    state.accounts.EUR === 25 && !Object.keys(state).includes("companyAccounts"));
+}
+
+// 4.5: purchase and marketplace share the same 3%-150% price window and one account.
+pass("international marketplace applies the same 3%-150% price window as Purchase", source.includes("function marketMinimumPrice(currency){return marketAvailableBalance(currency)*.03}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && source.includes("o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice"));
+pass("bank shows one common balance and no separate company account controls", source.includes("Общий баланс") && !source.includes("Счёт компании</h3>") && !source.includes("biz-transfer-from") && !source.includes("biz-account-type"));
+pass("legacy company funds are merged into the common wallet and account", source.includes("function bindUnifiedAccounts(s)") && source.includes("wallet?.credit?.(extra)") && source.includes("enumerable:false,get(){return unified}"));
