@@ -78,5 +78,17 @@ check("native file picker enforces size limit and safely quotes imported JSON",
 check("native export writes UTF-8 data and clears pending payload",
   /out\.write\(pendingExport\.getBytes\(StandardCharsets\.UTF_8\)\)/.test(activity) &&
   /finally\s*\{\s*pendingExport = null;/.test(activity));
+// Email signup must use PKCE so confirmation returns an exchangeable code.
+check("email signup creates and sends an S256 PKCE challenge",
+  /code_challenge:challenge/.test(cloud) &&
+  /code_challenge_method:"s256"/.test(cloud) &&
+  /localStorage.setItem\(FLOW_KEY,"email_signup"\)/.test(cloud));
+check("callback accepts email-signup PKCE without weakening Google state checks",
+  /flow==="google"/.test(cloud) &&
+  /got!==expected/.test(cloud) &&
+  /flow!=="email_signup"/.test(cloud) &&
+  /grant_type=pkce/.test(cloud));
+check("auth flow marker is cleared after callback processing",
+  /localStorage.removeItem\(FLOW_KEY\)/.test(cloud));
 console.log("Android auth and cloud-save wiring checks: " + checks.length + " passed.");
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
