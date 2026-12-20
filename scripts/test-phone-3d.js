@@ -118,6 +118,7 @@ assert.equal(typeof buildGeometry, "function", "test geometry hook must be avail
 const geometryFailures = [];
 const cameraBoundsFailures = [];
 let cameraBoundsChecked = 0;
+const cameraBoundsNames = new Set();
 const geometryHashes = new Set();
 for (const name of catalog) {
   try {
@@ -136,6 +137,7 @@ for (const name of catalog) {
     const cameraCheck=sandbox.window.__PEREPYK_TEST_CAMERA_BOUNDS__;
     if(cameraCheck&&cameraCheck.bounds){
       cameraBoundsChecked++;
+      cameraBoundsNames.add(name);
       const b=cameraCheck.bounds,eps=.025,halfW=cameraCheck.bodyWidth/2,halfH=cameraCheck.bodyHeight/2;
       if(b.minX < -halfW-eps || b.maxX > halfW+eps || b.minY < -halfH-eps || b.maxY > halfH+eps){
         cameraBoundsFailures.push(name+" camera footprint exceeds body: "+JSON.stringify({bounds:b,halfW,halfH}));
@@ -149,8 +151,9 @@ for (const name of catalog) {
 assert.deepEqual(geometryFailures, [], "every catalogue phone must generate valid 3D geometry");
 assert.deepEqual(cameraBoundsFailures, [], "camera assemblies must remain within the physical phone body footprint");
 assert.ok(cameraBoundsChecked>=150,"camera footprint validation must cover at least 150 standard phone models");
-const expectedCameraChecks=activeProfiles.filter(row=>Number((row.fields.match(/cameraCount:(\d+)/)||[])[1])>0).length;
-assert.equal(cameraBoundsChecked,expectedCameraChecks,"every model with rear cameras must have its camera footprint measured");
+const expectedCameraNames=catalog.filter((name,i)=>Number((activeProfiles[i].fields.match(/cameraCount:(\d+)/)||[])[1])>0);
+const missingCameraBounds=expectedCameraNames.filter(name=>!cameraBoundsNames.has(name));
+assert.deepEqual(missingCameraBounds,[],"every model with rear cameras must have its camera footprint measured");
 assert.ok(geometryHashes.size >= 100, "too many catalogue models generate identical 3D geometry");
 pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures.length === 0);
 pass("camera assemblies stay within every standard phone body footprint", cameraBoundsFailures.length === 0);
