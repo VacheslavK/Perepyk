@@ -142,12 +142,8 @@ public class MainActivity extends Activity {
                 deliverPendingAuthUrl();
             }
         });
-        // Apply the system navigation inset and attach the WebView to the activity.
-        webView.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
-            view.setTranslationY(-40f);
-            return insets;
-        });
+        // Let Android manage the system navigation area. Do not shift the
+        // WebView or add a duplicate bottom inset, which creates an untouchable strip.
         setContentView(webView);
         if (getIntent() != null && getIntent().getData() != null) {
             pendingAuthUrl = getIntent().getDataString();
