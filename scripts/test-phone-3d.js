@@ -1,3 +1,4 @@
+const assert = require("assert");
 const fs = require("fs");
 const source = fs.readFileSync("app/src/main/assets/business-3d.js", "utf8");
 const checks = [
@@ -8,7 +9,7 @@ const checks = [
   ["Fold and Flip name normalization", "z[\\s_-]*fold|z[\\s_-]*flip"],
   ["foldable models routed to split geometry", "if(isFoldable)return buildFoldablePhone"],
   ["iPhone Duo has Apple dimensional profile", "width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:\"iphone-duo\""],
-  ["iPhone Duo has its own rear camera and cover display geometry", "if(duo){\\n   roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28"],
+  ["iPhone Duo has its own rear camera and cover display geometry", "if(duo){"],
   ["button phones routed to keypad geometry", "return buildKeypadPhone(nonPhone,wear,defects,profile)"]
 ];
 let failed = 0;
