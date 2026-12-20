@@ -11,7 +11,7 @@ const checks = [
   ["dedicated keypad geometry", "function buildKeypadPhone("],
   ["dedicated foldable geometry", "function buildFoldablePhone("],
   ["Nokia 3310 keypad variant", "3310|nokia.?3310"],
-  ["rugged phone geometry", "tank=/bq.?2432|tank/.test(n)"],
+  ["rugged phone geometry", 'profile?.cameraLayout==="keypad-bq-tank"'],
   ["iPhone Duo uses Apple's foldable profile", 'screenLayout==="fold"'],
   ["Flip phones use the outer cover display", 'screenLayout==="fold-cover"'],
   ["foldables use individual inner-screen layouts", 'screenLayout==="fold-inner"'],
