@@ -149,6 +149,8 @@ for (const name of catalog) {
 assert.deepEqual(geometryFailures, [], "every catalogue phone must generate valid 3D geometry");
 assert.deepEqual(cameraBoundsFailures, [], "camera assemblies must remain within the physical phone body footprint");
 assert.ok(cameraBoundsChecked>=150,"camera footprint validation must cover at least 150 standard phone models");
+const expectedCameraChecks=activeProfiles.filter(row=>Number((row.fields.match(/cameraCount:(\\d+)/)||[])[1])>0).length;
+assert.equal(cameraBoundsChecked,expectedCameraChecks,"every model with rear cameras must have its camera footprint measured");
 assert.ok(geometryHashes.size >= 100, "too many catalogue models generate identical 3D geometry");
 pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures.length === 0);
 pass("camera assemblies stay within every standard phone body footprint", cameraBoundsFailures.length === 0);
