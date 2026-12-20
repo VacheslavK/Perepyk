@@ -45,6 +45,9 @@ assert.deepEqual(storageTable["iPhone 17 Pro"],["256 ГБ","512 ГБ","1 ТБ"],
 assert.deepEqual(storageTable["iPhone Duo"],["256 ГБ","512 ГБ","1 ТБ","2 ТБ"],"iPhone Duo storage options must match Apple's specifications");
 assert.deepEqual(storageTable["Google Pixel 10"],["128 ГБ","256 ГБ"],"Pixel 10 storage must match Google's published specifications");
 assert.deepEqual(storageTable["Google Pixel 10 Pro XL"],["256 ГБ","512 ГБ","1 ТБ"],"Pixel 10 Pro XL storage must match Google's published specifications");
+assert.deepEqual(storageTable["Google Pixel 7a"],["128 ГБ"],"Pixel 7a has only the officially listed 128 GB capacity");
+assert.deepEqual(storageTable["Google Pixel 9 Pro"],["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],"Pixel 9 Pro storage must include Google's listed 1 TB variant");
+assert.deepEqual(storageTable["Google Pixel 10 Pro"],["128 ГБ","256 ГБ","512 ГБ","1 ТБ"],"Pixel 10 Pro storage must include Google's listed 1 TB variant");
 assert.deepEqual(storageTable["Samsung Galaxy Z Fold 4"],["256 ГБ","512 ГБ","1 ТБ"],"Galaxy Z Fold 4 storage must match Samsung's specification sheet");
 pass("Apple catalogue storage variants are model-specific and iPhone 17 Pro excludes 64 GB",true);
 pass("every non-verified Android capacity falls back to unknown instead of fabricated random storage",html.includes('storageOptions.length?rnd(storageOptions):"Неизвестно"'));
