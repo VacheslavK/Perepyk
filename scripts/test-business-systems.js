@@ -175,6 +175,40 @@ pass("catalog and competitor references", true);
     state.componentBatches[0]?.quantity === 3 && state.componentBatches[0]?.cost === 5400);
 }
 
+// Production consumes real component unit costs and applies automation labor savings.
+{
+  const parts = [
+    { id: "production_display", name: "Display", cost: 2500 },
+    { id: "production_chipset", name: "Chipset", cost: 2200 },
+    { id: "production_battery", name: "Battery", cost: 1100 },
+    { id: "production_camera", name: "Camera", cost: 1300 },
+    { id: "production_housing", name: "Housing", cost: 900 }
+  ];
+  const unitCosts = [1800, 2200, 792, 1300, 765];
+  const inventory = parts.map((part, i) => ({
+    id: i + 1, productId: part.id, productName: part.name, component: true,
+    locationId: "central", quantity: 2, unitCost: unitCosts[i]
+  }));
+  const state = {
+    production: { project: { name: "Perepyk One", status: "ready", design: { body: "aluminum" } }, batches: [] },
+    properties: [{ type: "factory", status: "open" }],
+    companyAccounts: { RUB: 10000 }, technologies: { automation_tech: true },
+    inventory, ledger: []
+  };
+  runFunction("startProductionBatch",
+    ["state", "productionParts", "productionComponentStock", "$", "storageFree", "toast", "nextRecordId", "save", "render"],
+    [state, () => parts, id => {
+      const item = state.inventory.find(x => x.productId === id && x.component);
+      return item ? item.quantity : 0;
+    }, id => id === "biz-production-quantity" ? { value: "2" } : null,
+      () => 10, () => {}, () => 50, () => {}, () => {}],
+    "startProductionBatch();");
+  const batch = state.production.batches[0];
+  pass("production material accounting", batch?.materialCost === 13714 &&
+    batch.laborCost === 7000 && batch.cost === 20714 && state.companyAccounts.RUB === 3000 &&
+    state.inventory.length === 0);
+}
+
 // Event advertising deducts the company budget and boosts matching-category sales.
 {
   const state = {
@@ -195,4 +229,4 @@ pass("catalog and competitor references", true);
     state.marketEvents[0].choice === "advertise" && multiplier > 1.3);
 }
 
-console.log("Business simulation smoke tests: 11 passed.");
+console.log("Business simulation smoke tests: 12 passed.");
