@@ -319,7 +319,7 @@ function buildFoldablePhone(name,wear,defects,profile){
  return new Float32Array(v)
 }
 
-function build(id,wear,defects){const nonPhone=String(id||"").toLowerCase(),v=[],profile=modelProfile(nonPhone),isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
+function build(id,wear,defects){if(window.__PEREPYK_TEST__===true)window.__PEREPYK_TEST_CAMERA_BOUNDS__=null;const nonPhone=String(id||"").toLowerCase(),v=[],profile=modelProfile(nonPhone),isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
 const isFoldable=/z[\s_-]*fold|z[\s_-]*flip|razr|pixel[\s_-]*fold|iphone[\s_-]*duo/.test(nonPhone);
 if(/nokia|e1200|bq.?2432|vertex.?d514|philips.?xenium/.test(nonPhone))return buildKeypadPhone(nonPhone,wear,defects,profile);
 if(isFoldable)return buildFoldablePhone(nonPhone,wear,defects,profile);
@@ -444,7 +444,7 @@ if(classicFront){
 roundedBox(v,0,0,-t*.53,w-.045,h-.045,.014,corner*.82,back);
 for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
 const rearZ=-t*.66,lens=(x,y,r)=>{disc(v,x,y,rearZ-.012,r,[.055,.065,.080]);disc(v,x,y,rearZ-.021,r*.72,[.012,.020,.034]);disc(v,x,y,rearZ-.027,r*.42,[.12,.19,.28]);disc(v,x,y,rearZ-.030,r*.18,[.38,.50,.64])};
-const cameraCount=Math.max(1,Math.min(5,profile?.cameraCount||(isPro?3:2))),cameraY=h*.34;
+const cameraCount=Math.max(1,Math.min(5,profile?.cameraCount||(isPro?3:2))),cameraY=h*.34,cameraGeometryStart=v.length;
 if(isAppleBrand){
  const layout=profile?.cameraLayout,bx=-w*.29;
  if(layout==="iphone-17-pro-plateau"){
@@ -613,6 +613,11 @@ if(isAppleBrand){
  roundedBox(v,-w*.30,cameraY,rearZ-.004,.32*cameraBumpScale,.52*cameraBumpScale,.045,.08,[.24,.27,.31]);
  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.22-i*.15,.085*cameraScale);
  disc(v,-w*.08,cameraY+.22,rearZ-.035,.03,[.82,.83,.76]);
+}
+if(window.__PEREPYK_TEST__===true){
+ const b={minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity,minZ:Infinity,maxZ:-Infinity};
+ for(let i=cameraGeometryStart;i<v.length;i+=6){const x=v[i],y=v[i+1],z=v[i+2];b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);b.minZ=Math.min(b.minZ,z);b.maxZ=Math.max(b.maxZ,z)}
+ window.__PEREPYK_TEST_CAMERA_BOUNDS__={name:id,bounds:b,bodyWidth:w,bodyHeight:h};
 }
 const left=-w/2-.008,right=w/2+.008;
 if(isAppleBrand){box(v,left,h*.25,0,.022,.28,.055,metal);box(v,left,h*.04,0,.022,.22,.055,metal);box(v,right,h*.20,0,.022,.38,.055,metal)}
