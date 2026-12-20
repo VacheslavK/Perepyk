@@ -257,7 +257,7 @@
 
 ## Первичные источники для новых проверок
 
-- iPhone 17 Pro: https://support.apple.com/en-ie/125090 — официальные ёмкости 256/512 ГБ и 1 ТБ, габариты, материалы и камеры.
+- iPhone 17 Pro: https://support.apple.com/en-ie/125090 — официальные ёмкости 256/512 ГБ и 1 ТБ, габариты, материалы и камеры. Визуальные виды спереди, сзади и расположение боковых элементов: https://support.apple.com/en-asia/guide/iphone/iph6b52d7c95/ios; продуктовые фото и видео: https://www.apple.com/uk/iphone-17-pro/.
 - iPhone Duo: https://www.apple.com/iphone-duo/specs/ — официальные варианты 256/512 ГБ, 1 ТБ и 2 ТБ, размеры и визуальная конструкция.
 - Google Pixel: https://support.google.com/pixelphone/answer/7158570?hl=en — официальная таблица характеристик, накопителей, камер и габаритов моделей Pixel.
 - Samsung Galaxy S20/S20 Ultra: https://image-us.samsung.com/SamsungUS/samsungbusiness/pdfs/datasheet/HHP-TMO-S20SERIESDSHT-Final_4-24-20.pdf — официальные конфигурации памяти и модуль камеры.
