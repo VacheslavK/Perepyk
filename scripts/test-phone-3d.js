@@ -45,6 +45,7 @@ assert.deepEqual(storageTable["iPhone 17 Pro"],["256 ГБ","512 ГБ","1 ТБ"],
 assert.deepEqual(storageTable["iPhone Duo"],["256 ГБ","512 ГБ","1 ТБ","2 ТБ"],"iPhone Duo storage options must match Apple's specifications");
 pass("Apple catalogue storage variants are model-specific and iPhone 17 Pro excludes 64 GB",true);
 pass("every non-verified Android capacity falls back to unknown instead of fabricated random storage",html.includes('storageOptions.length?rnd(storageOptions):"Неизвестно"'));
+pass("legacy saved listings with unverified capacities are sanitized",html.includes('if(p.kind!=="button"){const allowedStorage=phoneStorageOptions(p.name);if(!allowedStorage.includes(p.memory)){p.memory="Неизвестно";storageMigrated=true}}'));
 
 
 const profileStart = source.indexOf("const MODEL_PROFILES=[");
@@ -110,6 +111,7 @@ const buildGeometry = sandbox.window.__PEREPYK_TEST_BUILD__;
 assert.equal(typeof buildGeometry, "function", "test geometry hook must be available");
 const geometryFailures = [];
 const cameraBoundsFailures = [];
+let cameraBoundsChecked = 0;
 const geometryHashes = new Set();
 for (const name of catalog) {
   try {
@@ -127,6 +129,7 @@ for (const name of catalog) {
 
     const cameraCheck=sandbox.window.__PEREPYK_TEST_CAMERA_BOUNDS__;
     if(cameraCheck&&cameraCheck.bounds){
+      cameraBoundsChecked++;
       const b=cameraCheck.bounds,eps=.025,halfW=cameraCheck.bodyWidth/2,halfH=cameraCheck.bodyHeight/2;
       if(b.minX < -halfW-eps || b.maxX > halfW+eps || b.minY < -halfH-eps || b.maxY > halfH+eps){
         cameraBoundsFailures.push(name+" camera footprint exceeds body: "+JSON.stringify({bounds:b,halfW,halfH}));
@@ -139,7 +142,9 @@ for (const name of catalog) {
 }
 assert.deepEqual(geometryFailures, [], "every catalogue phone must generate valid 3D geometry");
 assert.deepEqual(cameraBoundsFailures, [], "camera assemblies must remain within the physical phone body footprint");
+assert.ok(cameraBoundsChecked>=150,"camera footprint validation must cover at least 150 standard phone models");
 assert.ok(geometryHashes.size >= 100, "too many catalogue models generate identical 3D geometry");
 pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures.length === 0);
 pass("camera assemblies stay within every standard phone body footprint", cameraBoundsFailures.length === 0);
+pass("camera footprint test covers at least 150 standard models", cameraBoundsChecked>=150);
 pass("at least 100 distinct per-model 3D geometry signatures", geometryHashes.size >= 100);
