@@ -384,4 +384,37 @@ pass("catalog and competitor references", true);
     item?.qualityChecked === true && item?.qualityDefects === batch.defective &&
     item?.locationId === "central" && saves === 1);
 }
-console.log("Business simulation tests: 21 passed.");
+// Each supported country has a distinct regional assortment, not just a currency conversion.
+{
+  const state = { marketPriceFactors: {}, exchangeRates: { rates: { USD: 1, CNY: 7, JPY: 150, EUR: 0.9, GBP: 0.8, INR: 83, TRY: 32, AED: 3.67, KRW: 1300 } } };
+  const countries = [
+    { id: "us", name: "USA", currency: "USD" },
+    { id: "cn", name: "China", currency: "CNY" },
+    { id: "jp", name: "Japan", currency: "JPY" },
+    { id: "kr", name: "South Korea", currency: "KRW" },
+    { id: "de", name: "Germany", currency: "EUR" },
+    { id: "gb", name: "United Kingdom", currency: "GBP" },
+    { id: "in", name: "India", currency: "INR" },
+    { id: "tr", name: "Turkey", currency: "TRY" },
+    { id: "ae", name: "UAE", currency: "AED" }
+  ];
+  const ids = ["iphone17_256", "iphone17pro_256", "galaxy_s26_256", "galaxy_zfold7_256",
+    "pixel10_128", "pixel10proxl_256", "sony_wh1000xm6", "sony_a7iv", "switch2",
+    "kindle_paperwhite", "macbook_air_m4", "anker_powerbank", "smart_plug",
+    "replacement_display", "replacement_battery", "ipad_air_m3", "galaxy_tab_s11"];
+  const catalog = { us: ids.map((id, i) => ({ id, name: id, price: 100 + i, category: "Техника" })) };
+  const assortments = countries.map(c => runFunction("marketItemsFor",
+    ["countries", "state", "marketCatalog", "countryId"], [countries, state, catalog, c.id],
+    "return marketItemsFor(countryId);"));
+  pass("regional market assortments", assortments.slice(1).every((items, i) =>
+    items.length > 0 && items.map(p => p.id).join("|") !== assortments[0].map(p => p.id).join("|") &&
+    items.every(p => p.currency === countries[i + 1].currency)));
+}
+
+// The mobile 3D viewer explicitly sizes the canvas and supports touch input.
+{
+  const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+  pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
+    viewer.includes('canvas.style.touchAction="none"') && viewer.includes('canvas.addEventListener("touchmove"'));
+}
+console.log("Business simulation tests: 23 passed.");
