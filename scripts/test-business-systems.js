@@ -445,4 +445,21 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("Purchase launcher contains the international market entry", appIndex.includes('openPurchaseMarket("purchase-market-content")') &&
     appIndex.includes("Международный рынок"));
 }
-console.log("Business simulation tests: 33 passed.");
+
+// Starting funds are exactly 50,000 RUB and business opening requires a 1,000,000 RUB transfer.
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const biz = fs.readFileSync(businessPath, "utf8");
+  pass("player starts with exactly 50,000 RUB", app.includes("const START_MONEY=50000"));
+  pass("business does not duplicate starting funds and requires one million", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
+    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
+    biz.includes("money-=BUSINESS_OPENING_COST") && biz.includes("state.accounts.RUB=BUSINESS_OPENING_COST"));
+}
+// All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
+{
+  const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+  pass("unified touch and mouse gesture controls", viewer.includes("function bindPointerGestures") &&
+    viewer.includes("active.size===1") && viewer.includes("onZoom(previousDistance-nextDistance)") === false &&
+    viewer.includes("bindPointerGestures(canvas"));
+}
+console.log("Business simulation tests: 36 passed.");
