@@ -176,7 +176,6 @@ const MODEL_PROFILES=[
  {match:/^oneplus nord 3$/,height:162,width:75.1,thickness:8.2,cameraScale:1,cameraCount:3,cameraLayout:"oneplus-hasselblad-circle",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s22$/,height:146,width:70.6,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s22 ultra$/,height:163.3,width:77.9,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-ultra-floating",screenLayout:"hole-center",cornerRadius:0.045,cameraBumpScale:1.12,frameMaterial:"aluminum"},
- {match:/^samsung galaxy z fold 5$/,height:154.9,width:129.9,thickness:6.1,cameraScale:1,cameraCount:3},
  {match:/^samsung galaxy s21 ultra$/,height:165.1,width:75.6,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-s21-ultra-contour",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s22\+$/,height:157.4,width:75.8,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy a52s$/,height:159.9,width:75.1,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-a-vertical-rings",screenLayout:"hole-center",cornerRadius:0.095,cameraBumpScale:1,frameMaterial:"plastic"},
