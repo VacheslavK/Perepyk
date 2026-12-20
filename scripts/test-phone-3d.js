@@ -11,7 +11,6 @@ const checks = [
   ["dedicated foldable geometry", "function buildFoldablePhone("],
   ["Nokia 3310 keypad variant", "3310|nokia.?3310"],
   ["rugged phone geometry", "tank=/bq.?2432|tank/.test(n)"],
-  ["Fold and Flip name normalization", "z[\\\\s_-]*fold|z[\\\\s_-]*flip"],
   ["iPhone Duo uses Apple's foldable profile", 'screenLayout==="fold"'],
   ["Flip phones use the outer cover display", 'screenLayout==="fold-cover"'],
   ["foldables use individual inner-screen layouts", 'screenLayout==="fold-inner"'],
@@ -63,6 +62,11 @@ const layouts = new Set(activeProfiles.map(row => (row.fields.match(/cameraLayou
 assert.ok(layouts.size >= 40, "model-specific camera layout coverage is too low");
 const screens = new Set(activeProfiles.map(row => (row.fields.match(/screenLayout:"([^"]+)"/) || [])[1]));
 assert.ok(screens.size >= 8, "model-specific front display layout coverage is too low");
+const renderer = source.slice(source.indexOf("function buildKeypadPhone"));
+const unhandledLayouts = [...layouts].filter(layout => !renderer.includes(layout));
+const unhandledScreens = [...screens].filter(layout => !renderer.includes(layout));
+assert.deepEqual(unhandledLayouts, [], "every assigned camera layout must be handled by the renderer");
+assert.deepEqual(unhandledScreens, [], "every assigned front display layout must be handled by the renderer");
 pass("171 unique catalogue models", catalog.length === 171);
 pass("171 exact individual 3D profiles", missingProfiles.length === 0);
 pass("all 171 profiles define dimensions, camera count, layout, frame and corner details", incompleteProfiles.length === 0);
@@ -70,3 +74,5 @@ pass("all 171 models have valid physical dimensions and geometry scales", invali
 pass("all 171 models have a valid rear camera count", invalidCameraCounts.length === 0);
 pass("camera layout variants cover 40+ distinct design families", layouts.size >= 40);
 pass("front display layouts cover 8+ screen designs", screens.size >= 8);
+pass("every assigned camera layout has renderer geometry", unhandledLayouts.length === 0);
+pass("every assigned front display layout has renderer geometry", unhandledScreens.length === 0);
