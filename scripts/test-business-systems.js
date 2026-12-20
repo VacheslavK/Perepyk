@@ -425,7 +425,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
     viewer.includes("attribute vec3 aNormal") && viewer.includes("function roundedBox") &&
-    viewer.includes("roundedBox(v,0,0,0,.94,1.9,.11"));
+    viewer.includes("roundedBox(v,0,0,0,w,h,t,corner,body)"));
   pass("3D renderer avoids permanent animation loop", !viewer.includes("gl.drawArrays(gl.TRIANGLES,0,data.length/9);schedule()") &&
     viewer.includes("resizeObserver.observe(canvas)"));
   const market = fs.readFileSync(businessPath, "utf8");
