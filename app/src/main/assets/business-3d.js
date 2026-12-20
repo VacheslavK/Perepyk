@@ -453,7 +453,7 @@ if(classicFront){
  roundedBox(v,0,h*.445,t*.68,dynamic?.19:notch?.34:.24,dynamic?.055:notch?.085:.045,.012,dynamic?.028:notch?.035:.022,[.002,.004,.008]);
  disc(v,dynamic?.075:.11,h*.445,t*.69,.012,[.035,.08,.14]);
 }else{
- const frontX=screenLayout==="hole-left"?-w*.22:0;
+ const frontX=screenLayout==="hole-left"?-w*.22:screenLayout==="hole-center"?0:0;
  disc(v,frontX,h*.445,t*.68,.026,[.002,.004,.008]);
  disc(v,frontX,h*.445,t*.69,.012,[.035,.08,.14]);
 }
