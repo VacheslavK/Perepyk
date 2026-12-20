@@ -90,5 +90,11 @@ check("callback accepts email-signup PKCE without weakening Google state checks"
   /grant_type=pkce/.test(cloud));
 check("auth flow marker is cleared after callback processing",
   /localStorage.removeItem\(FLOW_KEY\)/.test(cloud));
+check("email confirmation token hash creates a session and starts cloud reconciliation",
+  /token_hash:tokenHash/.test(cloud) &&
+  /await initialCloudCheck\(\)/.test(cloud) &&
+  /if\(!d\.access_token\)throw new Error/.test(cloud));
+check("setup documents the native PKCE confirmation deep link template",
+  /\{\{ \.RedirectTo \}\}\?token_hash=\{\{ \.TokenHash \}\}&amp;type=email/.test(read("docs/BUSINESS_MODE_SETUP.md")));
 console.log("Android auth and cloud-save wiring checks: " + checks.length + " passed.");
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
