@@ -14,6 +14,7 @@ function roundedBox(v,cx,cy,cz,sx,sy,sz,r,col){const h=[sx/2,sy/2,sz/2],rad=Math
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function scaleGeometry(v,factor){for(let i=0;i<v.length;i+=6){v[i]*=factor;v[i+1]*=factor;v[i+2]*=factor}return new Float32Array(v)}
 const MODEL_PROFILES=[
+ {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo"},
  {match:/iphone 17 pro max/,width:78.0,height:163.4,thickness:8.75,cameraScale:1.10},
  {match:/iphone 17 pro/,width:71.9,height:150.0,thickness:8.75,cameraScale:1.06},
  {match:/iphone 17 air/,width:74.7,height:156.2,thickness:5.6,cameraScale:.96},
@@ -90,8 +91,8 @@ function buildKeypadPhone(name,wear,defects){
  return new Float32Array(v)
 }
 function buildFoldablePhone(name,wear,defects,profile){
- const v=[],n=name.toLowerCase(),flip=/z[\s_-]*flip|razr/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,half=flip?h/2-.012:w/2-.012;
- const body=[.30,.33,.38],frame=[.58,.61,.66],glass=[.025,.035,.05],rear=[.16,.19,.23];
+ const v=[],n=name.toLowerCase(),duo=/iphone[\s_-]*duo/.test(n),flip=/z[\s_-]*flip|razr/.test(n),w=profile?1.93*profile.width/profile.height:(flip?.92:1.62),h=1.93,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):.15,half=flip?h/2-.012:w/2-.012;
+ const body=duo?[.48,.50,.54]:[.30,.33,.38],frame=duo?[.68,.70,.74]:[.58,.61,.66],glass=[.025,.035,.05],rear=duo?[.24,.26,.29]:[.16,.19,.23];
  if(flip){
   for(const sign of [-1,1])roundedBox(v,0,sign*h*.25,sign*t*.05,w,h/2-.012,t,.065,body);
   roundedBox(v,0,0,0,w*.96,.045,t*.92,.018,[.18,.20,.23]);
@@ -110,9 +111,16 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
   roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
   roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
-  roundedBox(v,-w*.25,h*.34,-t*.65,.36,.43,.045,.07,[.22,.25,.29]);
-  for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
-  roundedBox(v,0,0,t*.70,w*.90,h*.90,.008,.035,[.025,.04,.06]);
+  if(duo){
+   roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
+   for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
+   disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
+   roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
+  }else{
+   roundedBox(v,-w*.25,h*.34,-t*.65,.36,.43,.045,.07,[.22,.25,.29]);
+   for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
+   roundedBox(v,0,0,t*.70,w*.90,h*.90,.008,.035,[.025,.04,.06]);
+  }
  }
  for(const x of [-w*.5,w*.5])box(v,x,0,0,.018,h*.88,t*.72,frame);
  if(wear)box(v,.12,.18,t*.72,.30,.012,.008,[.76,.78,.81],-.25);
