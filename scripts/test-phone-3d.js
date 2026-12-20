@@ -50,7 +50,7 @@ const incompleteProfiles = catalog.filter((name, i) => !requiredFields.every(fie
 assert.deepEqual(incompleteProfiles, [], "every model profile must define physical and visual details");
 const invalidDimensions = catalog.filter((name, i) => {
   const fields = activeProfiles[i].fields;
-  const get = key => Number((fields.match(new RegExp(key + ":(\\\\d+(?:\\\\.\\\\d+)?)")) || [])[1]);
+  const get = key => Number((fields.match(new RegExp(key + ":(\\d+(?:\\.\\d+)?)")) || [])[1]);
   return !(get("height") > 0 && get("width") > 0 && get("thickness") > 0 && get("cornerRadius") > 0 && get("cameraBumpScale") > 0);
 });
 assert.deepEqual(invalidDimensions, [], "all model dimensions and geometry scales must be positive");
