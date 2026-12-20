@@ -14,7 +14,7 @@ const countries=[
  {id:"tr",flag:"🇹🇷",name:"Турция",currency:"TRY"},
  {id:"ae",flag:"🇦🇪",name:"ОАЭ",currency:"AED"}
 ];
-let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0,lastSavedBucket=0;
+let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0,lastSavedBucket=0,lastRenderedScreen=null,purchaseMarketRoot=null;
 const propertyTypes=[
  {id:"small_store",name:"Небольшой магазин",kind:"Магазин",price:35000,upkeep:1200,description:"Первая торговая точка"},
  {id:"large_store",name:"Большой магазин",kind:"Магазин",price:80000,upkeep:2800,description:"Просторная торговая точка"},
@@ -148,7 +148,25 @@ function startClock(){stopClock();lastTick=Date.now();lastSavedBucket=Math.floor
 function stopClock(){if(tick)clearInterval(tick);tick=null;if(state)save()}
 function duration(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h? h+" ч "+(m%60)+" мин":m+" мин"}
 function open(targetScreen){state=load();if(state){const now=Date.now();const elapsed=Math.max(0,now-(state.lastActiveAt||now));state.lastOfflineMs=elapsed;state.offlineMs=(state.offlineMs||0)+elapsed;processLoanPayments(now);processPropertyConstruction(now);processPropertyCosts(now);processWarehouseTransfers(now);processMarketEvents(now);processMarketPrices(now);processCompetitors(now);processMarketOrders(now);processMarketListings(now);processAutoReplenishment(now);processEmployeePayroll(now);processEmployeeWorkday(now);processExternalRepairs(now);processTechnologyResearch(now);processComponentManufacturing(now);processProduction(now);state.lastActiveAt=now;save()}screen=state?((["overview","markets","competitors","events","bank","company","properties","workshop","production"].includes(targetScreen))?targetScreen:"overview"):"setup";render();if(state)startClock()}
-function render(){const root=$("biz-main");if(!root)return;if(screen==="setup")root.innerHTML=setupHTML();else root.innerHTML=dashboardHTML();renderTabs();if(screen==="setup")bindSetup();else bindDashboard();if(screen==="bank"||screen==="properties"||screen==="markets")loadRates();if(screen==="properties")updatePropertyQuote();if(screen==="production")updateProductionDesignQuote()}
+function render(){const root=$("biz-main");if(!root)return;const changed=lastRenderedScreen!==screen;lastRenderedScreen=screen;if(purchaseMarketRoot&&screen==="markets")root.innerHTML="<div class=\"biz-note\">Международный рынок открыт в приложении «Покупка».</div>";else if(screen==="setup")root.innerHTML=setupHTML();else root.innerHTML=dashboardHTML();if(changed)root.scrollTop=0;renderTabs();if(screen==="setup")bindSetup();else if(!(purchaseMarketRoot&&screen==="markets"))bindDashboard();if(purchaseMarketRoot&&screen==="markets"){purchaseMarketRoot.innerHTML=dashboardHTML();bindPurchaseMarket(purchaseMarketRoot)}if(screen==="bank"||screen==="properties"||screen==="markets")loadRates();if(screen==="properties")updatePropertyQuote();if(screen==="production")updateProductionDesignQuote()}
+function bindPurchaseMarket(root){
+ root.onclick=e=>{
+  const hit=e.target.closest("button,[data-country]");if(!hit||!root.contains(hit))return;
+  if(hit.dataset.country){state.selectedCountry=hit.dataset.country;screen="markets";save();render();return}
+  if(hit.dataset.marketBuy){buyMarketProduct(hit.dataset.marketBuy);return}
+  if(hit.dataset.marketInspect){inspectMarketOffer(hit.dataset.marketInspect);return}
+  if(hit.dataset.marketUnlist){unlistMarketItem(Number(hit.dataset.marketUnlist));return}
+  if(hit.dataset.inventorySell){sellInventoryItem(Number(hit.dataset.inventorySell));return}
+  if(hit.dataset.inventoryRepair){repairInventoryItem(Number(hit.dataset.inventoryRepair));return}
+  if(hit.dataset.inventoryService){outsourceInventoryRepair(Number(hit.dataset.inventoryService));return}
+  if(hit.dataset["3dReset"]){window.Perepyk3D?.reset(hit.dataset["3dReset"]);return}
+  if(hit.dataset["3dView"]){window.Perepyk3D?.setView(hit.dataset["3dId"],hit.dataset["3dView"]);return}
+  if(hit.dataset["3dWear"]){const active=window.Perepyk3D?.toggleWear(hit.dataset["3dWear"]);hit.textContent=active?"Скрыть следы износа":"Показать следы износа"}
+ };
+ root.querySelectorAll("[data-phone-model]").forEach(c=>window.Perepyk3D?.mount(c,c.dataset.phoneModel,c.dataset.initialWear==="true",c.dataset.instanceKey||c.dataset.phoneModel,c.dataset.defects||""));
+}
+function openPurchaseMarket(hostId){const host=$(hostId);if(!host)return false;purchaseMarketRoot=host;open("markets");if(screen!=="markets"){host.innerHTML='<div class="biz-card"><h3>Международный рынок</h3><p class="biz-muted">Сначала создай компанию в приложении «Бизнес». После этого здесь появятся страны, товары, предложения продавцов, заказы и диагностика.</p><button class="biz-btn" onclick="openApp(\'businessapp\')">Открыть создание бизнеса</button></div>';return false}return true}
+function closePurchaseMarket(){purchaseMarketRoot=null}
 function setupHTML(){return `
  <div class="biz-eyebrow">Perepyk · новая экономическая система</div>
  <div class="biz-title">Начать свой бизнес</div>
@@ -378,6 +396,6 @@ function installBusinessImport(){const previous=window.onNativeImportFile;if(typ
 function pause(){stopClock()}
 function init(){const app=$("app-businessapp");if(!app)return;const old=window.openApp; if(typeof old==="function"&&!old.__bizWrapped){const wrapped=function(id,tab){old(id,tab);if(id==="businessapp"){const api=window.PerepykBusiness;if(api&&typeof api.openScreen==="function")api.openScreen(tab)}};wrapped.__bizWrapped=true;window.openApp=wrapped}const oldHome=window.goHome;if(typeof oldHome==="function"&&!oldHome.__bizWrapped){const wrapped=function(){if(state)pause();oldHome()};wrapped.__bizWrapped=true;window.goHome=wrapped}window.addEventListener("pagehide",pause);window.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(app.classList.contains("open")&&state)startClock()});}
 function replaceCloudState(next){if(!validBusinessState(next))throw new Error("Облачное сохранение имеет неподдерживаемый формат или повреждённые разделы.");const previousState=state,previousRaw=localStorage.getItem(KEY),candidate={...next,lastActiveAt:Date.now()};candidate.competitors=Array.isArray(candidate.competitors)?candidate.competitors.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)&&Array.isArray(c.offers)).map(c=>({...c,offers:c.offers.filter(o=>o&&typeof o==="object"&&!Array.isArray(o))})):[];if(!candidate.competitors.length)candidate.competitors=seedCompetitors(Date.now());candidate.marketEvents=Array.isArray(candidate.marketEvents)?candidate.marketEvents.filter(e=>e&&typeof e==="object"&&!Array.isArray(e)&&Number.isFinite(Number(e.endsAt))&&Number(e.endsAt)>0):[];candidate.marketPriceFactors=candidate.marketPriceFactors&&typeof candidate.marketPriceFactors==="object"&&!Array.isArray(candidate.marketPriceFactors)?candidate.marketPriceFactors:{};candidate.nextMarketPriceUpdateAt=Number.isFinite(Number(candidate.nextMarketPriceUpdateAt))&&Number(candidate.nextMarketPriceUpdateAt)>0?Number(candidate.nextMarketPriceUpdateAt):Date.now()+86400000;candidate.technologies=candidate.technologies&&typeof candidate.technologies==="object"&&!Array.isArray(candidate.technologies)?candidate.technologies:{};candidate.technologyResearch=Array.isArray(candidate.technologyResearch)?candidate.technologyResearch.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];candidate.componentBatches=Array.isArray(candidate.componentBatches)?candidate.componentBatches.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];const serialized=JSON.stringify(candidate);stopClock();try{localStorage.setItem(KEY,serialized);if(localStorage.getItem(KEY)!==serialized)throw new Error("Не удалось проверить запись облачного сохранения на устройстве.");state=candidate;screen="overview";render();startClock();return true}catch(e){try{if(previousRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousRaw)}catch(rollbackError){}state=previousState;if(state)startClock();throw new Error("Облачное сохранение не применено: "+(e.message||"ошибка локального хранилища"))}}
-window.PerepykBusiness={open,openScreen:(targetScreen)=>open(targetScreen),init,pause,exportBusinessSave,importBusinessSave,getState:()=>state?JSON.parse(JSON.stringify(state)):null,isValidState:validBusinessState,replaceCloudState};
+window.PerepykBusiness={open,openScreen:(targetScreen)=>open(targetScreen),openPurchaseMarket,closePurchaseMarket,init,pause,exportBusinessSave,importBusinessSave,getState:()=>state?JSON.parse(JSON.stringify(state)):null,isValidState:validBusinessState,replaceCloudState};
 installBusinessImport();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
