@@ -143,10 +143,10 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   const state = { marketPriceFactors: { phone: 1.2 }, exchangeRates: { rates: { USD: 1, JPY: 150 } } };
   const countries = [{ id: "us", name: "USA", currency: "USD" }, { id: "jp", name: "Japan", currency: "JPY" }];
   const catalog = { us: [{ id: "phone", name: "Phone", price: 100, category: "Смартфон" }] };
-  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
-    [countries, state, catalog, "us", () => Infinity], "return marketItemsFor(countryId);");
-  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit"],
-    [countries, state, catalog, "jp", () => Infinity], "return marketItemsFor(countryId);");
+  const us = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"],
+    [countries, state, catalog, "us", () => Infinity, () => 0], "return marketItemsFor(countryId);");
+  const jp = runFunction("marketItemsFor", ["countries", "state", "marketCatalog", "countryId", "marketPriceLimit", "marketMinimumPrice"],
+    [countries, state, catalog, "jp", () => Infinity, () => 0], "return marketItemsFor(countryId);");
   pass("localized market prices", us[0].price === 120 && jp[0].price === 18000 && jp[0].currency === "JPY");
 }
 
