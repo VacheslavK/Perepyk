@@ -440,7 +440,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("international marketplace is retained but deferred", market.includes("function openPurchaseMarket") &&
     market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket") && market.includes("Международный рынок временно отложен"));
   const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
-  pass("phone catalogue expanded to 173 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\\{name:/g)||[]).length===173);
+  pass("phone catalogue expanded to 173 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\{name:/g)||[]).length===173);
   pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
     appIndex.includes('id="tab-market"'));
   pass("international market entry is hidden while its code is retained", !appIndex.includes("Международный рынок</button>") && appIndex.includes('id="tab-market" hidden'));
@@ -476,7 +476,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("launcher app icons have a distinct treatment for every theme", themes.every(theme =>
     app.includes('body[data-theme="' + theme + '"] .app-icon .icon')));
 }
-console.log("Business simulation tests: 37 passed.");
+console.log("Business simulation tests passed.");
 
 // Bank and international markets must be usable before opening a business.
 pass("bank and market accessible without business", source.includes('const publicScreen=targetScreen==="bank"||targetScreen==="markets"') && source.includes('if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}'));
