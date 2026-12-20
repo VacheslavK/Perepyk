@@ -37,6 +37,8 @@ jobs:
         run: node --check app/src/main/assets/business-3d.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
+      - name: Test business simulation systems
+        run: node scripts/test-business-systems.js
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
