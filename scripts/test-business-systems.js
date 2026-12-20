@@ -551,3 +551,22 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     state.accounts.RUB === 260000 && state.loans[0]?.borrower === "personal" &&
     state.loans[0]?.status === "active" && state.businessOpeningPaid !== true);
 }
+
+
+// 5.7: entering the Business app without a tab must open the bank, never
+// reuse a stale production screen. The company setup remains payment-gated.
+{
+  const business = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.js"), "utf8");
+  pass("opening Business without a tab routes to the bank, not stale production",
+    business.includes('api.openScreen(tab||"bank")'));
+  pass("business opening button explicitly charges the opening fee",
+    business.includes('id="biz-start"') &&
+    business.includes('Оплатить 1 000 000 ₽ и открыть бизнес') &&
+    business.includes('PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)'));
+  pass("unpaid business state cannot enter production or other company screens",
+    business.includes('if(state&&!state.businessOpeningPaid&&!publicScreen){screen="setup";render();return}') &&
+    business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
+  pass("bank tab is retained as bank and only accepted from an explicit screen allowlist",
+    business.includes('const requested=String(b.dataset.screen||"")') &&
+    business.includes('screen=state?(targetScreen==="bank"?"bank":(state.businessOpeningPaid?targetScreen:"setup"))'));
+}
