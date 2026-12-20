@@ -1,0 +1,37 @@
+name: Validate Android authentication wiring
+
+on:
+  pull_request:
+    paths:
+      - "app/src/main/assets/business-cloud.js"
+      - "app/src/main/java/com/perekupe/app/MainActivity.java"
+      - "app/src/main/AndroidManifest.xml"
+      - "scripts/test-android-auth-wiring.js"
+      - ".github/workflows/auth-check.yml"
+  push:
+    branches:
+      - "fix/android-auth-diagnostics"
+    paths:
+      - "app/src/main/assets/business-cloud.js"
+      - "app/src/main/java/com/perekupe/app/MainActivity.java"
+      - "app/src/main/AndroidManifest.xml"
+      - "scripts/test-android-auth-wiring.js"
+      - ".github/workflows/auth-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  auth-wiring:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate authentication JavaScript
+        run: node --check app/src/main/assets/business-cloud.js
+      - name: Test Android authentication and cloud-save wiring
+        run: node scripts/test-android-auth-wiring.js
