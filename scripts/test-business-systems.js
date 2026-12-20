@@ -462,4 +462,12 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     viewer.includes("active.size===1") && viewer.includes("onZoom(previousDistance-nextDistance)") === false &&
     viewer.includes("bindPointerGestures(canvas"));
 }
-console.log("Business simulation tests: 36 passed.");
+
+// Every launcher theme applies its own visual treatment to app icons.
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const themes = ["vintage", "3d", "underground", "street", "kingdom", "minimal", "kawaii", "mall", "arcade", "space"];
+  pass("launcher app icons have a distinct treatment for every theme", themes.every(theme =>
+    app.includes('body[data-theme="' + theme + '"] .app-icon .icon')));
+}
+console.log("Business simulation tests: 37 passed.");
