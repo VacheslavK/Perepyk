@@ -216,6 +216,18 @@ const MODEL_PROFILES=[
  {match:/^huawei mate 40 pro$/,height:162.9,width:75.5,thickness:9.1,cameraScale:1,cameraCount:4},
  {match:/^huawei pura 80 pro$/,height:163,width:76.1,thickness:8.3,cameraScale:1,cameraCount:4},
  {match:/^tecno spark 10$/,height:163.89,width:75.39,thickness:8.4,cameraScale:1,cameraCount:1},
+ {match:/^samsung galaxy s21 fe$/,height:155.7,width:74.5,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^nothing phone \(2a\)$/,height:161.74,width:76.32,thickness:8.55,cameraScale:1,cameraCount:2},
+ {match:/^nothing phone \(3a\)$/,height:163.52,width:77.5,thickness:8.35,cameraScale:1,cameraCount:3},
+ {match:/^nothing phone \(2\)$/,height:162.1,width:76.4,thickness:8.6,cameraScale:1,cameraCount:2},
+ {match:/^nothing phone \(3\)$/,height:160,width:75.6,thickness:9,cameraScale:1,cameraCount:3},
+ {match:/^oppo reno 10$/,height:162.43,width:74.19,thickness:7.99,cameraScale:1,cameraCount:3},
+ {match:/^asus rog phone 6$/,height:173,width:77,thickness:10.3,cameraScale:1,cameraCount:3},
+ {match:/^asus zenfone 10$/,height:146.5,width:68.1,thickness:9.4,cameraScale:1,cameraCount:2},
+ {match:/^asus rog phone 9 pro$/,height:163.8,width:77,thickness:8.9,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy a05$/,height:168.8,width:78.2,thickness:8.8,cameraScale:1,cameraCount:1},
+ {match:/^samsung galaxy a14$/,height:167.7,width:78,thickness:9.1,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy a54$/,height:158.2,width:76.7,thickness:8.2,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.replace(/[_-]+/g," "),key=simple.replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key)||p.match.test(simple))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
