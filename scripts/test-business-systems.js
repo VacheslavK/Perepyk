@@ -523,3 +523,31 @@ pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry",
 pass("market and Purchase use real minimum prices, not a balance percentage", source.includes("function marketMinimumPrice(currency){return 1}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && phoneUi.includes("const minPrice=1"));
 pass("bank shows one common balance and no separate company account controls", source.includes("Общий баланс") && !source.includes("Счёт компании</h3>") && !source.includes("biz-transfer-from") && !source.includes("biz-account-type"));
 pass("legacy company funds are merged into the common wallet and account", source.includes("function bindUnifiedAccounts(s)") && source.includes("wallet?.credit?.(extra)") && source.includes("enumerable:false,get(){return unified}"));
+
+ 
+// 5.6: the personal bank works before business registration, and opening requires
+// the exact matching payment receipt created by the opening transaction.
+pass("personal bank loans are available independently of business opening", source.includes('borrower="personal"') && source.includes('Личные кредиты и займы') && !source.includes('style="${state.businessOpeningPaid?"":"display:none"}"'));
+pass("business opening requires its matching paid receipt", source.includes('Number(e.id)===Number(x.businessOpeningReceiptId)') && source.includes('Number(e.at)===Number(x.businessOpenedAt)'));
+{
+  let walletBalance = 250000;
+  const wallet = {
+    getBalance: () => walletBalance,
+    credit: amount => { walletBalance = Math.round((walletBalance + amount) * 100) / 100; return true; },
+    charge: amount => { if (walletBalance < amount) return false; walletBalance = Math.round((walletBalance - amount) * 100) / 100; return true; }
+  };
+  const state = { accounts: { RUB: walletBalance }, loans: [], ledger: [], creditScore: 650 };
+  const elements = {
+    "biz-loan-bank": { value: "city" },
+    "biz-loan-amount": { value: "10000" },
+    "biz-loan-term": { value: "12" }
+  };
+  runFunction("applyForLoan",
+    ["$", "state", "toast", "loanRate", "loanPayment", "nextRecordId", "save", "render", "syncPersonalWalletBalance", "window"],
+    [id => elements[id] || null, state, () => {}, () => 0.12, () => 900, () => 1, () => {},
+      () => {}, () => { state.accounts.RUB = walletBalance; }, { PerepykPlayerWallet: wallet }],
+    "applyForLoan();");
+  pass("bank loan credits personal wallet before business opening", walletBalance === 260000 &&
+    state.accounts.RUB === 260000 && state.loans[0]?.borrower === "personal" &&
+    state.loans[0]?.status === "active" && state.businessOpeningPaid !== true);
+}
