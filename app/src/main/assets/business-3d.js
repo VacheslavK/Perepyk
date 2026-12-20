@@ -439,7 +439,7 @@ const isFold=/z[\s_-]*fold|z[\s_-]*flip|razr|pixel[\s_-]*fold|iphone[\s_-]*duo/.
 const h=1.93,w=profile?1.93*profile.width/profile.height:isFold?1.18:isSony?.88:isAppleBrand?(isPro?.96:.92):isPixelBrand?.93:.94,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):isFold?.16:.115,corner=profile?.cornerRadius|| (isFold?.085:.075),cameraScale=profile?.cameraScale||1,cameraBumpScale=profile?.cameraBumpScale||1;
 const body=isAppleBrand?[.48,.50,.54]:isPixelBrand?[.36,.40,.44]:isSamsung?[.30,.34,.40]:isNothing?[.27,.30,.32]:isXiaomi?[.40,.42,.46]:isSony?[.25,.28,.32]:isMotorola?[.34,.37,.40]:[.34,.38,.44],glass=[.012,.018,.028],back=isAppleBrand?[.18,.20,.23]:isPixelBrand?[.28,.32,.36]:isSamsung?[.13,.16,.20]:isNothing?[.10,.12,.14]:isXiaomi?[.18,.20,.23]:isSony?[.12,.15,.19]:[.16,.19,.23],metal=profile?.frameMaterial==="titanium"?[.72,.74,.78]:profile?.frameMaterial==="steel"?[.57,.60,.65]:profile?.frameMaterial==="plastic"?[.32,.35,.39]:profile?.frameMaterial==="rugged-rubber"?[.18,.21,.24]:[.66,.69,.74];
 roundedBox(v,0,0,0,w,h,t,corner,body);
-const screenLayout=profile?.screenLayout||"hole-center",classicFront=screenLayout==="home-button",sonyFront=screenLayout==="sony-bezel",screenH=classicFront?h*.76:sonyFront?h*.84:h-.14,screenY=classicFront?.02:sonyFront?-.01:0;
+const screenLayout=profile?.screenLayout||"hole-center",classicFront=screenLayout==="home-button",sonyFront=screenLayout==="sony-bezel",pill=screenLayout==="hole-pill",screenH=classicFront?h*.76:sonyFront?h*.84:h-.14,screenY=classicFront?.02:sonyFront?-.01:0;
 roundedBox(v,0,screenY,t*.53,w-.045,screenH+.095,.014,corner*.82,[.035,.042,.055]);
 roundedBox(v,0,screenY,t*.62,w-.085,screenH,.008,corner*.72,glass);
 if(classicFront){
@@ -449,7 +449,7 @@ if(classicFront){
  roundedBox(v,0,h*.455,t*.68,.23,.025,.01,.012,[.025,.03,.04]);
  disc(v,w*.27,h*.445,t*.69,.018,[.025,.035,.05]);
 }else if(isAppleBrand){
- const dynamic=screenLayout==="dynamic-island",notch=screenLayout==="notch",pill=screenLayout==="hole-pill";
+ const dynamic=screenLayout==="dynamic-island",notch=screenLayout==="notch";
  roundedBox(v,0,h*.445,t*.68,dynamic?.19:notch?.34:.24,dynamic?.055:notch?.085:.045,.012,dynamic?.028:notch?.035:.022,[.002,.004,.008]);
  disc(v,dynamic?.075:.11,h*.445,t*.69,.012,[.035,.08,.14]);
 }else{
