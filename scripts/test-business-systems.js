@@ -277,8 +277,8 @@ pass("catalog and competitor references", true);
     companyAccounts: { RUB: 500 }, ledger: []
   };
   runFunction("processEmployeePayroll",
-    ["state", "save", "screen", "render", "now"],
-    [state, () => {}, "company", () => {}, now],
+    ["state", "save", "screen", "render", "nextRecordId", "now"],
+    [state, () => {}, "company", () => {}, () => 101, now],
     "processEmployeePayroll(now);");
   pass("payroll debt protection", state.companyAccounts.RUB === 500 &&
     state.employees[0].status === "salary_due" && state.employees[0].arrears === 2000 &&
