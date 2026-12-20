@@ -55,7 +55,7 @@ const invalidDimensions = catalog.filter((name, i) => {
 });
 assert.deepEqual(invalidDimensions, [], "all model dimensions and geometry scales must be positive");
 const invalidCameraCounts = catalog.filter((name, i) => {
-  const value = Number((activeProfiles[i].fields.match(/cameraCount:(\\d+)/) || [])[1]);
+  const value = Number((activeProfiles[i].fields.match(/cameraCount:(\d+)/) || [])[1]);
   return !Number.isInteger(value) || value < 0 || value > 5;
 });
 assert.deepEqual(invalidCameraCounts, [], "each model must have a valid individual rear camera count");
