@@ -332,7 +332,7 @@ function buildFoldablePhone(name,wear,defects,profile){
    roundedBox(v,0,h*.36,-t*.65,w*.70,.30,.045,.11,[.20,.23,.27]);
    for(let i=0;i<3;i++){disc(v,-w*.22+i*w*.22,h*.36,-t*.70,.065,[.025,.035,.05]);disc(v,-w*.22+i*w*.22,h*.36,-t*.72,.042,[.12,.18,.26]);}
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
-  }else{
+  }else if(profile?.cameraLayout==="samsung-fold-triple"||/z[ _-]*fold/.test(n)){
    for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
    roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }
@@ -568,17 +568,17 @@ if(isAppleBrand){
  if(rog)roundedBox(v,w*.16,-h*.12,rearZ-.01,.34,.28,.012,.05,[.22,.24,.27]);
 }else if(isRealme){
  const realmeLayout=profile?.cameraLayout==="realme-c-series-dual";
- roundedBox(v,-w*.28,cameraY,rearZ-.005,.43,.56,.045,.10,[.22,.24,.27]);
+ roundedBox(v,-w*.28,cameraY,rearZ-.005,(realmeLayout?.43:.40)*cameraBumpScale,.56*cameraBumpScale,.045,.10,[.22,.24,.27]);
  for(let i=0;i<cameraCount;i++)lens(-w*.37+(i%2)*.17,cameraY+.17-Math.floor(i/2)*.19,.082*cameraScale);
  disc(v,-w*.08,cameraY+.17,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isTecno){
  const tecnoLayout=profile?.cameraLayout==="tecno-spark-rect";
- roundedBox(v,-w*.28,cameraY,rearZ-.005,.43,.50,.045,.10,[.24,.26,.29]);
+ roundedBox(v,-w*.28,cameraY,rearZ-.005,(tecnoLayout?.43:.40)*cameraBumpScale,.50*cameraBumpScale,.045,.10,[.24,.26,.29]);
  for(let i=0;i<cameraCount;i++)lens(-w*.35+(i%2)*.16,cameraY+.12-Math.floor(i/2)*.20,.082*cameraScale);
  disc(v,-w*.08,cameraY+.14,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isSony){
- const sonyLayout=profile?.cameraLayout==="sony-vertical-triple"||profile?.cameraLayout==="sony-vertical-triple";
- roundedBox(v,-w*.30,cameraY,rearZ-.005,.26,.80,.035,.08,[.20,.23,.27]);
+ const sonyLayout=profile?.cameraLayout==="sony-vertical-triple";
+ roundedBox(v,-w*.30,cameraY,rearZ-.005,sonyLayout?.26:.29,.80,.035,.08,[.20,.23,.27]);
  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
  disc(v,-w*.08,cameraY+.34,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isOnePlus){
@@ -589,7 +589,7 @@ if(isAppleBrand){
  disc(v,cx+.20,cy+.18,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isMotorola){
  const motoLayout=profile?.cameraLayout==="motorola-corner-island";
- roundedBox(v,-w*.29,cameraY,rearZ-.005,profile?.cameraLayout==="motorola-corner-island"?.42:.40,.48,.045,.12,[.24,.27,.30]);
+ roundedBox(v,-w*.29,cameraY,rearZ-.005,(motoLayout?.42:.40)*cameraBumpScale,.48*cameraBumpScale,.045,.12,[.24,.27,.30]);
  for(let i=0;i<cameraCount;i++)lens(-w*.37+(i%2)*.17,cameraY+.14-Math.floor(i/2)*.19,.085*cameraScale);
  disc(v,-w*.08,cameraY+.18,rearZ-.035,.03,[.82,.83,.76]);
 }else{
