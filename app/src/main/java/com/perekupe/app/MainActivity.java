@@ -132,7 +132,12 @@ public class MainActivity extends Activity {
                 deliverPendingAuthUrl();
             }
         });
-        // Respect Android's real navigation/gesture area so the custom pill stays visible.\n        webView.setOnApplyWindowInsetsListener((view, insets) -> {\n            view.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());\n            return insets;\n        });\n        setContentView(webView);
+        // Apply the system navigation inset and attach the WebView to the activity.
+        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            view.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        setContentView(webView);
         if (getIntent() != null && getIntent().getData() != null) {
             pendingAuthUrl = getIntent().getDataString();
         }
