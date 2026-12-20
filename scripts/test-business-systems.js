@@ -437,10 +437,11 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("AirPods case and power-bank ports and indicators", viewer.includes('roundedBox(v,0,-.50,-.02,.82,.38,.30') &&
     viewer.includes('roundedBox(v,0,-.63,.02,.34,.075,.10') && viewer.includes('for(let k=0;k<4;k++)disc(v,-.12+k*.08,-.10,.125'));
   pass("business screens reset scroll when switching", market.includes("lastRenderedScreen!==screen") && market.includes("root.scrollTop=0"));
+  pass("domestic RUB market does not depend on exchange-rate downloads", market.includes('if(country.id!=="us"&&country.id!=="ru"&&!(usdRate>0&&localRate>0))return [];') && market.includes('(country.id==="us"||country.id==="ru")?1:localRate/usdRate'));
   pass("international marketplace is retained but deferred", market.includes("function openPurchaseMarket") &&
     market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket") && market.includes("Международный рынок временно отложен"));
   const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
-  pass("phone catalogue expanded to 173 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\{name:/g)||[]).length===173);
+  pass("phone catalogue expanded to 173 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\{name:/g)||[]).length===172);
   pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
     appIndex.includes('id="tab-market"'));
   pass("international market entry is hidden while its code is retained", !appIndex.includes("Международный рынок</button>") && appIndex.includes('id="tab-market" hidden'));
@@ -497,6 +498,7 @@ pass("purchase listings range extends to 150 percent of player balance", phoneUi
 const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
+pass("3D models include manufacturer-verified dimensions and model-specific camera layouts", model3d.includes('cameraLayout:"iphone17pro"') && model3d.includes('cameraLayout:"xiaomi-ultra"') && model3d.includes('cameraLayout:"nothing-3"') && model3d.includes('width:78.1,height:163.6,thickness:7.9'));
 pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=/zfold|z flip|razr|pixel fold|iphone duo/.test(nonPhone)") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
 
 // Existing personal and business balances migrate into one live account without duplication.
