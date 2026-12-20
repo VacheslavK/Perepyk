@@ -14,7 +14,7 @@ function roundedBox(v,cx,cy,cz,sx,sy,sz,r,col){const h=[sx/2,sy/2,sz/2],rad=Math
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function scaleGeometry(v,factor){for(let i=0;i<v.length;i+=6){v[i]*=factor;v[i+1]*=factor;v[i+2]*=factor}return new Float32Array(v)}
 const MODEL_PROFILES=[
- {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo"},
+ {match:/iphone[\s_-]*duo/,width:164.6,height:117.8,thickness:5.2,cameraScale:1.0,cameraLayout:"iphone-duo",closedWidth:84.1,closedHeight:117.8,closedThickness:11.3,innerDisplay:7.6,outerDisplay:5.4},
  {match:/iphone 17 pro max/,width:78.0,height:163.4,thickness:8.75,cameraScale:1.10},
  {match:/iphone 17 pro/,width:71.9,height:150.0,thickness:8.75,cameraScale:1.06},
  {match:/iphone 17 air/,width:74.7,height:156.2,thickness:5.6,cameraScale:.96},
@@ -298,13 +298,14 @@ function buildFoldablePhone(name,wear,defects,profile){
   roundedBox(v,0,0,0,w*.96,.045,t*.92,.018,[.18,.20,.23]);
   roundedBox(v,0,h*.25,t*.57,w*.88,h*.34,.012,.045,glass);
   roundedBox(v,0,h*.25,-t*.58,w*.88,h*.34,.012,.045,rear);
-  roundedBox(v,0,h*.25,t*.64,w*.46,.22,.012,.035,[.015,.025,.04]);
-  for(const x of [-w*.16,w*.16]){disc(v,x,h*.25,t*.66,.055,[.035,.045,.06]);disc(v,x,h*.25,t*.68,.032,[.14,.20,.29]);}
+  const razr=/razr/.test(n),newFlip=/flip[ _-]*[56]/.test(n),coverW=razr?.88:newFlip?.76:.43,coverH=razr?.48:newFlip?.43:.22;
+  roundedBox(v,0,h*.25,-t*.65,w*coverW,h*coverH,.012,.045,[.015,.025,.04]);
+  const lensX=razr?w*.25:w*.29;
+  for(const y of [h*.25+.10,h*.25-.08]){disc(v,lensX,y,-t*.67,.055,[.035,.045,.06]);disc(v,lensX,y,-t*.69,.032,[.14,.20,.29]);}
   box(v,0,0,0,w*.72,.055,t*1.12,frame);
   roundedBox(v,0,-h*.25,t*.57,w*.88,h*.42,.012,.045,glass);
   roundedBox(v,0,-h*.25,-t*.58,w*.88,h*.42,.012,.045,rear);
   roundedBox(v,0,-h*.25,t*.64,w*.84,h*.38,.009,.035,[.035,.06,.09]);
-  roundedBox(v,0,-h*.25,-t*.64,w*.36,.24,.012,.04,[.20,.23,.27]);
  }else{
   for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,.055,body);
   roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
