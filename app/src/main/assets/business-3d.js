@@ -94,6 +94,18 @@ const MODEL_PROFILES=[
  {match:/^samsung galaxy s24 ultra$/,height:162.3,width:79,thickness:8.6,cameraScale:1,cameraCount:4},
  {match:/^samsung galaxy s25$/,height:146.9,width:70.5,thickness:7.2,cameraScale:1,cameraCount:3},
  {match:/^xiaomi redmi note 13$/,height:161.1,width:75,thickness:7.6,cameraScale:1,cameraCount:2},
+ {match:/^poco x6 pro$/,height:160.5,width:74.3,thickness:8.3,cameraScale:1,cameraCount:3},
+ {match:/^poco x7 pro$/,height:160.8,width:75.2,thickness:8.3,cameraScale:1,cameraCount:2},
+ {match:/^iphone 11 pro$/,height:144,width:71.4,thickness:8.1,cameraScale:1,cameraCount:3},
+ {match:/^iphone 11 pro max$/,height:158,width:77.8,thickness:8.1,cameraScale:1,cameraCount:3},
+ {match:/^iphone 12 mini$/,height:131.5,width:64.2,thickness:7.4,cameraScale:1,cameraCount:2},
+ {match:/^iphone 14 plus$/,height:160.8,width:78.1,thickness:7.8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 15 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 16 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 16e$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:1},
+ {match:/^iphone 17$/,height:149.6,width:71.5,thickness:8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 17 pro$/,height:150,width:71.9,thickness:8.8,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s20 fe$/,height:159.8,width:74.5,thickness:8.4,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
