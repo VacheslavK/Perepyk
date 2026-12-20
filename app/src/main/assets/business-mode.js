@@ -193,6 +193,7 @@ function bindSetup(){
   if(personalFunds<BUSINESS_OPENING_COST){toast("Для открытия бизнеса нужно 1 000 000 ₽. Сейчас: "+money(personalFunds));screen="locked";render();return}
   if(!window.PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)){toast("Не удалось списать капитал. Проверь баланс.");screen="locked";render();return;}
   if(!state)state=blank();
+  if(Array.isArray(state.ledger)&&state.ledger.length===1&&state.ledger[0]?.type==="Стартовый капитал"&&Number(state.ledger[0]?.amount)===50000&&Number(state.activeMs||0)===0){state.accounts.RUB=0;state.ledger=[]}
   state.accounts=state.accounts||{RUB:0};
   state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST;
   state.businessOpeningPaid=true;
