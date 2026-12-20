@@ -437,13 +437,13 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("AirPods case and power-bank ports and indicators", viewer.includes('roundedBox(v,0,-.50,-.02,.82,.38,.30') &&
     viewer.includes('roundedBox(v,0,-.63,.02,.34,.075,.10') && viewer.includes('for(let k=0;k<4;k++)disc(v,-.12+k*.08,-.10,.125'));
   pass("business screens reset scroll when switching", market.includes("lastRenderedScreen!==screen") && market.includes("root.scrollTop=0"));
-  pass("international marketplace is embedded in Purchase", market.includes("function openPurchaseMarket") &&
-    market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket"));
+  pass("international marketplace is retained but deferred", market.includes("function openPurchaseMarket") &&
+    market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket") && market.includes("Международный рынок временно отложен"));
   const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  pass("phone catalogue expanded to 173 real-world entries", (appIndex.slice(appIndex.indexOf("const MODELS=["),appIndex.indexOf("\n];",appIndex.indexOf("const MODELS=["))).match(/\\{name:/g)||[]).length===173);
   pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
     appIndex.includes('id="tab-market"'));
-  pass("Purchase launcher contains the international market entry", appIndex.includes('openPurchaseMarket("purchase-market-content")') &&
-    appIndex.includes("Международный рынок"));
+  pass("international market entry is hidden while its code is retained", !appIndex.includes("Международный рынок</button>") && appIndex.includes('id="tab-market" hidden'));
 }
 
 // Starting funds are 10,000,000 RUB; opening business consumes 1,000,000 RUB without funding the company.
@@ -454,7 +454,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
     app.includes("s.startMoneyMigrated===true") && app.includes("startMoneyMigrated:true"));
   pass("NPC purchase inspection mounts a 3D model", app.includes('id="npc-inspect-3d"') &&
     app.includes('window.Perepyk3D.mount(viewer,p.name,p.condIdx>=2,"npc-inspect-"+p.id)'));
-  pass("business opening costs one million only after explicit button press", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
+  pass("business opening costs one million only after explicit button press and requires a ledger receipt", biz.includes("const BUSINESS_OPENING_COST=1000000") && biz.includes("x.businessOpeningPaid=!!(x.businessOpeningPaid&&openingReceipt)") &&
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
     biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
     biz.includes("Открыть за 1.000.000 ₽") &&
@@ -493,11 +493,11 @@ pass("wallet supports bank credits", walletUi.includes('credit(amount){const val
 pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)"));
 pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice)") && source.includes("price<marketMinimumPrice(p.currency)||price>marketPriceLimit(p.currency)"));
 const phoneUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
-pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены до 150%"));
+pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены моделей до 150%"));
 const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.css"), "utf8");
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
-pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
+pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=/zfold|z flip|razr|pixel fold|iphone duo/.test(nonPhone)") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
 
 // Existing personal and business balances migrate into one live account without duplication.
 {
@@ -516,6 +516,6 @@ pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry",
 }
 
 // 4.5: purchase and marketplace share the same 3%-150% price window and one account.
-pass("international marketplace applies the same 3%-150% price window as Purchase", source.includes("function marketMinimumPrice(currency){return marketAvailableBalance(currency)*.03}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && source.includes("o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice"));
+pass("market and Purchase use real minimum prices, not a balance percentage", source.includes("function marketMinimumPrice(currency){return 1}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && phoneUi.includes("const minPrice=1"));
 pass("bank shows one common balance and no separate company account controls", source.includes("Общий баланс") && !source.includes("Счёт компании</h3>") && !source.includes("biz-transfer-from") && !source.includes("biz-account-type"));
 pass("legacy company funds are merged into the common wallet and account", source.includes("function bindUnifiedAccounts(s)") && source.includes("wallet?.credit?.(extra)") && source.includes("enumerable:false,get(){return unified}"));
