@@ -1,5 +1,6 @@
 const assert = require("assert");
 const fs = require("fs");
+const vm = require("vm");
 const source = fs.readFileSync("app/src/main/assets/business-3d.js", "utf8");
 const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 function pass(label, condition) {
@@ -76,3 +77,32 @@ pass("camera layout variants cover 40+ distinct design families", layouts.size >
 pass("front display layouts cover 8+ screen designs", screens.size >= 8);
 pass("every assigned camera layout has renderer geometry", unhandledLayouts.length === 0);
 pass("every assigned front display layout has renderer geometry", unhandledScreens.length === 0);
+
+const sandbox = { window: { __PEREPYK_TEST__: true }, Float32Array, Math, Set, Map, console };
+vm.runInNewContext(source, sandbox, { timeout: 10000 });
+const buildGeometry = sandbox.window.__PEREPYK_TEST_BUILD__;
+assert.equal(typeof buildGeometry, "function", "test geometry hook must be available");
+const geometryFailures = [];
+const geometryHashes = new Set();
+for (const name of catalog) {
+  try {
+    const geometry = buildGeometry(name, false, []);
+    if (!geometry || !Number.isInteger(geometry.length) || geometry.length < 18 || geometry.length % 18 !== 0 ||
+        !Array.from(geometry).every(Number.isFinite)) {
+      geometryFailures.push(name + " produced invalid vertex data");
+      continue;
+    }
+    let hash = 2166136261;
+    for (let i = 0; i < geometry.length; i++) {
+      hash ^= Math.round(geometry[i] * 10000);
+      hash = Math.imul(hash, 16777619);
+    }
+    geometryHashes.add(hash >>> 0);
+  } catch (error) {
+    geometryFailures.push(name + ": " + error.message);
+  }
+}
+assert.deepEqual(geometryFailures, [], "every catalogue phone must generate valid 3D geometry");
+assert.ok(geometryHashes.size >= 100, "too many catalogue models generate identical 3D geometry");
+pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures.length === 0);
+pass("at least 100 distinct per-model 3D geometry signatures", geometryHashes.size >= 100);
