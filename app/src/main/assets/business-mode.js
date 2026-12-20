@@ -103,6 +103,7 @@ function marketItemsFor(countryId){
  const all=marketCatalog.us||[];
  const regionalIds={
   us:null,
+  ru:["galaxy_s26_256","iphone17_256","pixel10_128","macbook_air_m4","ipad_air_m3","anker_powerbank","anker_45w","replacement_display","replacement_battery","smart_plug"],
   cn:["iphone17_256","galaxy_s26_256","galaxy_zfold7_256","ipad_air_m3","galaxy_tab_s11","sony_wh1000xm6","anker_powerbank","smart_plug","smart_bulb","replacement_display","replacement_battery","usb_c_cable"],
   jp:["iphone17_256","iphone17pro_256","sony_wh1000xm6","sony_a7iv","switch2","kindle_paperwhite","ipad_air_m3","apple_watch_s11","anker_45w","samsung_t7"],
   kr:["galaxy_s26_256","galaxy_zfold7_256","galaxy_tab_s11","iphone17_256","airpods_pro3","sony_wh1000xm6","samsung_t7","anker_45w","usb_c_cable"],
@@ -117,8 +118,9 @@ function marketItemsFor(countryId){
  const rates=state?.exchangeRates?.rates,usdRate=Number(rates?.USD),localRate=Number(rates?.[country.currency]);
  if(country.id!=="us"&&!(usdRate>0&&localRate>0))return [];
  const fxFactor=country.id==="us"?1:localRate/usdRate;
+ const regionalFactor=selected.length?({ru:.96,cn:.93,jp:1.08,kr:.98,de:1.04,gb:1.06,in:.86,tr:1.18,ae:1.03}[country.id]||1):1;
  return base.map(p=>{
-  const marketFactor=Math.max(.8,Math.min(1.3,Number(factors[p.id])||1)),converted=p.price*marketFactor*fxFactor,price=whole?Math.round(converted):Math.round(converted*100)/100,change=Math.round((marketFactor-1)*100);
+  const marketFactor=Math.max(.8,Math.min(1.3,Number(factors[p.id])||1)),converted=p.price*marketFactor*fxFactor*regionalFactor,price=whole?Math.round(converted):Math.round(converted*100)/100,change=Math.round((marketFactor*regionalFactor-1)*100);
   return {...p,currency:country.currency,price,marketFactor,marketTrend:change>1?"Цена растёт на рынке":change< -1?"Цена ниже базового уровня":"Цена близка к базовой",sourceLabel:"Источник базовой цены (США)",
    details:"Ориентировочная игровая цена для рынка "+country.name+". Пересчитана из базовой цены США по курсу и динамике игрового рынка; это не подтверждённая цена местного магазина."};
  });
