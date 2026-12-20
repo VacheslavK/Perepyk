@@ -34,6 +34,10 @@ const missingProfiles = catalog.filter(name => !profilePatterns.some(pattern => 
 assert.equal(catalog.length, 171, "catalogue should contain 171 phone models");
 assert.deepEqual(missingProfiles, [], "every catalogue phone must have its own physical profile");
 pass("all 171 phone models have individual dimension profiles", missingProfiles.length === 0);
+const profileRows = [...source.slice(profileStart, profileEnd).matchAll(/\{match:\/\^(.*?)\$\/,([^}]+)\}/g)].map(m => ({ pattern: new RegExp("^" + m[1] + "$"), fields: m[2] }));
+const missingCameraCounts = catalog.filter(name => !profileRows.some(row => row.pattern.test(name.toLowerCase()) && /cameraCount:\d+/.test(row.fields)));
+assert.deepEqual(missingCameraCounts, [], "every catalogue phone must have an individual rear-camera count");
+pass("all 171 phone models have individual rear-camera counts", missingCameraCounts.length === 0);
 pass("rear camera count drives model geometry", source.includes("cameraCount=Math.max(1,Math.min(5,profile?.cameraCount"));
 pass("keypad phones use their own dimensions", source.includes("function buildKeypadPhone(name,wear,defects,profile)"));
 pass("brand-specific rear camera layouts exist", ["isHonor","isHuawei","isOppo","isVivo","isAsus","isRealme","isTecno"].every(x => source.includes(x)));
