@@ -459,7 +459,7 @@ pass("Samsung Galaxy S23 Ultra is listed as a real model, not a replica", appInd
   pass("business opening costs one million only after explicit button press and requires a ledger receipt", biz.includes("const BUSINESS_OPENING_COST=1000000") && biz.includes("x.businessOpeningPaid=!!(x.businessOpeningPaid&&openingReceipt)") &&
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
     biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
-    biz.includes("Открыть за 1.000.000 ₽") &&
+    biz.includes("Оплатить 1 000 000 ₽ и открыть бизнес") &&
     biz.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') &&
     !biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
 }
