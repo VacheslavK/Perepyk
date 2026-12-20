@@ -499,6 +499,7 @@ const themeCss = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/b
 pass("business and marketplace use selected system theme variables", themeCss.includes("--biz-bg:var(--th-bg") && themeCss.includes("#purchase-market-content{background:var(--th-bg"));
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
 pass("3D models include manufacturer-verified dimensions and model-specific camera layouts", model3d.includes('cameraLayout:"iphone17pro"') && model3d.includes('cameraLayout:"xiaomi-ultra"') && model3d.includes('cameraLayout:"nothing-3"') && model3d.includes('width:78.1,height:163.6,thickness:7.9'));
+pass("model-specific 3D profiles take precedence over generic family profiles", model3d.includes("MODEL_PROFILES.slice().reverse().find") && model3d.includes('cameraLayout:"samsung-ultra"'));
 pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=/zfold|z flip|razr|pixel fold|iphone duo/.test(nonPhone)") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
 
 // Existing personal and business balances migrate into one live account without duplication.
