@@ -1,5 +1,5 @@
 name: Build Perepyk Release APK
-run-name: Build Perepyk Release APK 3.8
+run-name: Build Perepyk Release APK 3.9
 
 on:
   push:
@@ -66,7 +66,7 @@ jobs:
       - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Perepyk-3.8-release-apk
+          name: Perepyk-3.9-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
