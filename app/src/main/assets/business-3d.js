@@ -64,6 +64,32 @@ if(/switch2|console/.test(nonPhone)){
  if(defects.includes("wireless"))disc(v,.4,-.25,.06,.06,[.9,.18,.12]);
  return new Float32Array(v)
 }
+
+if(/kindle|ebook/.test(nonPhone)){
+ box(v,0,0,0,1.02,1.55,.10,[.18,.20,.22]);box(v,0,0,.055,.91,1.43,.012,[.16,.17,.16]);
+ if(wear)box(v,-.22,.18,.065,.48,.018,.008,[.48,.48,.44]);
+ if(defects.includes("display"))box(v,.08,.02,.065,.62,.012,.008,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,0,-.3,-.055,.28,.28,.018,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.52,-.45,0,.025,.18,.05,[.9,.18,.12]);
+ return new Float32Array(v)
+}
+if(/xbox_controller|controller/.test(nonPhone)){
+ disc(v,-.38,0,0,.32,[.18,.20,.23]);disc(v,.38,0,0,.32,[.18,.20,.23]);box(v,0,-.12,0,.72,.48,.30,[.16,.18,.21]);
+ disc(v,-.32,.08,.17,.09,[.07,.09,.12]);disc(v,.32,.08,.17,.09,[.07,.09,.12]);
+ if(defects.includes("buttons")){disc(v,.3,.12,.18,.09,[.9,.18,.12]);disc(v,-.3,.12,.18,.09,[.9,.18,.12])}
+ if(defects.includes("wireless"))disc(v,0,.2,.17,.08,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,0,-.22,-.16,.3,.18,.04,[.9,.18,.12]);
+ return new Float32Array(v)
+}
+if(/powerbank|t7|ssd/.test(nonPhone)){
+ const slim=nonPhone.includes("t7");
+ box(v,0,0,0,slim?1.15:.78,slim?.68:1.28,slim?.13:.22,slim?[.22,.25,.29]:[.20,.23,.27]);
+ if(wear)box(v,-.12,.18,.12,.32,.018,.008,[.62,.64,.67]);
+ if(defects.includes("battery"))box(v,0,-.18,.12,.32,.24,.018,[.9,.18,.12]);
+ if(defects.includes("charging"))box(v,0,slim?-.27:-.64,.12,.16,.035,.025,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.34,.38,.12,.08,.12,.025,[.9,.18,.12]);
+ return new Float32Array(v)
+}
 box(v,0,0,0,.94,1.9,.11,frame);box(v,0,0,.058,.89,1.85,.012,[.018,.023,.034]);box(v,0,0,.066,.84,1.75,.008,screen);
 box(v,0,.845,.074,isApple?.19:.14,.025,.009,[.008,.012,.019]);box(v,0,-.83,.074,.16,.018,.008,[.012,.016,.024]);
 box(v,-.478,.34,0,.018,.31,.045,[.58,.61,.66]);box(v,-.478,.04,0,.018,.24,.045,[.58,.61,.66]);box(v,.478,.28,0,.018,.38,.045,[.58,.61,.66]);box(v,.478,-.28,0,.018,.2,.045,[.58,.61,.66]);
