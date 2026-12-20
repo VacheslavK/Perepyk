@@ -32,7 +32,7 @@ if(/ipad|galaxy_tab|macbook/.test(nonPhone)){
  if(defects.includes("battery"))box(v,0,-.18,-.05,.35,.35,.018,[.85,.18,.12]);
  if(defects.includes("audio"))disc(v,.40,-.58,.05,.06,[.9,.18,.12]);
  if(defects.includes("buttons"))box(v,.56,-.48,.04,.18,.035,.025,[.9,.18,.12]);
- if(defects.includes("wireless"))disc(v,-.42,.58,.05,.06,[.9,.18,.12]);
+ if(defects.includes("wireless"))disc(v,-.42,.58,.05,.06,[.9,.18,.12]);if(defects.includes("charging"))box(v,.48,-.46,.02,.14,.045,.025,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,-.42,.42,.05,.055,[.9,.18,.12]);
  return new Float32Array(v)
 }
 if(/sony_a7|camera/.test(nonPhone)){
@@ -43,7 +43,7 @@ if(/sony_a7|camera/.test(nonPhone)){
  if(defects.includes("camera"))disc(v,0,0,.44,.12,[.9,.12,.1]);
  if(defects.includes("display"))box(v,-.42,0,-.25,.42,.28,.025,[.9,.18,.12]);
  if(defects.includes("buttons"))box(v,.43,.25,0,.12,.12,.12,[.9,.18,.12]);
- if(defects.includes("battery"))box(v,.40,-.24,0,.12,.24,.20,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,.40,-.24,0,.12,.24,.20,[.9,.18,.12]);if(defects.includes("audio"))disc(v,.42,-.10,.26,.055,[.9,.18,.12]);if(defects.includes("charging"))box(v,-.40,-.30,.18,.16,.05,.04,[.9,.18,.12]);if(defects.includes("wireless"))disc(v,.40,.28,.25,.055,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,-.40,.28,.25,.055,[.9,.18,.12]);
  return new Float32Array(v)
 }
 if(/watch/.test(nonPhone)){
@@ -52,7 +52,7 @@ if(/watch/.test(nonPhone)){
  if(wear)box(v,-.18,.1,.12,.22,.012,.008,[.8,.82,.85]);
  if(defects.includes("display"))box(v,0,0,.12,.35,.012,.01,[.9,.18,.12]);
  if(defects.includes("battery"))box(v,0,-.2,-.11,.25,.24,.02,[.9,.18,.12]);
- if(defects.includes("buttons"))box(v,.39,.18,0,.06,.18,.12,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.39,.18,0,.06,.18,.12,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,0,.05,.13,.075,[.9,.18,.12]);if(defects.includes("wireless"))disc(v,.30,-.24,.13,.055,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.40,.10,.18,.05,.035,[.9,.18,.12]);
  return new Float32Array(v)
 }
 if(/switch2|console/.test(nonPhone)){
@@ -62,7 +62,7 @@ if(/switch2|console/.test(nonPhone)){
  if(defects.includes("display"))box(v,0,0,.06,.44,.012,.01,[.9,.18,.12]);
  if(defects.includes("buttons")){disc(v,-.70,.15,.08,.07,[.9,.18,.12]);disc(v,.70,.15,.08,.07,[.9,.18,.12])}
  if(defects.includes("battery"))box(v,0,-.2,-.05,.35,.25,.02,[.9,.18,.12]);
- if(defects.includes("wireless"))disc(v,.4,-.25,.06,.06,[.9,.18,.12]);
+ if(defects.includes("wireless"))disc(v,.4,-.25,.06,.06,[.9,.18,.12]);if(defects.includes("audio"))box(v,-.40,-.31,.055,.12,.045,.025,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.40,.06,.18,.05,.035,[.9,.18,.12]);
  return new Float32Array(v)
 }
 
@@ -71,7 +71,7 @@ if(/kindle|ebook/.test(nonPhone)){
  if(wear)box(v,-.22,.18,.065,.48,.018,.008,[.48,.48,.44]);
  if(defects.includes("display"))box(v,.08,.02,.065,.62,.012,.008,[.9,.18,.12]);
  if(defects.includes("battery"))box(v,0,-.3,-.055,.28,.28,.018,[.9,.18,.12]);
- if(defects.includes("buttons"))box(v,.52,-.45,0,.025,.18,.05,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.52,-.45,0,.025,.18,.05,[.9,.18,.12]);if(defects.includes("wireless"))disc(v,.36,.60,.07,.05,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.76,.04,.16,.05,.03,[.9,.18,.12]);
  return new Float32Array(v)
 }
 if(/xbox_controller|controller/.test(nonPhone)){
@@ -79,7 +79,7 @@ if(/xbox_controller|controller/.test(nonPhone)){
  disc(v,-.32,.08,.17,.09,[.07,.09,.12]);disc(v,.32,.08,.17,.09,[.07,.09,.12]);
  if(defects.includes("buttons")){disc(v,.3,.12,.18,.09,[.9,.18,.12]);disc(v,-.3,.12,.18,.09,[.9,.18,.12])}
  if(defects.includes("wireless"))disc(v,0,.2,.17,.08,[.9,.18,.12]);
- if(defects.includes("battery"))box(v,0,-.22,-.16,.3,.18,.04,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,0,-.22,-.16,.3,.18,.04,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.35,.14,.16,.05,.04,[.9,.18,.12]);
  return new Float32Array(v)
 }
 if(/powerbank|t7|ssd/.test(nonPhone)){
@@ -88,7 +88,7 @@ if(/powerbank|t7|ssd/.test(nonPhone)){
  if(wear)box(v,-.12,.18,.12,.32,.018,.008,[.62,.64,.67]);
  if(defects.includes("battery"))box(v,0,-.18,.12,.32,.24,.018,[.9,.18,.12]);
  if(defects.includes("charging"))box(v,0,slim?-.27:-.64,.12,.16,.035,.025,[.9,.18,.12]);
- if(defects.includes("buttons"))box(v,.34,.38,.12,.08,.12,.025,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.34,.38,.12,.08,.12,.025,[.9,.18,.12]);if(defects.includes("wireless"))disc(v,-.34,.38,.12,.055,[.9,.18,.12]);
  return new Float32Array(v)
 }
 
@@ -99,8 +99,8 @@ if(/anker_45w|charger|usb_c_cable|cable|iphone_case|case|nano_sim|sim|smart_plug
  else if(/sim/.test(nonPhone)){box(v,0,0,0,.72,.48,.035,[.82,.80,.70]);box(v,0,0,.022,.40,.30,.012,[.76,.60,.28]);if(defects.includes("wireless"))box(v,0,0,.035,.24,.18,.012,[.9,.18,.12])}
  else if(/smart_plug/.test(nonPhone)){box(v,0,0,0,.78,1.0,.55,[.88,.89,.91]);disc(v,0,.10,.29,.14,[.12,.14,.17]);box(v,-.16,-.43,-.08,.08,.20,.08,[.72,.74,.78]);box(v,.16,-.43,-.08,.08,.20,.08,[.72,.74,.78]);if(defects.includes("wireless"))disc(v,0,.1,.30,.08,[.9,.18,.12]);if(defects.includes("buttons"))disc(v,0,-.20,.29,.06,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,0,.10,.31,.075,[.9,.18,.12])}
  else if(/smart_bulb/.test(nonPhone)){disc(v,0,.22,0,.38,[.78,.82,.88]);box(v,0,-.24,0,.30,.40,.30,[.70,.72,.76]);for(let y=-.34;y<-.15;y+=.06)box(v,0,y,.16,.34,.025,.025,[.42,.45,.50]);if(defects.includes("wireless"))disc(v,0,.22,.36,.08,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.42,0,.18,.08,.18,[.9,.18,.12]);if(defects.includes("sensors"))disc(v,0,.22,.38,.09,[.9,.18,.12])}
- else if(/replacement_display/.test(nonPhone)){box(v,0,0,0,1.0,1.8,.07,[.22,.25,.30]);box(v,0,0,.04,.90,1.68,.015,[.06,.09,.13]);box(v,0,-.98,0,.22,.18,.06,[.75,.68,.46]);if(defects.includes("display"))box(v,.12,.10,.06,.44,.012,.01,[.9,.18,.12]);if(defects.includes("buttons"))box(v,0,-.98,.04,.12,.08,.025,[.9,.18,.12])}
- else{box(v,0,0,0,.82,1.25,.18,[.24,.27,.31]);box(v,0,0,.10,.58,.94,.025,[.14,.17,.21]);if(defects.includes("battery"))box(v,0,0,.12,.40,.72,.025,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.68,.08,.18,.06,.04,[.9,.18,.12])}
+ else if(/replacement_display/.test(nonPhone)){box(v,0,0,0,1.0,1.8,.07,[.22,.25,.30]);box(v,0,0,.04,.90,1.68,.015,[.06,.09,.13]);box(v,0,-.98,0,.22,.18,.06,[.75,.68,.46]);if(defects.includes("display"))box(v,.12,.10,.06,.44,.012,.01,[.9,.18,.12]);if(defects.includes("buttons"))box(v,0,-.98,.04,.12,.08,.025,[.9,.18,.12]);if(defects.includes("battery"))box(v,-.34,-.42,.04,.22,.25,.025,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.98,.075,.18,.035,.02,[.9,.18,.12])}
+ else{box(v,0,0,0,.82,1.25,.18,[.24,.27,.31]);box(v,0,0,.10,.58,.94,.025,[.14,.17,.21]);if(defects.includes("battery"))box(v,0,0,.12,.40,.72,.025,[.9,.18,.12]);if(defects.includes("charging"))box(v,0,-.68,.08,.18,.06,.04,[.9,.18,.12]);if(defects.includes("display"))box(v,0,.36,.13,.28,.035,.02,[.9,.18,.12]);if(defects.includes("buttons"))disc(v,.34,.42,.13,.055,[.9,.18,.12])}
  return scaleGeometry(v,/nano_sim|sim/.test(nonPhone)?2.35:/cable/.test(nonPhone)?1.9:/charger|smart_plug|smart_bulb/.test(nonPhone)?1.55:/replacement_battery/.test(nonPhone)?1.35:1.0)
 }
 
