@@ -453,7 +453,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("player starts with exactly 50,000 RUB", app.includes("const START_MONEY=50000"));
   pass("business does not duplicate starting funds and requires one million", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
-    biz.includes("money-=BUSINESS_OPENING_COST") && biz.includes("state.accounts.RUB=BUSINESS_OPENING_COST"));
+    biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") && biz.includes("state.accounts.RUB=BUSINESS_OPENING_COST"));
 }
 // All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
 {
