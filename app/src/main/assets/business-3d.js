@@ -142,6 +142,18 @@ const MODEL_PROFILES=[
  {match:/^xiaomi redmi note 10 pro$/,height:164,width:76.5,thickness:8.1,cameraScale:1,cameraCount:3},
  {match:/^xiaomi redmi note 11$/,height:159.9,width:73.9,thickness:8.1,cameraScale:1,cameraCount:3},
  {match:/^xiaomi redmi note 11 pro$/,height:164.2,width:76.1,thickness:8.1,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi note 12 pro$/,height:163,width:76,thickness:8,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi note 13 pro$/,height:161.2,width:74.2,thickness:8,cameraScale:1,cameraCount:3},
+ {match:/^poco f5$/,height:161.1,width:75,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^poco f5 pro$/,height:162.8,width:75.4,thickness:8.6,cameraScale:1,cameraCount:3},
+ {match:/^poco x5$/,height:165.9,width:76.2,thickness:8,cameraScale:1,cameraCount:3},
+ {match:/^google pixel 6$/,height:158.6,width:74.8,thickness:8.9,cameraScale:1,cameraCount:2},
+ {match:/^google pixel 6 pro$/,height:163.9,width:75.9,thickness:8.9,cameraScale:1,cameraCount:3},
+ {match:/^google pixel 7a$/,height:152,width:72.9,thickness:9,cameraScale:1,cameraCount:2},
+ {match:/^google pixel fold$/,height:139.7,width:158.7,thickness:5.8,cameraScale:1,cameraCount:3},
+ {match:/^oppo find x5 pro$/,height:163.7,width:73.9,thickness:8.5,cameraScale:1,cameraCount:3},
+ {match:/^vivo v29$/,height:164.2,width:74.4,thickness:7.5,cameraScale:1,cameraCount:2},
+ {match:/^vivo x90 pro$/,height:164.1,width:74.5,thickness:9.3,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
