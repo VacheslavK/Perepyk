@@ -36,7 +36,7 @@ const marketCatalog={
 function marketOffersFor(p){
  state.marketOfferBook=state.marketOfferBook||{};
  const key=String(state.selectedCountry||"us")+"_"+p.id;
- if(!Array.isArray(state.marketOfferBook[key])){
+ if(!Array.isArray(state.marketOfferBook[key])||!["new","used","refurb"].every(id=>state.marketOfferBook[key].some(o=>o&&typeof o==="object"&&!Array.isArray(o)&&o.id===id&&typeof o.seller==="string"&&o.seller.length>0&&typeof o.condition==="string"&&Number.isFinite(Number(o.price))&&Number(o.price)>0&&Number.isFinite(Number(o.battery))&&Number(o.battery)>=0&&Number(o.battery)<=100&&typeof o.warranty==="string"&&Array.isArray(o.hiddenFaults)))){
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const round=n=>Math.round(n*100)/100;
   const usedPrice=round(p.price*(.62+Math.random()*.13));
