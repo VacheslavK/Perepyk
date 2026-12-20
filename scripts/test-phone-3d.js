@@ -34,6 +34,18 @@ assert.ok(catalogStart >= 0 && catalogEnd > catalogStart, "phone catalogue block
 const catalog = [...html.slice(catalogStart, catalogEnd).matchAll(/name:"([^"]+)"/g)].map(m => m[1]);
 assert.equal(catalog.length, 171, "catalogue should contain 171 phone models");
 assert.equal(new Set(catalog).size, 171, "catalogue model names must be unique");
+const storageStart=html.indexOf("const PHONE_STORAGE_OPTIONS={");
+const storageEnd=html.indexOf("\n};",storageStart);
+assert.ok(storageStart>=0&&storageEnd>storageStart,"model-specific phone storage table must exist");
+const storageTable=vm.runInNewContext("("+html.slice(storageStart+"const PHONE_STORAGE_OPTIONS=".length,storageEnd)+")",{});
+for(const name of catalog){
+  if(/^iphone/i.test(name))assert.ok(Array.isArray(storageTable[name])&&storageTable[name].length>0,"Apple model must have verified storage variants: "+name);
+}
+assert.deepEqual(storageTable["iPhone 17 Pro"],["256 ГБ","512 ГБ","1 ТБ"],"iPhone 17 Pro must not offer an impossible 64 GB variant");
+assert.deepEqual(storageTable["iPhone Duo"],["256 ГБ","512 ГБ","1 ТБ","2 ТБ"],"iPhone Duo storage options must match Apple's specifications");
+pass("Apple catalogue storage variants are model-specific and iPhone 17 Pro excludes 64 GB",true);
+pass("every non-verified Android capacity falls back to unknown instead of fabricated random storage",html.includes('storageOptions.length?rnd(storageOptions):"Неизвестно"'));
+
 
 const profileStart = source.indexOf("const MODEL_PROFILES=[");
 const profileEnd = source.indexOf("\n];", profileStart);
@@ -97,6 +109,7 @@ vm.runInNewContext(source, sandbox, { timeout: 10000 });
 const buildGeometry = sandbox.window.__PEREPYK_TEST_BUILD__;
 assert.equal(typeof buildGeometry, "function", "test geometry hook must be available");
 const geometryFailures = [];
+const cameraBoundsFailures = [];
 const geometryHashes = new Set();
 for (const name of catalog) {
   try {
@@ -111,12 +124,22 @@ for (const name of catalog) {
       hash ^= Math.round(geometry[i] * 10000);
       hash = Math.imul(hash, 16777619);
     }
+
+    const cameraCheck=sandbox.window.__PEREPYK_TEST_CAMERA_BOUNDS__;
+    if(cameraCheck&&cameraCheck.bounds){
+      const b=cameraCheck.bounds,eps=.025,halfW=cameraCheck.bodyWidth/2,halfH=cameraCheck.bodyHeight/2;
+      if(b.minX < -halfW-eps || b.maxX > halfW+eps || b.minY < -halfH-eps || b.maxY > halfH+eps){
+        cameraBoundsFailures.push(name+" camera footprint exceeds body: "+JSON.stringify({bounds:b,halfW,halfH}));
+      }
+    }
     geometryHashes.add(hash >>> 0);
   } catch (error) {
     geometryFailures.push(name + ": " + error.message);
   }
 }
 assert.deepEqual(geometryFailures, [], "every catalogue phone must generate valid 3D geometry");
+assert.deepEqual(cameraBoundsFailures, [], "camera assemblies must remain within the physical phone body footprint");
 assert.ok(geometryHashes.size >= 100, "too many catalogue models generate identical 3D geometry");
 pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures.length === 0);
+pass("camera assemblies stay within every standard phone body footprint", cameraBoundsFailures.length === 0);
 pass("at least 100 distinct per-model 3D geometry signatures", geometryHashes.size >= 100);
