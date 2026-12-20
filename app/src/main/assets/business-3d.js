@@ -10,6 +10,60 @@ function trans(z){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,z,1])}
 function box(v,cx,cy,cz,sx,sy,sz,col,angle){const x=sx/2,y=sy/2,z=sz/2,pts=[[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z],[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z]],faces=[[0,1,2,0,2,3],[5,4,7,5,7,6],[4,0,3,4,3,7],[1,5,6,1,6,2],[3,2,6,3,6,7],[4,5,1,4,1,0]],c=Math.cos(angle||0),s=Math.sin(angle||0);for(const face of faces)for(const k of face){const p=pts[k],xx=p[0]*c-p[1]*s,yy=p[0]*s+p[1]*c;v.push(cx+xx,cy+yy,cz+p[2],col[0],col[1],col[2])}}
 function disc(v,x,y,z,r,col){const seg=20;for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,b=(i+1)/seg*Math.PI*2;v.push(x,y,z,col[0],col[1],col[2],x+Math.cos(b)*r,y+Math.sin(b)*r,z,col[0],col[1],col[2],x+Math.cos(a)*r,y+Math.sin(a)*r,z,col[0],col[1],col[2])}}
 function build(id,wear,defects){const v=[],isPixel=id.indexOf("pixel")>=0,isApple=id.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
+const nonPhone=id.toLowerCase();
+if(/airpods|wh1000|headphone/.test(nonPhone)){
+ const apple=nonPhone.includes("airpods");
+ if(apple){for(const x of [-.28,.28]){box(v,x,0,0,.20,.48,.20,[.78,.80,.84]);box(v,x,-.25,.015,.09,.28,.09,[.68,.71,.76]);disc(v,x,0,.108,.075,[.16,.19,.24])}box(v,0,-.39,0,.56,.13,.30,[.84,.86,.89])}
+ else{for(const x of [-.34,.34]){disc(v,x,-.12,0,.20,[.13,.16,.21]);disc(v,x,-.12,.08,.13,[.23,.27,.33]);box(v,x,.08,0,.11,.42,.12,[.16,.19,.24])}box(v,0,.34,0,.72,.12,.13,[.18,.21,.27])}
+ if(wear)box(v,0,-.48,.17,.38,.018,.012,[.65,.66,.68]);
+ if(defects.includes("audio"))disc(v,.34,-.12,.22,.09,[.9,.12,.1]);
+ if(defects.includes("battery"))box(v,0,-.39,.16,.20,.05,.018,[.9,.18,.1]);
+ if(defects.includes("charging"))box(v,0,-.47,.16,.12,.025,.025,[.9,.18,.1]);
+ if(defects.includes("wireless"))disc(v,0,.35,.09,.08,[.9,.18,.1]);
+ return new Float32Array(v)
+}
+if(/ipad|galaxy_tab|macbook/.test(nonPhone)){
+ const laptop=nonPhone.includes("macbook"),w=laptop?1.45:1.05,h=laptop?.92:1.55;
+ box(v,0,0,0,w,h,.075,[.35,.39,.45]);box(v,0,0,.041,w-.07,h-.07,.012,[.045,.07,.11]);
+ if(laptop){box(v,0,-.53,-.015,1.62,.12,.06,[.55,.58,.63]);box(v,0,-.49,.025,.52,.035,.009,[.18,.21,.26])}
+ if(wear)box(v,-.18,.12,.05,.46,.012,.008,[.82,.84,.88],-.4);
+ if(defects.includes("display"))box(v,.05,.08,.05,.56,.012,.01,[.92,.18,.12],-.5);
+ if(defects.includes("battery"))box(v,0,-.18,-.05,.35,.35,.018,[.85,.18,.12]);
+ if(defects.includes("audio"))disc(v,.40,-.58,.05,.06,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.56,-.48,.04,.18,.035,.025,[.9,.18,.12]);
+ if(defects.includes("wireless"))disc(v,-.42,.58,.05,.06,[.9,.18,.12]);
+ return new Float32Array(v)
+}
+if(/sony_a7|camera/.test(nonPhone)){
+ box(v,0,0,0,1.05,.72,.48,[.22,.25,.30]);box(v,0,0,.25,.42,.42,.24,[.28,.31,.36]);
+ disc(v,0,0,.39,.28,[.08,.11,.16]);disc(v,0,0,.405,.19,[.025,.06,.10]);disc(v,0,0,.42,.08,[.12,.18,.25]);
+ box(v,-.35,.39,0,.38,.12,.30,[.30,.33,.38]);
+ if(wear)box(v,-.4,-.3,.25,.28,.015,.01,[.8,.82,.85]);
+ if(defects.includes("camera"))disc(v,0,0,.44,.12,[.9,.12,.1]);
+ if(defects.includes("display"))box(v,-.42,0,-.25,.42,.28,.025,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.43,.25,0,.12,.12,.12,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,.40,-.24,0,.12,.24,.20,[.9,.18,.12]);
+ return new Float32Array(v)
+}
+if(/watch/.test(nonPhone)){
+ box(v,0,0,0,.72,.78,.18,[.22,.25,.30]);box(v,0,0,.10,.63,.68,.025,[.04,.07,.11]);
+ box(v,0,.58,0,.28,.42,.12,[.25,.28,.33]);box(v,0,-.58,0,.28,.42,.12,[.25,.28,.33]);
+ if(wear)box(v,-.18,.1,.12,.22,.012,.008,[.8,.82,.85]);
+ if(defects.includes("display"))box(v,0,0,.12,.35,.012,.01,[.9,.18,.12]);
+ if(defects.includes("battery"))box(v,0,-.2,-.11,.25,.24,.02,[.9,.18,.12]);
+ if(defects.includes("buttons"))box(v,.39,.18,0,.06,.18,.12,[.9,.18,.12]);
+ return new Float32Array(v)
+}
+if(/switch2|console/.test(nonPhone)){
+ box(v,0,0,0,1.25,.82,.09,[.15,.18,.23]);box(v,0,0,.05,.94,.68,.012,[.035,.07,.12]);
+ box(v,-.70,0,0,.20,.92,.13,[.1,.48,.85]);box(v,.70,0,0,.20,.92,.13,[.88,.25,.32]);
+ if(wear)box(v,.12,.15,.06,.34,.012,.008,[.8,.82,.85]);
+ if(defects.includes("display"))box(v,0,0,.06,.44,.012,.01,[.9,.18,.12]);
+ if(defects.includes("buttons")){disc(v,-.70,.15,.08,.07,[.9,.18,.12]);disc(v,.70,.15,.08,.07,[.9,.18,.12])}
+ if(defects.includes("battery"))box(v,0,-.2,-.05,.35,.25,.02,[.9,.18,.12]);
+ if(defects.includes("wireless"))disc(v,.4,-.25,.06,.06,[.9,.18,.12]);
+ return new Float32Array(v)
+}
 box(v,0,0,0,.94,1.9,.11,frame);box(v,0,0,.058,.89,1.85,.012,[.018,.023,.034]);box(v,0,0,.066,.84,1.75,.008,screen);
 box(v,0,.845,.074,isApple?.19:.14,.025,.009,[.008,.012,.019]);box(v,0,-.83,.074,.16,.018,.008,[.012,.016,.024]);
 box(v,-.478,.34,0,.018,.31,.045,[.58,.61,.66]);box(v,-.478,.04,0,.018,.24,.045,[.58,.61,.66]);box(v,.478,.28,0,.018,.38,.045,[.58,.61,.66]);box(v,.478,-.28,0,.018,.2,.045,[.58,.61,.66]);
