@@ -70,6 +70,18 @@ const MODEL_PROFILES=[
  {match:/^xiaomi redmi 9a$/,height:164.9,width:77.1,thickness:9,cameraScale:1,cameraCount:1},
  {match:/^xiaomi redmi note 12$/,height:165.9,width:76.2,thickness:8,cameraScale:1,cameraCount:3},
  {match:/^poco x5 pro$/,height:162.9,width:76,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^google pixel 7$/,height:155.6,width:73.2,thickness:8.7,cameraScale:1,cameraCount:2},
+ {match:/^sony xperia 5 iii$/,height:157,width:68,thickness:8.2,cameraScale:1,cameraCount:3},
+ {match:/^iphone 12 pro$/,height:146.7,width:71.5,thickness:7.4,cameraScale:1,cameraCount:3},
+ {match:/^iphone 12 pro max$/,height:160.8,width:78.1,thickness:7.4,cameraScale:1,cameraCount:3},
+ {match:/^iphone 13 mini$/,height:131.5,width:64.2,thickness:7.7,cameraScale:1,cameraCount:2},
+ {match:/^iphone 13 pro$/,height:146.7,width:71.5,thickness:7.7,cameraScale:1,cameraCount:3},
+ {match:/^iphone 13 pro max$/,height:160.8,width:78.1,thickness:7.7,cameraScale:1,cameraCount:3},
+ {match:/^iphone 14$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 14 pro$/,height:147.5,width:71.5,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^iphone 14 pro max$/,height:160.7,width:77.6,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^iphone 15$/,height:147.6,width:71.6,thickness:7.8,cameraScale:1,cameraCount:2},
+ {match:/^iphone 15 pro$/,height:146.6,width:70.6,thickness:8.3,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
