@@ -252,7 +252,7 @@ function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
 
 function buildKeypadPhone(name,wear,defects,profile){
- const v=[],n=name.toLowerCase(),classic=profile?.cameraLayout==="keypad-classic"||/3310|nokia.?3310/.test(n),samsung=/e1200/.test(n),nokia105=/nokia.?105/.test(n),tank=/bq.?2432|tank/.test(n),vertex=/vertex.?d514/.test(n),philips=/xenium.?e181|philips/.test(n),rugged=tank||/d514|e181|xenium/.test(n);
+ const v=[],n=name.toLowerCase(),classic=profile?.screenLayout==="keypad"||profile?.cameraLayout==="keypad-classic"||/3310|nokia.?3310/.test(n),samsung=/e1200/.test(n),nokia105=/nokia.?105/.test(n),tank=/bq.?2432|tank/.test(n),vertex=/vertex.?d514/.test(n),philips=/xenium.?e181|philips/.test(n),rugged=tank||/d514|e181|xenium/.test(n);
  const h=profile?1.80:classic?1.55:1.72,w=profile?1.80*profile.width/profile.height:classic?.82:rugged?.92:.78,t=profile?Math.max(.13,1.80*profile.thickness/profile.height):classic?.19:rugged?.25:.16;
  const width=w,height=h,thick=t,body=classic?[.10,.28,.62]:tank?[.16,.19,.22]:samsung?[.20,.22,.25]:philips?[.18,.21,.23]:vertex?[.34,.36,.39]:[.22,.25,.29],edge=classic?[.16,.36,.72]:tank?[.31,.34,.36]:vertex?[.63,.65,.68]:[.36,.39,.42],screen=classic?[.18,.27,.20]:[.035,.07,.10];
  roundedBox(v,0,0,0,width,height,thick,profile?.cornerRadius|| (tank?.18:.12),body);
@@ -532,7 +532,7 @@ if(isAppleBrand){
 }else if(isHuawei){
  const layout=profile?.cameraLayout,cx=-w*.27,cy=cameraY,ring=layout==="huawei-mate-ring"||layout==="huawei-pura-triangle";
  if(ring){disc(v,cx,cy,rearZ-.008,.30*cameraBumpScale,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.26*cameraBumpScale,[.32,.34,.37]);}
- else roundedBox(v,cx,cy,rearZ-.005,layout==="huawei-p40-pill"?.32:.39,layout==="huawei-p30-vertical"?.72:.58,.045,.09,[.22,.25,.29]);
+ else roundedBox(v,cx,cy,rearZ-.005,layout==="huawei-p40-pill"?.32:.39,layout==="huawei-p30-vertical"||layout==="huawei-nova-vertical"?.72:.58,.045,.09,[.22,.25,.29]);
  const pts=layout==="huawei-pura-triangle"?[[0,.13],[.13,-.09],[-.13,-.09]]:ring?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[0,.22],[0,.05],[0,-.12],[0,-.27]];
  for(let i=0;i<cameraCount;i++){const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
  disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
