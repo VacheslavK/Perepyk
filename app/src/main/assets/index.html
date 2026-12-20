@@ -1840,6 +1840,7 @@ currentApp=id;
 document.getElementById("home").classList.add("hidden");
 document.querySelectorAll(".app").forEach(a=>a.classList.remove("open"));
 document.getElementById("app-"+id).classList.add("open");
+if(id==="businessapp"){const api=window.PerepykBusiness;if(api&&typeof api.openScreen==="function")api.openScreen(tab||"setup")}
 
 if(id==="perekupapp"){applyTab(tab||currentTab)}
 if(id==="gamesapp")showGamesMenu();

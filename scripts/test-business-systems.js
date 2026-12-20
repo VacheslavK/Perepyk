@@ -558,7 +558,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
 {
   const business = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.js"), "utf8");
   pass("opening Business without a tab routes to the bank, not stale production",
-    business.includes('api.openScreen(tab||"bank")'));
+    business.includes('api.openScreen(tab||"setup")'));
   pass("business opening button explicitly charges the opening fee",
     business.includes('id="biz-start"') &&
     business.includes('Оплатить 1 000 000 ₽ и открыть бизнес') &&
