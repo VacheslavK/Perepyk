@@ -498,7 +498,7 @@ if(isAppleBrand){
   disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
  }
 }else if(isPixelBrand){
- const layout=profile?.cameraLayout,barW=(layout==="pixel-9-10-pill"?w*.58:layout==="pixel-fold-camera-bar"?w*.70:w*.84)*cameraBumpScale;
+ const layout=profile?.cameraLayout,barW=(layout==="pixel-9-10-pill"?w*.58:layout==="pixel-fold-camera-bar"?w*.70:layout==="pixel-6-8-visor"?w*.84:w*.84)*cameraBumpScale;
  const barH=(layout==="pixel-9-10-pill"?.20:.245)*cameraBumpScale,barY=layout==="pixel-9-10-pill"?cameraY+.04:cameraY;
  roundedBox(v,0,barY,rearZ-.004,barW,barH,.045,.105,[.22,.25,.29]);
  const gap=barW*.62/(Math.max(1,cameraCount-1));
@@ -518,6 +518,8 @@ if(isAppleBrand){
   const pts=[[-.30,.38],[-.30,.12],[-.30,-.14],[-.06,.28],[-.06,-.12]];
   for(let i=0;i<cameraCount;i++)lens(w*pts[i][0],cameraY+h*pts[i][1],.078*cameraScale);
   disc(v,-w*.02,cameraY+h*.39,rearZ-.035,.03,[.82,.83,.76]);
+ }else if(layout==="samsung-a-vertical-rings"||layout==="samsung-floating-rings"){
+  for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
  }else{
   for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
   disc(v,-w*.06,cameraY+.12,rearZ-.035,.032,[.82,.83,.76]);
@@ -537,6 +539,10 @@ if(isAppleBrand){
   roundedBox(v,-w*.13,cy,rearZ-.005,w*.65*cameraBumpScale,.56*cameraBumpScale,.05,.10,[.16,.19,.23]);
   for(let i=0;i<cameraCount;i++)lens(-w*.34+(i%2)*.22,cy+.15-Math.floor(i/2)*.22,.078*cameraScale);
   disc(v,w*.10,cy+.16,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="redmi-poco-rect"){
+  roundedBox(v,cx,cy,rearZ-.005,.43*cameraBumpScale,.60*cameraBumpScale,.045,.10,[.23,.25,.29]);
+  for(let i=0;i<cameraCount;i++)lens(cx+(i%2)*.16-.08,cy+.20-Math.floor(i/2)*.19,.078*cameraScale);
+  disc(v,cx+.17,cy+.20,rearZ-.035,.032,[.82,.83,.76]);
  }else{
   roundedBox(v,cx,cy,rearZ-.005,.43*cameraBumpScale,.60*cameraBumpScale,.045,.10,[.23,.25,.29]);
   for(let i=0;i<cameraCount;i++)lens(cx+(i%2)*.16-.08,cy+.20-Math.floor(i/2)*.19,.078*cameraScale);
@@ -552,7 +558,7 @@ if(isAppleBrand){
 }else if(isHuawei){
  const layout=profile?.cameraLayout,cx=-w*.27,cy=cameraY,ring=layout==="huawei-mate-ring"||layout==="huawei-pura-triangle";
  if(ring){disc(v,cx,cy,rearZ-.008,.30*cameraBumpScale,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.26*cameraBumpScale,[.32,.34,.37]);}
- else roundedBox(v,cx,cy,rearZ-.005,.39*cameraBumpScale,(layout==="huawei-p30-vertical"||layout==="huawei-nova-vertical")?.72:.58,.045,.09,[.22,.25,.29]);
+ else roundedBox(v,cx,cy,rearZ-.005,(layout==="huawei-p40-pill"?.32:.39)*cameraBumpScale,(layout==="huawei-p30-vertical"||layout==="huawei-nova-vertical")?.72:.58,.045,.09,[.22,.25,.29]);
  const pts=layout==="huawei-pura-triangle"?[[0,.13],[.13,-.09],[-.13,-.09]]:ring?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[0,.22],[0,.05],[0,-.12],[0,-.27]];
  for(let i=0;i<cameraCount;i++){const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
  disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
