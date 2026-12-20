@@ -48,7 +48,7 @@ const MODEL_PROFILES=[
  {match:/nothing phone \(3\)/,width:75.6,height:160.0,thickness:8.99,cameraScale:1.0},
  {match:/sony xperia 1 vii/,width:74.0,height:162.0,thickness:8.2,cameraScale:.88}
 ];
-function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ");return MODEL_PROFILES.find(p=>p.match.test(key))||null}
+function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
 function build(id,wear,defects){const nonPhone=String(id||"").toLowerCase(),v=[],profile=modelProfile(nonPhone),isPixel=nonPhone.indexOf("pixel")>=0,isApple=nonPhone.indexOf("iphone")>=0,frame=isApple?[.48,.49,.53]:isPixel?[.38,.42,.46]:[.32,.36,.43],screen=isPixel?[.10,.16,.24]:isApple?[.07,.09,.13]:[.06,.11,.19];
 if(/airpods|wh1000|headphone/.test(nonPhone)){
