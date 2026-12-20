@@ -83,7 +83,7 @@ const MODEL_PROFILES=[
  {match:/^iphone 15$/,height:147.6,width:71.6,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 15 pro$/,height:146.6,width:70.6,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"iphone-pro-triple" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
  {match:/^iphone 15 pro max$/,height:159.9,width:76.7,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"iphone-pro-triple" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
- {match:/^iphone 16$/,height:147.6,width:71.6,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^iphone 16$/,height:147.6,width:71.6,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-16-vertical-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 16 pro$/,height:149.6,width:71.5,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"iphone-pro-triple" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
  {match:/^iphone 16 pro max$/,height:163,width:77.6,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"iphone-pro-triple" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
  {match:/^samsung galaxy a32$/,height:158.9,width:73.6,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-a-vertical-rings",screenLayout:"hole-center",cornerRadius:0.095,cameraBumpScale:1,frameMaterial:"plastic"},
@@ -101,8 +101,8 @@ const MODEL_PROFILES=[
  {match:/^iphone 12 mini$/,height:131.5,width:64.2,thickness:7.4,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual",screenLayout:"dynamic-island",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 14 plus$/,height:160.8,width:78.1,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"notch",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 15 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual",screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^iphone 16 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual",screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^iphone 16e$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:1,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^iphone 16 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-16-vertical-dual",screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^iphone 16e$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:1,cameraLayout:"iphone-16e-single" ,screenLayout:"notch",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17$/,height:149.6,width:71.5,thickness:8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-17-vertical-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17 pro$/,height:150,width:71.9,thickness:8.8,cameraScale:1,cameraCount:3,cameraLayout:"iphone-17-pro-plateau" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s20 fe$/,height:159.8,width:74.5,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s20-rect",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"plastic"},
@@ -484,7 +484,10 @@ if(isAppleBrand){
   const pts=[[-.09,.09],[.09,.09],[-.09,-.09]];
   for(let i=0;i<Math.min(3,cameraCount);i++)lens(bx+pts[i][0],cameraY+pts[i][1],.092*cameraScale);
   disc(v,bx+.14,cameraY-.10,rearZ-.035,.032,[.82,.83,.76]);
- }else if(layout==="iphone-17-vertical-dual"){
+ }else if(layout==="iphone-16e-single"){
+  roundedBox(v,bx,cameraY,rearZ-.005,.28*cameraBumpScale,.34*cameraBumpScale,.045,.10,[.29,.31,.35]);
+  lens(bx,cameraY,.092*cameraScale);disc(v,bx+.11,cameraY+.12,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="iphone-16-vertical-dual"||layout==="iphone-17-vertical-dual"){
   roundedBox(v,bx,cameraY,rearZ-.005,.32*cameraBumpScale,.62*cameraBumpScale,.045,.10,[.29,.31,.35]);
   lens(bx,cameraY+.15,.092*cameraScale);lens(bx,cameraY-.15,.092*cameraScale);
   disc(v,bx+.12,cameraY+.23,rearZ-.035,.032,[.82,.83,.76]);
