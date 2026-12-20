@@ -431,5 +431,18 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   const market = fs.readFileSync(businessPath, "utf8");
   pass("offline international market fallback rates", market.includes('provider:"Встроенные ориентировочные курсы"') &&
     market.includes('if(fallbackUsed)render()'));
+  pass("WebGL context limit and category-specific fallback models", viewer.includes("MAX_WEBGL_CONTEXTS=3") &&
+    viewer.includes("activeWebglContexts>=MAX_WEBGL_CONTEXTS") && viewer.includes("if(/powerbank/.test(name))") &&
+    viewer.includes("if(/airpods|wh1000|headphone/.test(name))"));
+  pass("AirPods case and power-bank ports and indicators", viewer.includes('roundedBox(v,0,-.50,-.02,.82,.38,.30') &&
+    viewer.includes('roundedBox(v,0,-.63,.02,.34,.075,.10') && viewer.includes('for(let k=0;k<4;k++)disc(v,-.12+k*.08,-.10,.125'));
+  pass("business screens reset scroll when switching", market.includes("lastRenderedScreen!==screen") && market.includes("root.scrollTop=0"));
+  pass("international marketplace is embedded in Purchase", market.includes("function openPurchaseMarket") &&
+    market.includes("function bindPurchaseMarket") && market.includes("closePurchaseMarket"));
+  const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
+    appIndex.includes('id="tab-market"'));
+  pass("Purchase launcher contains the international market entry", appIndex.includes('openPurchaseMarket("purchase-market-content")') &&
+    appIndex.includes("Международный рынок"));
 }
-console.log("Business simulation tests: 27 passed.");
+console.log("Business simulation tests: 33 passed.");
