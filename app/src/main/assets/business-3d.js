@@ -65,7 +65,7 @@ const MODEL_PROFILES=[
  {match:/^samsung galaxy a05$/,height:168.8,width:78.2,thickness:8.8,cameraScale:1,cameraCount:1},
  {match:/^samsung galaxy a14$/,height:167.7,width:78,thickness:9.1,cameraScale:1,cameraCount:3},
  {match:/^samsung galaxy a54$/,height:158.2,width:76.7,thickness:8.2,cameraScale:1,cameraCount:3},
- {match:/^samsung galaxy s21$/,height:151.7,width:71.2,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s21$/,height:151.7,width:71.2,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s21-contour",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s23$/,height:146.3,width:70.9,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi 9a$/,height:164.9,width:77.1,thickness:9,cameraScale:1,cameraCount:1,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi note 12$/,height:165.9,width:76.2,thickness:8,cameraScale:1,cameraCount:3,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -105,7 +105,7 @@ const MODEL_PROFILES=[
  {match:/^iphone 16e$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:1,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17$/,height:149.6,width:71.5,thickness:8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17 pro$/,height:150,width:71.9,thickness:8.8,cameraScale:1,cameraCount:3,cameraLayout:"iphone-17-pro-plateau" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
- {match:/^samsung galaxy s20 fe$/,height:159.8,width:74.5,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s20 fe$/,height:159.8,width:74.5,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s20-rect",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s23\+$/,height:157.8,width:76.2,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s23 ultra$/,height:163.4,width:78.1,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-ultra-floating",screenLayout:"hole-center",cornerRadius:0.045,cameraBumpScale:1.12,frameMaterial:"titanium"},
  {match:/^samsung galaxy s24\+$/,height:158.5,width:75.9,thickness:7.7,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -133,9 +133,9 @@ const MODEL_PROFILES=[
  {match:/^iphone  xr 128 гб$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:1,cameraLayout:"iphone-square-single-or-dual",screenLayout:"notch",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17 pro max$/,height:163.4,width:78,thickness:8.8,cameraScale:1,cameraCount:3,cameraLayout:"iphone-17-pro-plateau" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"titanium"},
  {match:/^samsung galaxy s10$/,height:149.9,width:70.4,thickness:7.8,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s10-horizontal",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^samsung galaxy s10\+$/,height:157.6,width:74.1,thickness:7.8,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s10-horizontal",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^samsung galaxy s20$/,height:151.7,width:69.1,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^samsung galaxy s20 ultra$/,height:166.9,width:76,thickness:8.8,cameraScale:1,cameraCount:4,cameraLayout:"samsung-ultra-floating",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s10\+$/,height:157.6,width:74.1,thickness:7.8,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s10-horizontal",screenLayout:"hole-pill",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s20$/,height:151.7,width:69.1,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s20-rect",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s20 ultra$/,height:166.9,width:76,thickness:8.8,cameraScale:1,cameraCount:4,cameraLayout:"samsung-s20-ultra-rect",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi 10$/,height:162,width:75.5,thickness:8.9,cameraScale:1,cameraCount:3,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi 12$/,height:168.6,width:76.3,thickness:8.2,cameraScale:1,cameraCount:3,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^xiaomi redmi 13c$/,height:168,width:78,thickness:8.1,cameraScale:1,cameraCount:2,cameraLayout:"redmi-poco-rect",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -192,7 +192,7 @@ const MODEL_PROFILES=[
  {match:/^samsung galaxy s22$/,height:146,width:70.6,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s22 ultra$/,height:163.3,width:77.9,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-ultra-floating",screenLayout:"hole-center",cornerRadius:0.045,cameraBumpScale:1.12,frameMaterial:"titanium"},
  {match:/^samsung galaxy z fold 5$/,height:154.9,width:129.9,thickness:6.1,cameraScale:1,cameraCount:3},
- {match:/^samsung galaxy s21 ultra$/,height:165.1,width:75.6,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-ultra-floating",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s21 ultra$/,height:165.1,width:75.6,thickness:8.9,cameraScale:1,cameraCount:4,cameraLayout:"samsung-s21-ultra-contour",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s22\+$/,height:157.4,width:75.8,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy a52s$/,height:159.9,width:75.1,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-a-vertical-rings",screenLayout:"hole-center",cornerRadius:0.095,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^samsung galaxy s24 fe$/,height:162,width:77.3,thickness:8,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -216,7 +216,7 @@ const MODEL_PROFILES=[
  {match:/^huawei mate 40 pro$/,height:162.9,width:75.5,thickness:9.1,cameraScale:1,cameraCount:4,cameraLayout:"huawei-mate-ring",screenLayout:"notch",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^huawei pura 80 pro$/,height:163,width:76.1,thickness:8.3,cameraScale:1,cameraCount:4,cameraLayout:"huawei-pura-triangle",screenLayout:"hole-center",cornerRadius:0.075,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^tecno spark 10$/,height:163.89,width:75.39,thickness:8.4,cameraScale:1,cameraCount:1},
- {match:/^samsung galaxy s21 fe$/,height:155.7,width:74.5,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^samsung galaxy s21 fe$/,height:155.7,width:74.5,thickness:7.9,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s21-contour",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^nothing phone \(2a\)$/,height:161.74,width:76.32,thickness:8.55,cameraScale:1,cameraCount:2,cameraLayout:"nothing-glyph-rings",screenLayout:"hole-center",cornerRadius:0.07,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^nothing phone \(3a\)$/,height:163.52,width:77.5,thickness:8.35,cameraScale:1,cameraCount:3,cameraLayout:"nothing-glyph-rings",screenLayout:"hole-center",cornerRadius:0.07,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^nothing phone \(2\)$/,height:162.1,width:76.4,thickness:8.6,cameraScale:1,cameraCount:2,cameraLayout:"nothing-glyph-rings",screenLayout:"hole-center",cornerRadius:0.07,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -449,13 +449,13 @@ if(classicFront){
  roundedBox(v,0,h*.455,t*.68,.23,.025,.01,.012,[.025,.03,.04]);
  disc(v,w*.27,h*.445,t*.69,.018,[.025,.035,.05]);
 }else if(isAppleBrand){
- const dynamic=screenLayout==="dynamic-island",notch=screenLayout==="notch";
+ const dynamic=screenLayout==="dynamic-island",notch=screenLayout==="notch",pill=screenLayout==="hole-pill";
  roundedBox(v,0,h*.445,t*.68,dynamic?.19:notch?.34:.24,dynamic?.055:notch?.085:.045,.012,dynamic?.028:notch?.035:.022,[.002,.004,.008]);
  disc(v,dynamic?.075:.11,h*.445,t*.69,.012,[.035,.08,.14]);
 }else{
  const frontX=screenLayout==="hole-left"?-w*.22:screenLayout==="hole-center"?0:0;
- disc(v,frontX,h*.445,t*.68,.026,[.002,.004,.008]);
- disc(v,frontX,h*.445,t*.69,.012,[.035,.08,.14]);
+ if(pill){roundedBox(v,0,h*.445,t*.68,.20,.055,.012,.027,[.002,.004,.008]);for(const x of [-.045,.045])disc(v,x,h*.445,t*.69,.012,[.035,.08,.14]);}
+ else{disc(v,frontX,h*.445,t*.68,.026,[.002,.004,.008]);disc(v,frontX,h*.445,t*.69,.012,[.035,.08,.14]);}
 }
 roundedBox(v,0,0,-t*.53,w-.045,h-.045,.014,corner*.82,back);
 for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
@@ -514,6 +514,12 @@ if(isAppleBrand){
   roundedBox(v,-w*.29,cameraY,rearZ-.005,(wide?.42:.31)*cameraBumpScale,(wide?.72:.62)*cameraBumpScale,.045,.10,[.22,.25,.29]);
   for(let i=0;i<cameraCount;i++)lens(-w*.29,cameraY+.23-i*.20,.078*cameraScale);
   disc(v,-w*.12,cameraY+.25,rearZ-.035,.03,[.82,.83,.76]);
+ }else if(layout==="samsung-s20-rect"||layout==="samsung-s20-ultra-rect"||layout==="samsung-s21-contour"||layout==="samsung-s21-ultra-contour"){
+  const ultra=layout==="samsung-s20-ultra-rect"||layout==="samsung-s21-ultra-contour",contour=layout==="samsung-s21-contour"||layout==="samsung-s21-ultra-contour",bw=ultra?.56:.43,bh=ultra?.80:.62;
+  roundedBox(v,-w*.29,cameraY,rearZ-.005,bw*cameraBumpScale,bh*cameraBumpScale,.045,.10,[.22,.25,.29]);
+  if(contour)roundedBox(v,-w*.50,cameraY+.17,rearZ-.006,.10,.45,.04,.05,[.22,.25,.29]);
+  for(let i=0;i<cameraCount;i++){const x=ultra&&i>=3?-w*.12:-w*.29,y=ultra?(i>=3?cameraY+.12-(i-3)*.20:cameraY+.28-(i%3)*.24):cameraY+.20-i*.20;lens(x,y,.078*cameraScale);}
+  disc(v,-w*.10,cameraY+.24,rearZ-.035,.03,[.82,.83,.76]);
  }else if(layout==="samsung-ultra-floating"){
   const pts=[[-.30,.38],[-.30,.12],[-.30,-.14],[-.06,.28],[-.06,-.12]];
   for(let i=0;i<cameraCount;i++)lens(w*pts[i][0],cameraY+h*pts[i][1],.078*cameraScale);
