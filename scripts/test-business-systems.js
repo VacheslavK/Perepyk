@@ -569,5 +569,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
   pass("bank tab is retained as bank and only accepted from an explicit screen allowlist",
     business.includes('const requested=String(b.dataset.screen||"")') &&
-    business.includes('screen=state?(targetScreen==="bank"?"bank":(state.businessOpeningPaid?targetScreen:"setup"))'));
+    business.includes('const allowed=["bank","overview","markets","competitors","events","company","properties","workshop","production"]') &&
+    business.includes('screen=requested;render()') &&
+    business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
 }
