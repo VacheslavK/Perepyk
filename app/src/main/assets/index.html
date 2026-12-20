@@ -949,7 +949,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 <div class="app" id="app-perekupapp"><div class="app-header">Перекуп</div>
 <div class="content">
 <div class="tab-page active" id="tab-shop">
-<div class="dialog-box">151 модель телефона. Объявления под твой кошелёк — торгуйся, проверяй и зарабатывай.</div>
+<div class="dialog-box">151 модель телефона. Объявления от минимальной цены до 150% твоего баланса — торгуйся, проверяй и зарабатывай.</div>
 <button class="btn gray" style="width:100%;margin:0 0 10px" onclick="openApp('perekupapp','market')">🌍 Международный рынок</button>
 <div class="business-panel" id="business-panel">
   <div class="business-head"><b>📊 Твой бизнес</b><span id="business-level">Уровень 1</span></div>
@@ -1623,7 +1623,7 @@ adPrice:null,repairEnd:0,listedAt:Date.now()};
 function randomPhoneForBalance(){
  if(money<10)return null;
  const minPrice=Math.max(1,Math.floor(money*.03));
- const maxPrice=Math.floor(money*.95);
+ const maxPrice=Math.floor(money*1.5);
  for(let i=0;i<150;i++){
   const p=randomPhone();
   if(p.ask<=maxPrice&&p.ask>=minPrice)return p;
