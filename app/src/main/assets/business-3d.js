@@ -436,10 +436,24 @@ const isFold=/z[\s_-]*fold|z[\s_-]*flip|razr|pixel[\s_-]*fold|iphone[\s_-]*duo/.
 const h=1.93,w=profile?1.93*profile.width/profile.height:isFold?1.18:isSony?.88:isAppleBrand?(isPro?.96:.92):isPixelBrand?.93:.94,t=profile?Math.max(.075,1.93*profile.thickness/profile.height):isFold?.16:.115,corner=isFold?.085:.075,cameraScale=profile?.cameraScale||1;
 const body=isAppleBrand?[.48,.50,.54]:isPixelBrand?[.36,.40,.44]:isSamsung?[.30,.34,.40]:isNothing?[.27,.30,.32]:isXiaomi?[.40,.42,.46]:isSony?[.25,.28,.32]:isMotorola?[.34,.37,.40]:[.34,.38,.44],glass=[.012,.018,.028],back=isAppleBrand?[.18,.20,.23]:isPixelBrand?[.28,.32,.36]:isSamsung?[.13,.16,.20]:isNothing?[.10,.12,.14]:isXiaomi?[.18,.20,.23]:isSony?[.12,.15,.19]:[.16,.19,.23],metal=[.66,.69,.74];
 roundedBox(v,0,0,0,w,h,t,corner,body);
-roundedBox(v,0,0,t*.53,w-.045,h-.045,.014,corner*.82,[.035,.042,.055]);
-roundedBox(v,0,0,t*.62,w-.085,h-.14,.008,corner*.72,glass);
-if(isAppleBrand){roundedBox(v,0,h*.445,t*.68,isPro?.28:.23,.052,.012,.026,[.002,.004,.008]);disc(v,isPro?.085:.065,h*.445,t*.69,.012,[.035,.08,.14])}
-else{disc(v,0,h*.445,t*.68,.026,[.002,.004,.008]);disc(v,0,h*.445,t*.69,.012,[.035,.08,.14])}
+const screenLayout=profile?.screenLayout||"hole-center",classicFront=screenLayout==="home-button",sonyFront=screenLayout==="sony-bezel",screenH=classicFront?h*.76:sonyFront?h*.84:h-.14,screenY=classicFront?.02:sonyFront?-.01:0;
+roundedBox(v,0,screenY,t*.53,w-.045,screenH+.095,.014,corner*.82,[.035,.042,.055]);
+roundedBox(v,0,screenY,t*.62,w-.085,screenH,.008,corner*.72,glass);
+if(classicFront){
+ roundedBox(v,0,h*.445,t*.68,.22,.07,.012,.025,[.08,.09,.11]);
+ disc(v,0,-h*.425,t*.69,.075,[.12,.14,.17]);disc(v,0,-h*.425,t*.70,.052,[.025,.03,.04]);
+}else if(sonyFront){
+ roundedBox(v,0,h*.455,t*.68,.23,.025,.01,.012,[.025,.03,.04]);
+ disc(v,w*.27,h*.445,t*.69,.018,[.025,.035,.05]);
+}else if(isAppleBrand){
+ const dynamic=screenLayout==="dynamic-island";
+ roundedBox(v,0,h*.445,t*.68,dynamic?.19:.34,dynamic?.055:.085,.012,dynamic?.028:.035,[.002,.004,.008]);
+ disc(v,dynamic?.075:.11,h*.445,t*.69,.012,[.035,.08,.14]);
+}else{
+ const frontX=screenLayout==="hole-left"?-w*.22:0;
+ disc(v,frontX,h*.445,t*.68,.026,[.002,.004,.008]);
+ disc(v,frontX,h*.445,t*.69,.012,[.035,.08,.14]);
+}
 roundedBox(v,0,0,-t*.53,w-.045,h-.045,.014,corner*.82,back);
 for(const y of [-h*.39,h*.39])box(v,0,y,0,w*.88,.012,t*.82,metal);
 const rearZ=-t*.66,lens=(x,y,r)=>{disc(v,x,y,rearZ-.012,r,[.055,.065,.080]);disc(v,x,y,rearZ-.021,r*.72,[.012,.020,.034]);disc(v,x,y,rearZ-.027,r*.42,[.12,.19,.28]);disc(v,x,y,rearZ-.030,r*.18,[.38,.50,.64])};
