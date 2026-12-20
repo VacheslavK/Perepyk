@@ -499,6 +499,22 @@ pass("business and marketplace use selected system theme variables", themeCss.in
 const model3d = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
 pass("3D phone models use distinct Apple, Pixel, Samsung and foldable geometry", model3d.includes("const isFold=nonPhone.indexOf(\"zfold\")>=0") && model3d.includes("if(isAppleBrand)") && model3d.includes("else if(isPixelBrand)") && model3d.includes("else if(isSamsung)") && model3d.includes("else if(isXiaomi)") && model3d.includes("else if(isSony)") && model3d.includes("else if(isNothing)"));
 
+// Existing personal and business balances migrate into one live account without duplication.
+{
+  let walletBalance = 5000;
+  const wallet = { getBalance: () => walletBalance,
+    credit: n => { walletBalance = Math.round((walletBalance + n) * 100) / 100; return true; },
+    charge: n => { if (walletBalance < n) return false; walletBalance = Math.round((walletBalance - n) * 100) / 100; return true; } };
+  const state = { accounts: { RUB: 5000, USD: 100, EUR: 0 },
+    companyAccounts: { RUB: 1000, USD: 50, EUR: 25 } };
+  runFunction("bindUnifiedAccounts", ["window", "s"], [{ PerepykPlayerWallet: wallet }, state],
+    "return bindUnifiedAccounts(s);");
+  state.companyAccounts.RUB = 5500;
+  pass("legacy balances merge into one live account", walletBalance === 5500 &&
+    state.accounts.RUB === 5500 && state.accounts.USD === 150 && state.companyAccounts.USD === 150 &&
+    state.accounts.EUR === 25 && !Object.keys(state).includes("companyAccounts"));
+}
+
 // 4.5: purchase and marketplace share the same 3%-150% price window and one account.
 pass("international marketplace applies the same 3%-150% price window as Purchase", source.includes("function marketMinimumPrice(currency){return marketAvailableBalance(currency)*.03}") && source.includes("p.price>=marketMinimumPrice(p.currency)&&p.price<=marketPriceLimit(p.currency)") && source.includes("o.price>=marketMinimumPrice(p.currency)&&o.price<=maxPrice"));
 pass("bank shows one common balance and no separate company account controls", source.includes("Общий баланс") && !source.includes("Счёт компании</h3>") && !source.includes("biz-transfer-from") && !source.includes("biz-account-type"));
