@@ -233,6 +233,18 @@
 - Xiaomi 17: https://www.hinnavaatlus.ee/products/Mobiiltelefonid/Mobiiltelefonid/f99a836a949c31c2160f9e0bc10e20d6/ — опубликованные размеры и конструкция; для финальной геометрии предпочтителен официальный чертёж производителя.
 - Сравнение габаритов и доступных 3D-видов: https://www.pcpartperformance.com/phones/ — вспомогательная сверка размеров, не замена первичным источникам.
 
+# Дополнительные официальные и справочные источники
+
+
+- Apple iPhone Duo: https://www.apple.com/iphone-duo/specs/ и https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/ — размеры в открытом и сложенном состоянии, экраны, камеры и материалы.
+- Samsung Galaxy: https://www.samsungmobilepress.com/media-assets/galaxy-s24-ultra?tab=specs и https://www.samsungmobilepress.com/media-assets/galaxy-z-flip4?tab=specs — размеры и камера; для актуальной S26-линейки: https://news.samsung.com/global/samsung-unveils-galaxy-s26-series-the-most-intuitive-galaxy-ai-phone-yet.
+- HONOR: https://www.honor.com/global/phones/honor-x9b/spec/, https://www.honor.com/global/phones/honor-magic6-pro/spec/ и https://www.honor.com/global/phones/honor-magic8-pro/spec/ — габариты, экраны и камеры.
+- HUAWEI: https://consumer.huawei.com/kz/phones/nova-y61/specs/ и https://consumer.huawei.com/en/phones/pura80-pro/specs/ — габариты и камеры.
+- realme C55: https://www.realme.com/eu/realme-c55/specs; TECNO Spark 10: https://ru.tecno-mobile.com/phones/tech-specs/techspecs/spark-10/ — размеры и камеры.
+- Nothing Phone (2a)/(3a): https://checkout-eu.nothing.tech/pages/phone-2a и https://checkout-eu.nothing.tech/pages/phone-3a — размеры и расположение камер.
+- OPPO Reno10: https://www.oppo.com/en/smartphones/series-reno/reno10/specs/; ASUS Zenfone 10: https://www.asus.com/mobile-handhelds/phones/zenfone/zenfone-10/techspec/; ROG Phone 6: https://rog.asus.com/phones/rog-phone-6-model/spec/; ROG Phone 9 Pro: https://rog.asus.com/phones/rog-phone-9-pro/spec/.
+- Кнопочные модели: Samsung E1200 — https://media.flixcar.com/delivery/minisite/show/2370/en/662996; BQ-2432 Tank — https://shop.bq.ru/test123/bq-2432-tank-se/; Vertex D514 — https://shop.megafon.ru/telephones/97549/characteristics; Philips Xenium E181 — https://www.cnews.ru/news/line/2016-09-20_v_rossii_nachalis_prodazhi_byudzhetnogo_telefona.
+
 # Примечание по 3D
 
 В версии 4.8 все 171 позиции каталога имеют индивидуальные размерные профили; задние камеры строятся по количеству модулей, а для Apple, Samsung, Google Pixel, Xiaomi/POCO, Sony, Nothing, OnePlus, Motorola, HONOR, Huawei, OPPO, vivo, ASUS, realme и TECNO используются разные компоновки камер. Кнопочные модели получили отдельные пропорции, дисплеи, клавиатуры и задние детали; Fold/Flip имеют отдельные складные конструкции. iPhone Duo моделируется по официальным размерам Apple: 164,6 × 117,8 × 5,2 мм в раскрытом виде и 84,1 × 117,8 × 11,3 мм в сложенном. Это процедурная реконструкция по подтверждённым характеристикам и изображениям, а не фотограмметрическая копия каждого устройства: мелкие отличия корпуса, портов и декоративных элементов ещё требуют визуальной сверки и доработки.
