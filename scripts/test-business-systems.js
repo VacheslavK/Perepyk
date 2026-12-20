@@ -386,7 +386,7 @@ pass("catalog and competitor references", true);
 }
 // Each supported country has a distinct regional assortment, not just a currency conversion.
 {
-  const state = { marketPriceFactors: {}, exchangeRates: { rates: { USD: 1, CNY: 7, JPY: 150, EUR: 0.9, GBP: 0.8, INR: 83, TRY: 32, AED: 3.67, KRW: 1300 } } };
+  const state = { marketPriceFactors: {}, exchangeRates: { rates: { RUB: 1, USD: 1, CNY: 7, JPY: 150, EUR: 0.9, GBP: 0.8, INR: 83, TRY: 32, AED: 3.67, KRW: 1300 } } };
   const countries = [
     { id: "us", name: "USA", currency: "USD" },
     { id: "ru", name: "Russia", currency: "RUB" },
