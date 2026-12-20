@@ -69,7 +69,7 @@ check("legacy import creates a backup before replacing progress",
     index.indexOf('Storage.set("perekup_save",saveRaw)'));
 check("business import validates version and preserves prior save",
   /format:"perepyk-business-save",formatVersion:1/.test(business) &&
-  /KEY+"_before_import"/.test(business) &&
+  /KEY\+"_before_import"/.test(business) &&
   /validBusinessState\(pkg\.data\)/.test(business));
 check("native file picker enforces size limit and safely quotes imported JSON",
   /buffer\.size\(\) \+ count > 15000000/.test(activity) &&
