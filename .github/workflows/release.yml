@@ -3,9 +3,6 @@ run-name: Build Perepyk Release APK 3.3
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
