@@ -901,7 +901,7 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 
 
 /* Smartphone launcher: 4 columns x 5 rows, paged home screens */
-.apps-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;min-height:0;max-height:58vh;overflow:hidden}
+.apps-grid{display:block;grid-template-columns:none;align-content:initial;min-height:0;height:58vh;max-height:58vh;overflow:hidden}
 .home-page{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:13px 8px;width:100%;height:100%;}
 .home-page .app-icon{min-width:0;justify-content:center}
 .home-page .app-icon .icon{width:clamp(48px,15vw,62px);height:clamp(48px,15vw,62px);font-size:clamp(24px,7vw,32px)}
