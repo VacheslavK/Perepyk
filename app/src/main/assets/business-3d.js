@@ -515,32 +515,37 @@ if(isAppleBrand){
   disc(v,-w*.06,cameraY+.12,rearZ-.035,.032,[.82,.83,.76]);
  }
 }else if(isHonor){
- const magic=/magic/.test(nonPhone),cx=-w*.26,cy=cameraY;
+ const magic=profile?.cameraLayout==="honor-magic-round",cx=-w*.26,cy=cameraY;
  if(magic){disc(v,cx,cy,rearZ-.008,.275,[.19,.21,.24]);disc(v,cx,cy,rearZ-.018,.235,[.32,.34,.37]);}
  else roundedBox(v,cx,cy,rearZ-.005,.43,.58,.045,.10,[.24,.27,.31]);
- for(let i=0;i<cameraCount;i++){const pts=magic?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[-.10,.17],[.10,.17],[-.10,-.05],[.10,-.05]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.074*cameraScale);}
+ const pts=magic?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[-.10,.17],[.10,.17],[-.10,-.05],[.10,-.05]];
+ for(let i=0;i<cameraCount;i++){const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.074*cameraScale);}
  disc(v,cx+.19,cy+.18,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isHuawei){
- const ring=/mate 40|pura 80/.test(nonPhone),cx=-w*.27,cy=cameraY;
- if(ring){disc(v,cx,cy,rearZ-.008,.29,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.25,[.32,.34,.37]);}
- else roundedBox(v,cx,cy,rearZ-.005,.39,.66,.045,.09,[.22,.25,.29]);
- for(let i=0;i<cameraCount;i++){const pts=ring?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[0,.22],[0,.05],[0,-.12],[0,-.27]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
+ const layout=profile?.cameraLayout,cx=-w*.27,cy=cameraY,ring=layout==="huawei-mate-ring"||layout==="huawei-pura-triangle";
+ if(ring){disc(v,cx,cy,rearZ-.008,.30,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.26,[.32,.34,.37]);}
+ else roundedBox(v,cx,cy,rearZ-.005,layout==="huawei-p40-pill"?.32:.39,layout==="huawei-p30-vertical"?.72:.58,.045,.09,[.22,.25,.29]);
+ const pts=layout==="huawei-pura-triangle"?[[0,.13],[.13,-.09],[-.13,-.09]]:ring?[[0,.13],[.13,0],[0,-.13],[-.13,0]]:[[0,.22],[0,.05],[0,-.12],[0,-.27]];
+ for(let i=0;i<cameraCount;i++){const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
  disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isOppo){
- const find=/find x/.test(nonPhone),cx=-w*.27,cy=cameraY;
- roundedBox(v,cx,cy,rearZ-.005,find?.54:.39,find?.63:.54,.05,.11,find?[.20,.22,.25]:[.25,.27,.30]);
+ const layout=profile?.cameraLayout,cx=-w*.27,cy=cameraY,find=layout==="oppo-find-ceramic"||layout==="oppo-find-round";
+ if(layout==="oppo-find-round"){disc(v,cx,cy,rearZ-.008,.29,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.25,[.32,.34,.37]);}
+ else roundedBox(v,cx,cy,rearZ-.005,find?.55:.39,find?.62:.54,.05,.11,find?[.20,.22,.25]:[.25,.27,.30]);
  for(let i=0;i<cameraCount;i++){const x=cx+(i%2)*.16-.08,y=cy+.18-Math.floor(i/2)*.20;lens(x,y,.078*cameraScale);}
  disc(v,cx+.17,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isVivo){
- const flagship=/x\d{2,3}/.test(nonPhone),cx=-w*.27,cy=cameraY;
+ const layout=profile?.cameraLayout,flagship=layout==="vivo-x-round",cx=-w*.27,cy=cameraY;
  if(flagship){disc(v,cx,cy,rearZ-.008,.28,[.18,.20,.23]);disc(v,cx,cy,rearZ-.018,.24,[.32,.34,.37]);}
  else roundedBox(v,cx,cy,rearZ-.005,.40,.55,.045,.10,[.23,.25,.28]);
- for(let i=0;i<cameraCount;i++){const pts=flagship?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[0,.18],[0,0],[0,-.18]];const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
+ const pts=flagship?[[0,.12],[.12,0],[-.10,-.10],[.10,-.13]]:[[0,.18],[0,0],[0,-.18]];
+ for(let i=0;i<cameraCount;i++){const p=pts[i%pts.length];lens(cx+p[0],cy+p[1],.078*cameraScale);}
  disc(v,cx+.20,cy+.19,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isAsus){
- roundedBox(v,-w*.27,cameraY,rearZ-.005,.58,.40,.045,.09,[.20,.22,.25]);
- for(let i=0;i<cameraCount;i++)lens(-w*.43+i*.17,cameraY,.078*cameraScale);
- roundedBox(v,w*.16,-h*.12,rearZ-.01,.34,.28,.012,.05,[.22,.24,.27]);
+ const rog=profile?.cameraLayout==="asus-rog-horizontal";
+ roundedBox(v,-w*.27,cameraY,rearZ-.005,rog?.66:.43,rog?.34:.52,.045,.09,[.20,.22,.25]);
+ for(let i=0;i<cameraCount;i++)lens(rog?-w*.43+i*.19:-w*.37+(i%2)*.16,cameraY+(rog?0:.14-Math.floor(i/2)*.18),.078*cameraScale);
+ if(rog)roundedBox(v,w*.16,-h*.12,rearZ-.01,.34,.28,.012,.05,[.22,.24,.27]);
 }else if(isRealme){
  roundedBox(v,-w*.28,cameraY,rearZ-.005,.43,.56,.045,.10,[.22,.24,.27]);
  for(let i=0;i<cameraCount;i++)lens(-w*.37+(i%2)*.17,cameraY+.17-Math.floor(i/2)*.19,.082*cameraScale);
@@ -550,14 +555,9 @@ if(isAppleBrand){
  for(let i=0;i<cameraCount;i++)lens(-w*.35+(i%2)*.16,cameraY+.12-Math.floor(i/2)*.20,.082*cameraScale);
  disc(v,-w*.08,cameraY+.14,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isSony){
- for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.36-i*.25,.078*cameraScale);
- disc(v,-w*.08,cameraY+.36,rearZ-.035,.03,[.82,.83,.76]);
-}else if(isNothing){
- const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.10,.10],[.10,.10]]:cameraCount===3?[[-.10,.10],[.10,.10],[-.10,-.10]]:[[-.10,.10],[.10,.10],[-.10,-.10],[.10,-.10]];
- for(const p of pts)lens(-w*.29+p[0],cameraY+p[1],.09*cameraScale);
- for(const y of [-h*.30,-h*.05,h*.34])box(v,w*.19,y,rearZ-.025,.018,.27,.012,[.72,.76,.80]);
- for(const x of [.05,.19,.33])box(v,w*x,h*.34,rearZ-.025,.10,.018,.012,[.72,.76,.80]);
- box(v,w*.19,-h*.30,rearZ-.025,.28,.018,.012,[.72,.76,.80]);
+ roundedBox(v,-w*.30,cameraY,rearZ-.005,.26,.80,.035,.08,[.20,.23,.27]);
+ for(let i=0;i<cameraCount;i++)lens(-w*.30,cameraY+.30-i*.28,.078*cameraScale);
+ disc(v,-w*.08,cameraY+.34,rearZ-.035,.03,[.82,.83,.76]);
 }else if(isOnePlus){
  const cx=-w*.28,cy=cameraY;
  disc(v,cx,cy,rearZ-.008,.255,[.22,.24,.27]);disc(v,cx,cy,rearZ-.018,.22,[.32,.34,.37]);
