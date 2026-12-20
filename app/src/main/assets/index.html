@@ -1631,7 +1631,9 @@ if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
 const rentSettled=processPropertyRent(Date.now(),false,true);
-if(s.startMoneyMigrated!==true||storageMigrated||rentSettled||propertyScheduleMigrated)saveGame();
+const propertySessionStartedAt=Date.now();
+properties.forEach(p=>p.lastRentAt=propertySessionStartedAt);
+if(s.startMoneyMigrated!==true||storageMigrated||rentSettled||propertyScheduleMigrated||properties.length)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
@@ -2353,7 +2355,7 @@ function renderProperties(){
 function updateClock(){const d=new Date(),hm=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");document.getElementById("clock").textContent=hm;document.getElementById("home-time").textContent=hm;const days=["вс","пн","вт","ср","чт","пт","сб"];document.getElementById("home-date").textContent=days[d.getDay()]+", "+d.getDate()}
 setInterval(updateClock,1000);updateClock();
 setInterval(function(){const offline=document.hidden===true;if(processPropertyRent(Date.now(),true,offline)){if(currentApp==="realestateapp")renderProperties();render()}},60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){if(processPropertyRent(Date.now(),true,true)){if(currentApp==="realestateapp")renderProperties();render()}}else{properties.forEach(p=>p.lastRentAt=Date.now());saveGame()}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){const resumedAt=Date.now();const settled=processPropertyRent(resumedAt,true,true);properties.forEach(p=>p.lastRentAt=resumedAt);saveGame();if(settled){if(currentApp==="realestateapp")renderProperties();render()}}else{properties.forEach(p=>p.lastRentAt=Date.now());saveGame()}});
 window.addEventListener("pagehide",function(){properties.forEach(p=>p.lastRentAt=Date.now());saveGame()});
 
 /* ===== ИГРЫ (Flappy / Race) ===== */
