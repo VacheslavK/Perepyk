@@ -58,6 +58,18 @@ const MODEL_PROFILES=[
  {match:/pixel 10 pro xl/,width:76.6,height:162.8,thickness:8.5,cameraScale:1.12,cameraLayout:"pixel-bar"},
  {match:/pixel 10 pro/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.02,cameraLayout:"pixel-bar"},
  {match:/pixel 10/,width:72.0,height:152.8,thickness:8.6,cameraScale:1.0,cameraLayout:"pixel-bar"}
+ {match:/^iphone xr$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:1},
+ {match:/^iphone 11$/,height:150.9,width:75.7,thickness:8.3,cameraScale:1,cameraCount:2},
+ {match:/^iphone 12$/,height:146.7,width:71.5,thickness:7.4,cameraScale:1,cameraCount:2},
+ {match:/^iphone 13$/,height:146.7,width:71.5,thickness:7.7,cameraScale:1,cameraCount:2},
+ {match:/^samsung galaxy a05$/,height:168.8,width:78.2,thickness:8.8,cameraScale:1,cameraCount:1},
+ {match:/^samsung galaxy a14$/,height:167.7,width:78,thickness:9.1,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy a54$/,height:158.2,width:76.7,thickness:8.2,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s21$/,height:151.7,width:71.2,thickness:7.9,cameraScale:1,cameraCount:3},
+ {match:/^samsung galaxy s23$/,height:146.3,width:70.9,thickness:7.6,cameraScale:1,cameraCount:3},
+ {match:/^xiaomi redmi 9a$/,height:164.9,width:77.1,thickness:9,cameraScale:1,cameraCount:1},
+ {match:/^xiaomi redmi note 12$/,height:165.9,width:76.2,thickness:8,cameraScale:1,cameraCount:3},
+ {match:/^poco x5 pro$/,height:162.9,width:76,thickness:7.9,cameraScale:1,cameraCount:3},
 ];
 function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
