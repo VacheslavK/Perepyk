@@ -440,7 +440,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   const appIndex = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
   pass("Purchase, Stock and Sale have no bottom tab bar", appIndex.includes("#app-perekupapp .tabbar{display:none!important}") &&
     appIndex.includes('id="tab-market"'));
-  pass("Purchase launcher contains the international market entry", appIndex.includes("openPurchaseMarket(\\"purchase-market-content\\")") &&
+  pass("Purchase launcher contains the international market entry", appIndex.includes('openPurchaseMarket("purchase-market-content")') &&
     appIndex.includes("Международный рынок"));
 }
 console.log("Business simulation tests: 32 passed.");
