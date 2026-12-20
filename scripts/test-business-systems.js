@@ -553,12 +553,13 @@ pass("business opening requires its matching paid receipt", source.includes('Num
 }
 
 
-// 5.7: entering the Business app without a tab must open the bank, never
-// reuse a stale production screen. The company setup remains payment-gated.
+// 5.8: entering the Business app without a tab must open payment setup,
+// while the dedicated Bank shortcut continues to open the bank.
 {
   const business = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-mode.js"), "utf8");
-  pass("opening Business without a tab routes to the bank, not stale production",
-    business.includes('api.openScreen(tab||"setup")'));
+  const appHtml = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  pass("opening Business without a tab routes to payment setup, not bank or stale production",
+    appHtml.includes('api.openScreen(tab||"setup")') && business.includes('String(targetScreen||"setup")'));
   pass("business opening button explicitly charges the opening fee",
     business.includes('id="biz-start"') &&
     business.includes('Оплатить 1 000 000 ₽ и открыть бизнес') &&
