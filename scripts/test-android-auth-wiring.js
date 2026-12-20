@@ -78,6 +78,24 @@ check("native file picker enforces size limit and safely quotes imported JSON",
 check("native export writes UTF-8 data and clears pending payload",
   /out\.write\(pendingExport\.getBytes\(StandardCharsets\.UTF_8\)\)/.test(activity) &&
   /finally\s*\{\s*pendingExport = null;/.test(activity));
+// Password login must be explicitly covered and Android requests carry a stable client marker.
+check("Android Supabase requests carry a stable client identifier",
+  /X-Client-Info":"perepyk-android\/3\.5"/.test(cloud));
+check("email/password login sends the entered credentials to the password grant endpoint",
+  /request\("\/auth\/v1\/token\?grant_type=password",\{method:"POST",headers:headers\(\),body:JSON\.stringify\(\{email,password\}\)\}\)/.test(cloud));
+check("password login stores the returned session only after a successful response",
+  /else d=await request\("\/auth\/v1\/token\?grant_type=password"[\s\S]*?store\(\{\.\.\.d,expires_at:Date\.now\(\)\/1000\+\(d\.expires_in\|\|3600\)\}\)/.test(cloud));
+
+// Password recovery must use PKCE and require an authenticated password update.
+check("password recovery requests a PKCE recovery link",
+  /request\("\/auth\/v1\/recover\?redirect_to="[\s\S]*?code_challenge:challenge,code_challenge_method:"s256"/.test(cloud));
+check("password recovery callback is accepted and opens the new-password form",
+  /flow!=="email_signup"&&flow!=="email_recovery"/.test(cloud) &&
+  /if\(flow==="email_recovery"\)\{renderPasswordRecovery\(\);return true\}/.test(cloud) &&
+  /if\(type==="recovery"\)\{renderPasswordRecovery\(\);return true\}/.test(cloud));
+check("new password is updated only with a recovery session",
+  /await request\("\/auth\/v1\/user",\{method:"PUT",headers:headers\(s\.access_token\),body:JSON\.stringify\(\{password:p\}\)\}\)/.test(cloud));
+
 // Email signup must use PKCE so confirmation returns an exchangeable code.
 check("email signup creates and sends an S256 PKCE challenge",
   /code_challenge:challenge/.test(cloud) &&
