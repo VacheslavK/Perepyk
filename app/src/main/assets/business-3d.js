@@ -205,7 +205,7 @@ const MODEL_PROFILES=[
  {match:/^poco f7$/,height:163.1,width:77.9,thickness:8.2,cameraScale:1,cameraCount:2},
  {match:/^poco x6 pro$/,height:160.5,width:74.3,thickness:8.3,cameraScale:1,cameraCount:3},
 ];
-function modelProfile(name){const key=String(name||"").toLowerCase().replace(/_/g," ").replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key))||null}
+function modelProfile(name){const raw=String(name||"").toLowerCase(),simple=raw.replace(/[_-]+/g," "),key=simple.replace(/([a-z])(\d)/g,"$1 $2");return MODEL_PROFILES.slice().reverse().find(p=>p.match.test(key)||p.match.test(simple))||null}
 function litGeometry(src){const out=new Float32Array(src.length/6*9);let w=0;for(let i=0;i<src.length;i+=18){const ax=src[i],ay=src[i+1],az=src[i+2],bx=src[i+6],by=src[i+7],bz=src[i+8],cx=src[i+12],cy=src[i+13],cz=src[i+14],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz)||1;for(let j=0;j<3;j++){const k=i+j*6;out[w++]=src[k];out[w++]=src[k+1];out[w++]=src[k+2];out[w++]=src[k+3];out[w++]=src[k+4];out[w++]=src[k+5];out[w++]=nx/len;out[w++]=ny/len;out[w++]=nz/len}}return out}
 
 function buildKeypadPhone(name,wear,defects){
