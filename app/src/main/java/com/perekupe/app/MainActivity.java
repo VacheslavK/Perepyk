@@ -12,6 +12,8 @@ import android.webkit.WebViewClient;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.WindowInsets;
+import android.graphics.Color;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -79,8 +81,16 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        // Keep Android's system navigation area visible in gesture-navigation mode.
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        // Explicitly restore Android system bars; do not enter immersive mode.
+        Window window = getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_HIDE_NAVIGATION | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        window.getDecorView().setSystemUiVisibility(0);
+        window.setNavigationBarColor(Color.BLACK);
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(true);
+        if (android.os.Build.VERSION.SDK_INT >= 30 && window.getInsetsController() != null) {
+            window.getInsetsController().setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_DEFAULT);
+            window.getInsetsController().show(WindowInsets.Type.navigationBars());
+        }
         webView = new WebView(this);
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
