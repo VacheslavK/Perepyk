@@ -40,7 +40,7 @@ const competitorGroups = [...seedSource.matchAll(/ids:\[([^\]]+)\]/g)];
 const competitorIds = competitorGroups.flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]));
 assert.ok(competitorIds.length > 0, "Competitor seed catalog is empty");
 assert.deepEqual(competitorIds.filter(id => !catalogIds.includes(id)), [], "Competitor references missing catalog products");
-pass("catalog and competitor references");
+pass("catalog and competitor references", true);
 
 // Market prices catch up missed days, respond to category events, and stay bounded.
 {
