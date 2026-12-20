@@ -42,6 +42,8 @@ const profileRows = [...source.slice(profileStart, profileEnd).matchAll(/\{match
   pattern: new RegExp("^" + m[1] + "$"),
   fields: m[2]
 }));
+assert.equal(profileRows.length, 171, "profile table must contain exactly 171 exact model entries");
+assert.equal(new Set(profileRows.map(row => row.pattern.source)).size, 171, "profile table must not contain duplicate exact model entries");
 const activeProfiles = catalog.map(name => profileRows.filter(row => row.pattern.test(name.toLowerCase())).at(-1));
 const missingProfiles = catalog.filter((name, i) => !activeProfiles[i]);
 assert.deepEqual(missingProfiles, [], "every catalogue phone must have an exact individual profile");
@@ -78,7 +80,7 @@ const unhandledScreens = [...screens].filter(layout => !renderer.includes(layout
 assert.deepEqual(unhandledLayouts, [], "every assigned camera layout must be handled by the renderer");
 assert.deepEqual(unhandledScreens, [], "every assigned front display layout must be handled by the renderer");
 pass("171 unique catalogue models", catalog.length === 171);
-pass("171 exact individual 3D profiles", missingProfiles.length === 0);
+pass("171 exact individual 3D profiles", missingProfiles.length === 0 && profileRows.length === 171);
 pass("all 171 profiles define dimensions, camera count, layout, frame and corner details", incompleteProfiles.length === 0);
 pass("iPhone Duo dimensions, displays and cameras match Apple specs", /closedWidth:84\.1/.test(duoProfile) && /innerDisplay:7\.6/.test(duoProfile) && /innerCamera:"under-display"/.test(duoProfile));
 pass("iPhone 16 and iPhone 17 use their official vertical dual-camera layout", /iphone-16-vertical-dual/.test(profileFor("iPhone 16")) && /iphone-17-vertical-dual/.test(profileFor("iPhone 17")));
