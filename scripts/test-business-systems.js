@@ -490,7 +490,7 @@ pass("wallet supports bank credits", walletUi.includes('credit(amount){const val
 
 // 4.4: market assortment is budget-aware, the new business app inherits themes,
 // and 3D phones have manufacturer-specific geometry instead of one generic shell.
-pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("marketOffersFor(p).some(o=>o.price<=marketPriceLimit(p.currency))"));
+pass("international market filters offers at 150 percent of available balance", source.includes("function marketAvailableBalance(currency)") && source.includes("function marketPriceLimit(currency){return marketAvailableBalance(currency)*1.5}") && source.includes("p.price<=marketPriceLimit(p.currency)"));
 pass("market hides and rejects offers above the 150 percent limit", source.includes("marketOffersFor(p).filter(o=>o.price<=maxPrice)") && source.includes("price>marketPriceLimit(p.currency)"));
 const phoneUi = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
 pass("purchase listings range extends to 150 percent of player balance", phoneUi.includes("const maxPrice=Math.floor(money*1.5)") && phoneUi.includes("от минимальной цены до 150%"));
