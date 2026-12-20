@@ -543,9 +543,9 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     "biz-loan-term": { value: "12" }
   };
   runFunction("applyForLoan",
-    ["$", "state", "toast", "loanRate", "loanPayment", "nextRecordId", "save", "render", "syncPersonalWalletBalance", "window"],
+    ["$", "state", "toast", "loanRate", "loanPayment", "nextRecordId", "save", "render", "syncPersonalWalletBalance", "window", "money"],
     [id => elements[id] || null, state, () => {}, () => 0.12, () => 900, () => 1, () => {},
-      () => {}, () => { state.accounts.RUB = walletBalance; }, { PerepykPlayerWallet: wallet }],
+      () => {}, () => { state.accounts.RUB = walletBalance; }, { PerepykPlayerWallet: wallet }, amount => String(amount)],
     "applyForLoan();");
   pass("bank loan credits personal wallet before business opening", walletBalance === 260000 &&
     state.accounts.RUB === 260000 && state.loans[0]?.borrower === "personal" &&
