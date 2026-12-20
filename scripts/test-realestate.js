@@ -31,10 +31,10 @@ const harness = `
 const PROPERTY_ACTIVE_PERIOD=10*60*1000;
 const PROPERTY_OFFLINE_PERIOD=60*60*1000;
 let money=0, propertyTotalRent=0, saves=0;
-let properties=[{id:1,rent:1000,lastRentAt:0,rentProgressMs:0,rentMode:"active"}];
+let properties=[{id:1,rent:1000,lastRentAt:0,activeRentProgressMs:0,offlineRentProgressMs:0,rentMode:"active"}];
 function saveGame(){saves++;}
 ${rentFn}
-globalThis.state={get money(){return money},get total(){return propertyTotalRent},get property(){return properties[0]},run:(t,mode)=>processPropertyRent(t,true,mode)};
+globalThis.state={get money(){return money},get total(){return propertyTotalRent},get property(){return properties[0]},get saves(){return saves},run:(t,mode)=>processPropertyRent(t,true,mode)};
 `;
 const context = vm.runInNewContext(harness);
 context.state.run(9*60*1000, "active");
@@ -51,6 +51,13 @@ context.state.run(89*60*1000, "active");
 assert.equal(context.state.money, 2000, "active schedule must resume after returning");
 context.state.run(90*60*1000, "active");
 assert.equal(context.state.money, 3000, "active schedule must pay after ten active minutes");
-assert.ok(saves > 0, "rent progress must be persisted");
+assert.ok(context.state.saves > 0, "rent progress and mode changes must be persisted");
+context.state.run(95*60*1000, "active");
+context.state.run(95*60*1000, "offline");
+context.state.run(155*60*1000, "offline");
+assert.equal(context.state.money, 4000, "offline progress must be independent of active progress");
+context.state.run(160*60*1000, "active");
+context.state.run(165*60*1000, "active");
+assert.equal(context.state.money, 5000, "partial active progress must survive an offline interval");
 assert.match(html, /каждые 10 минут, пока игра открыта, и каждый час вне игры/);
 console.log("Real estate tests passed: 36 listings, unique keys, 10-minute active rent, 1-hour offline rent, and mode switching.");
