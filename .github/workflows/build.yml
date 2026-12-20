@@ -39,6 +39,8 @@ jobs:
         run: node --check app/src/main/assets/business-cloud.js
       - name: Test business simulation systems
         run: node scripts/test-business-systems.js
+      - name: Test Android auth and cloud-save wiring
+        run: node scripts/test-android-auth-wiring.js
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
