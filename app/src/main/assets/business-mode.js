@@ -100,7 +100,20 @@ function marketOffersFor(p){
 function marketItemsFor(countryId){
  const country=countries.find(c=>c.id===countryId);
  if(!country)return [];
- const base=marketCatalog.us||[],factors=state?.marketPriceFactors||{},whole=["JPY","KRW"].includes(country.currency);
+ const all=marketCatalog.us||[];
+ const regionalIds={
+  us:null,
+  cn:["iphone17_256","galaxy_s26_256","galaxy_zfold7_256","ipad_air_m3","galaxy_tab_s11","sony_wh1000xm6","anker_powerbank","smart_plug","smart_bulb","replacement_display","replacement_battery","usb_c_cable"],
+  jp:["iphone17_256","iphone17pro_256","sony_wh1000xm6","sony_a7iv","switch2","kindle_paperwhite","ipad_air_m3","apple_watch_s11","anker_45w","samsung_t7"],
+  kr:["galaxy_s26_256","galaxy_zfold7_256","galaxy_tab_s11","iphone17_256","airpods_pro3","sony_wh1000xm6","samsung_t7","anker_45w","usb_c_cable"],
+  de:["galaxy_s26_256","pixel10_128","macbook_air_m4","ipad_air_m3","sony_a7iv","sony_wh1000xm6","kindle_paperwhite","anker_powerbank","samsung_t7","smart_plug"],
+  gb:["iphone17_256","pixel10_128","pixel10pro_128","macbook_air_m4","switch2","sony_wh1000xm6","airpods_pro3","apple_watch_s11","anker_powerbank","usb_c_cable"],
+  in:["pixel10_128","pixel10pro_128","galaxy_s26_256","galaxy_tab_s11","macbook_air_m4","anker_powerbank","anker_45w","usb_c_cable","replacement_display","replacement_battery"],
+  tr:["iphone17_256","galaxy_s26_256","pixel10_128","ipad_air_m3","apple_watch_s11","sony_wh1000xm6","anker_powerbank","samsung_t7","smart_bulb"],
+  ae:["iphone17pro_256","pixel10proxl_256","galaxy_zfold7_256","sony_a7iv","macbook_air_m4","apple_watch_s11","airpods_pro3","switch2","anker_powerbank","samsung_t7"]
+ };
+ const selected=Array.isArray(regionalIds[country.id])?regionalIds[country.id].map(id=>all.find(p=>p.id===id)).filter(Boolean):[];
+ const base=selected.length?selected:all,factors=state?.marketPriceFactors||{},whole=["JPY","KRW"].includes(country.currency);
  const rates=state?.exchangeRates?.rates,usdRate=Number(rates?.USD),localRate=Number(rates?.[country.currency]);
  if(country.id!=="us"&&!(usdRate>0&&localRate>0))return [];
  const fxFactor=country.id==="us"?1:localRate/usdRate;
