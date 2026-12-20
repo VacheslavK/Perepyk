@@ -1087,7 +1087,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 <div class="chat-msgs" id="chat-msgs"></div><div class="chat-options" id="chat-options"></div>
 </div>
 <div class="modal-overlay" id="inspect-modal"><div class="modal"><div class="modal-title">🔍 Осмотр: <span id="insp-name"></span></div><div id="insp-body"></div><button class="btn green" onclick="closeInspect()">Закрыть</button></div></div>
-<div class="modal-overlay" id="reset-modal"><div class="modal"><div class="modal-title">⚠️ Сбросить?</div><div class="cond" style="font-size:14px">Деньги обнулятся до 30 000 ₽, склад и магазин очистятся.</div><button class="btn red" onclick="doReset()">Да</button><button class="btn gray" onclick="closeResetConfirm()">Отмена</button></div></div>
+<div class="modal-overlay" id="reset-modal"><div class="modal"><div class="modal-title">⚠️ Сбросить?</div><div class="cond" style="font-size:14px">Баланс вернётся к стартовым 10 000 000 ₽, склад и магазин очистятся.</div><button class="btn red" onclick="doReset()">Да</button><button class="btn gray" onclick="closeResetConfirm()">Отмена</button></div></div>
 <div class="modal-overlay" id="restock-modal"><div class="modal"><div class="modal-title">🔄 Обновить объявления?</div><div class="cond" style="font-size:14px" id="restock-modal-text">Стоимость: 0 ₽</div><button class="btn green" onclick="confirmRestock()">Обновить</button><button class="btn gray" onclick="closeRestockConfirm()">Отмена</button></div></div>
 <div class="modal-overlay" id="price-modal"><div class="modal"><div class="modal-title">💰 Назначить цену</div><div class="cond" id="price-phone-name" style="margin-bottom:14px;color:#eee"></div><div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline"><span class="cond">Твоя цена:</span><span style="color:#4cd964;font-weight:bold;font-size:22px" id="price-value">0 ₽</span></div><input type="range" id="price-slider" min="0" max="100" value="50" oninput="updatePriceDisplay()"><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="cond" id="price-min"></span><span class="cond" id="price-max"></span></div><div class="cond" style="margin-top:14px">Рынок: <span id="price-market" style="color:#eee"></span><br>Чем выше цена, тем дольше поиск покупателя. Даже дорогие объявления остаются активными.</div><button class="btn green" onclick="confirmAdPrice()">Выставить</button><button class="btn gray" onclick="closePriceModal()">Отмена</button></div></div>
 <div class="app" id="app-businessapp">
@@ -1360,7 +1360,7 @@ const BUYER_STYLES={
 "Подарок к празднику":{greet:["Здравствуйте! Подбираю телефон в подарок"],askPrice:["Сколько хотите?"],tooExpensive:["Нужно ещё оставить деньги на подарок"],maxOffer:["Могу предложить {sum}"],howMuch:["Есть небольшой торг?"],accept:["Беру, спасибо"],deal:["Надеюсь, понравится!"],refuse:["Поищу вариант подешевле"],bye:["Хорошего дня"]}};
 const INSPECT=[{screen:"Без дефектов",btnScreen:"Цел",body:"Как из коробки"},{screen:"Микроцарапины",btnScreen:"Лёгкие потёртости",body:"Почти нет"},{screen:"Царапин нет",btnScreen:"Клавиши залоснены",body:"Заметные царапины"},{screen:"Трещина в углу",btnScreen:"Трещина",body:"Скол на рамке"},{screen:"Потёртости, без трещин",btnScreen:"Клавиши потёрты",body:"Заметный износ корпуса"}];
 const THEMES=[{"id":"vintage","name":"Винтажная барахолка","icon":"🪧","base":"#f3eddf","accent":"#e65d2f"},{"id":"3d","name":"Мультяшный 3D","icon":"🧸","base":"#fff0f7","accent":"#ff4fa3"},{"id":"underground","name":"Подпольный техно-рынок","icon":"💾","base":"#10151a","accent":"#39e6a5"},{"id":"street","name":"Уличный маркет","icon":"🎨","base":"#f4ead7","accent":"#f05a28"},{"id":"kingdom","name":"Королевство гаджетов","icon":"👑","base":"#211637","accent":"#f6c453"},{"id":"minimal","name":"Минималистичный техно-магазин","icon":"✨","base":"#f2f5f9","accent":"#246bdb"},{"id":"kawaii","name":"Японский кавайный магазин","icon":"🌸","base":"#fff0f6","accent":"#f17ab5"},{"id":"mall","name":"Большой торговый центр","icon":"🏬","base":"#edf3f8","accent":"#2477d4"},{"id":"arcade","name":"Ретро-аркада 90-х","icon":"🕹️","base":"#17102b","accent":"#ff4bd8"},{"id":"space","name":"Космическая торговая станция","icon":"🚀","base":"#10172e","accent":"#6c9dff"}];
-const START_MONEY=50000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
+const START_MONEY=10000000,DUMMY_CHANCE=0.05,DEAD_CHANCE=0.15,CHARGE_TIME=10000,AUTO_UPDATE_INTERVAL=300000;
 const recentSellerNames=[],recentBuyerNames=[];
 function pickNpc(list,recent){
   const fresh=list.filter(name=>!recent.includes(name));
@@ -1441,7 +1441,8 @@ stock:stock,
 business:business,
 market:market,
 currentTab:currentTab,
-autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL)
+autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),
+startMoneyMigrated:true
 }));
 }catch(e){console.warn("saveGame failed",e)}
 
@@ -1457,7 +1458,7 @@ const raw=Storage.get("perekup_save");
 if(!raw)return false;
 const s=JSON.parse(raw);
 if(!s||typeof s!=="object")return false;
-money=(typeof s.money==="number"&&isFinite(s.money))?s.money:START_MONEY;
+money=s.startMoneyMigrated===true&&typeof s.money==="number"&&isFinite(s.money)?s.money:START_MONEY;
 if(s.business&&typeof s.business==="object"){
 const b=s.business;
 business={
@@ -1499,6 +1500,7 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
+if(s.startMoneyMigrated!==true)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
 }
@@ -1754,7 +1756,7 @@ rows.push(["Цвет",p.color||"Неизвестно",""]);
 rows.push(["Комплект",p.box?"Коробка есть":"Без коробки",""]);
 rows.push(["Чек",p.receipt?"Есть":"Нет",""]);
 if(p.repaired)rows.push(["История ремонта","Ранее ремонтировался","warn"]);
-rows.push(["Состояние",p.cond,p.condIdx<=1?"ok":p.condIdx===2||p.condIdx===4?"warn":"bad"]);rows.push(["Экран",kind==="button"?det.btnScreen:det.screen,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);rows.push(["Корпус",det.body,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);if(canTest){rows.push(["Батарея",p.battery+"%",p.battery>=88?"ok":p.battery>=75?"warn":"bad"]);if(kind==="button")rows.push(["Камера","Нет",""]);else if(kind==="fake")rows.push(["Камера","Есть, снимает плохо","warn"]);else rows.push(["Камера",p.condIdx===3?"Смазывает":"Работает",p.condIdx===3?"warn":"ok"]);if(kind==="fake")rows.push(["IMEI","Не пробивается","bad"]);else rows.push(["IMEI",p.stolen?"Есть проблема":"Совпадает",p.stolen?"bad":"ok"]);if(p.icloudLocked)rows.push(["Учётная запись","Есть блокировка","bad"]);else rows.push(["Учётная запись","Выход выполнен","ok"])}else{rows.push(["Батарея","Не проверить","unknown"]);rows.push(["Камера","Не проверить","unknown"]);rows.push(["IMEI","Не проверить","unknown"])}document.getElementById("insp-body").innerHTML=rows.map(r=>`<div class="insp-row"><span class="lbl">${r[0]}</span><span class="val ${r[2]}">${r[1]}</span></div>`).join("");document.getElementById("inspect-modal").classList.add("open")}
+rows.push(["Состояние",p.cond,p.condIdx<=1?"ok":p.condIdx===2||p.condIdx===4?"warn":"bad"]);rows.push(["Экран",kind==="button"?det.btnScreen:det.screen,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);rows.push(["Корпус",det.body,p.condIdx===3?"bad":p.condIdx===2||p.condIdx===4?"warn":"ok"]);if(canTest){rows.push(["Батарея",p.battery+"%",p.battery>=88?"ok":p.battery>=75?"warn":"bad"]);if(kind==="button")rows.push(["Камера","Нет",""]);else if(kind==="fake")rows.push(["Камера","Есть, снимает плохо","warn"]);else rows.push(["Камера",p.condIdx===3?"Смазывает":"Работает",p.condIdx===3?"warn":"ok"]);if(kind==="fake")rows.push(["IMEI","Не пробивается","bad"]);else rows.push(["IMEI",p.stolen?"Есть проблема":"Совпадает",p.stolen?"bad":"ok"]);if(p.icloudLocked)rows.push(["Учётная запись","Есть блокировка","bad"]);else rows.push(["Учётная запись","Выход выполнен","ok"])}else{rows.push(["Батарея","Не проверить","unknown"]);rows.push(["Камера","Не проверить","unknown"]);rows.push(["IMEI","Не проверить","unknown"])}const inspBody=document.getElementById("insp-body");inspBody.innerHTML=`<div style="background:#090e18;border-radius:12px;overflow:hidden;margin:0 0 12px"><div style="padding:9px 12px;color:#cbd5e1;font-size:12px">3D-осмотр · вращай одним пальцем, масштабируй двумя</div><canvas id="npc-inspect-3d" style="display:block;width:100%;height:280px;touch-action:none"></canvas></div>`+rows.map(r=>`<div class="insp-row"><span class="lbl">${r[0]}</span><span class="val ${r[2]}">${r[1]}</span></div>`).join("");document.getElementById("inspect-modal").classList.add("open");const viewer=document.getElementById("npc-inspect-3d");if(viewer&&window.Perepyk3D)window.Perepyk3D.mount(viewer,p.name,p.condIdx>=2,"npc-inspect-"+p.id);}
 function closeInspect(){const wo=document.getElementById("inspect-modal").classList.contains("open");document.getElementById("inspect-modal").classList.remove("open");if(wo&&inspectResume){const f=inspectResume;inspectResume=null;if(deal)f()}else inspectResume=null}
 function describePhone(p){
 const k=p.kind||"smart",type=k==="button"?"кнопочный":k==="fold"?"складной":"смартфон";
