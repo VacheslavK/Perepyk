@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
         // Apply the system navigation inset and attach the WebView to the activity.
         webView.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
+            view.setTranslationY(-40f * getResources().getDisplayMetrics().density);
             return insets;
         });
         setContentView(webView);
