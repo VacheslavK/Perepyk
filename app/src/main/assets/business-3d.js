@@ -103,7 +103,7 @@ const MODEL_PROFILES=[
  {match:/^iphone 15 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual",screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 16 plus$/,height:160.9,width:77.8,thickness:7.8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual",screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 16e$/,height:146.7,width:71.5,thickness:7.8,cameraScale:1,cameraCount:1,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
- {match:/^iphone 17$/,height:149.6,width:71.5,thickness:8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-diagonal-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
+ {match:/^iphone 17$/,height:149.6,width:71.5,thickness:8,cameraScale:1,cameraCount:2,cameraLayout:"iphone-17-vertical-dual" ,screenLayout:"dynamic-island",cornerRadius:0.065,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^iphone 17 pro$/,height:150,width:71.9,thickness:8.8,cameraScale:1,cameraCount:3,cameraLayout:"iphone-17-pro-plateau" ,screenLayout:"dynamic-island",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
  {match:/^samsung galaxy s20 fe$/,height:159.8,width:74.5,thickness:8.4,cameraScale:1,cameraCount:3,cameraLayout:"samsung-s20-rect",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"plastic"},
  {match:/^samsung galaxy s23\+$/,height:157.8,width:76.2,thickness:7.6,cameraScale:1,cameraCount:3,cameraLayout:"samsung-floating-rings",screenLayout:"hole-center",cornerRadius:0.06,cameraBumpScale:1,frameMaterial:"aluminum"},
@@ -484,6 +484,10 @@ if(isAppleBrand){
   const pts=[[-.09,.09],[.09,.09],[-.09,-.09]];
   for(let i=0;i<Math.min(3,cameraCount);i++)lens(bx+pts[i][0],cameraY+pts[i][1],.092*cameraScale);
   disc(v,bx+.14,cameraY-.10,rearZ-.035,.032,[.82,.83,.76]);
+ }else if(layout==="iphone-17-vertical-dual"){
+  roundedBox(v,bx,cameraY,rearZ-.005,.32*cameraBumpScale,.62*cameraBumpScale,.045,.10,[.29,.31,.35]);
+  lens(bx,cameraY+.15,.092*cameraScale);lens(bx,cameraY-.15,.092*cameraScale);
+  disc(v,bx+.12,cameraY+.23,rearZ-.035,.032,[.82,.83,.76]);
  }else if(layout==="iphone-diagonal-dual"){
   roundedBox(v,bx,cameraY,rearZ-.005,.40*cameraBumpScale,.43*cameraBumpScale,.045,.09,[.29,.31,.35]);
   lens(bx-.075,cameraY+.075,.092*cameraScale);lens(bx+.075,cameraY-.075,.092*cameraScale);
