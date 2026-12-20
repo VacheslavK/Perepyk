@@ -949,8 +949,8 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 <div class="app" id="app-perekupapp"><div class="app-header">Перекуп</div>
 <div class="content">
 <div class="tab-page active" id="tab-shop">
-<div class="dialog-box">151 модель телефона. Объявления от минимальной цены до 150% твоего баланса — торгуйся, проверяй и зарабатывай.</div>
-<button class="btn gray" style="width:100%;margin:0 0 10px" onclick="openApp('perekupapp','market')">🌍 Международный рынок</button>
+<div class="dialog-box">173 модели телефонов. Объявления от минимальной цены моделей до 150% твоего баланса — торгуйся, проверяй и зарабатывай.</div>
+
 <div class="business-panel" id="business-panel">
   <div class="business-head"><b>📊 Твой бизнес</b><span id="business-level">Уровень 1</span></div>
   <div class="business-stats">
@@ -967,7 +967,7 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
 <button class="btn gray" style="width:100%;margin-top:6px" id="restock-btn" onclick="openRestockConfirm()">Обновить</button>
 <div class="cond" style="text-align:center;margin-top:6px" id="restock-timer"></div>
 </div>
-<div class="tab-page" id="tab-market"><div id="purchase-market-content" class="biz-purchase-market"></div></div>
+<div class="tab-page" id="tab-market" hidden><div id="purchase-market-content" class="biz-purchase-market"></div></div>
 <div class="tab-page" id="tab-stock"><div id="stock-list"></div><div id="stock-empty" style="text-align:center;color:#666;padding:40px 0">Склад пуст.</div></div>
 <div class="tab-page" id="tab-sell"><div class="dialog-box">Выставляй сам и назначай цену ползунком.</div><div id="sell-list"></div><div id="sell-empty" style="text-align:center;color:#666;padding:40px 0">Продавать нечего.</div></div>
 </div>
@@ -1303,7 +1303,14 @@ const MODELS=[
 {name:"Sony Xperia 1 IV",base:22000},
 {name:"ASUS ROG Phone 6",base:25000},
 {name:"ASUS Zenfone 10",base:28000},
-{name:"Nothing Phone (2)",base:21000}
+{name:"Nothing Phone (2)",base:21000},
+/* Дополнение: современные модели 2025–2026 */
+{name:"iPhone 17 Pro Max",base:110000},{name:"iPhone 17 Air",base:78000},
+{name:"Samsung Galaxy S25 Ultra",base:76000},{name:"Samsung Galaxy S26",base:72000},{name:"Samsung Galaxy S26+",base:85000},{name:"Samsung Galaxy S26 Ultra",base:105000},
+{name:"Google Pixel 10",base:57000},{name:"Google Pixel 10 Pro",base:76000},{name:"Google Pixel 10 Pro XL",base:88000},
+{name:"Xiaomi 17",base:65000},{name:"Xiaomi 17 Ultra",base:95000},{name:"Redmi Note 15 Pro+",base:30000},{name:"POCO F8 Ultra",base:52000},
+{name:"OnePlus 15",base:70000},{name:"Nothing Phone (3)",base:52000},{name:"Motorola Edge 70",base:48000},{name:"Sony Xperia 1 VII",base:85000},
+{name:"HONOR Magic8 Pro",base:90000},{name:"HUAWEI Pura 80 Pro",base:82000},{name:"OPPO Find X9 Pro",base:90000},{name:"vivo X300 Pro",base:88000},{name:"ASUS ROG Phone 9 Pro",base:75000}
 ];
 const SELLERS=[
 "Дядя Ашот","Аноним с Авито","Студент перед сессией","Бабушка (телефон внучки)","Странный тип в капюшоне","Курьер, срочно нужны деньги",
@@ -1622,7 +1629,7 @@ adPrice:null,repairEnd:0,listedAt:Date.now()};
 }
 function randomPhoneForBalance(){
  if(money<10)return null;
- const minPrice=Math.max(1,Math.floor(money*.03));
+ const minPrice=1
  const maxPrice=Math.floor(money*1.5);
  for(let i=0;i<150;i++){
   const p=randomPhone();
