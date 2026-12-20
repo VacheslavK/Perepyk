@@ -917,6 +917,18 @@ body[data-theme] #flappy-game .game-over-title,body[data-theme] #racing-game .ga
 .apps-grid .home-page .app-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;padding:2px!important;}
 .apps-grid .home-page .app-icon .label{display:block!important;visibility:visible!important;opacity:1!important;max-width:100%!important;padding:3px 5px!important;border-radius:6px!important;background:rgba(36,35,31,.88)!important;color:#fff!important;text-shadow:none!important;font-size:11px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 .apps-grid .home-page .app-icon .icon{flex:0 0 auto!important;}
+
+/* Launcher icons follow the selected game theme instead of sharing one generic tile. */
+body[data-theme="vintage"] .app-icon .icon{border-radius:5px!important;border:2px solid #8e7655!important;box-shadow:3px 4px 0 #b6a384!important;background:linear-gradient(145deg,#fff8e9,#d9c8a9)!important;color:#493b2c}
+body[data-theme="3d"] .app-icon .icon{border-radius:24px!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 7px 0 #d9b8cb,0 11px 20px rgba(112,60,104,.2)!important;background:linear-gradient(145deg,#fff,#f7b7da)!important}
+body[data-theme="underground"] .app-icon .icon{border-radius:10px!important;border:1px solid #39e6a5!important;box-shadow:0 0 0 2px #102d28,0 0 16px rgba(57,230,165,.3)!important;background:linear-gradient(145deg,#162b2a,#07100f)!important}
+body[data-theme="street"] .app-icon .icon{border-radius:8px!important;border:3px solid #fff8e8!important;box-shadow:3px 4px 0 #b94a28!important;background:linear-gradient(145deg,#ffb36b,#e85a2c)!important;transform:rotate(-2deg)}
+body[data-theme="kingdom"] .app-icon .icon{border-radius:18px!important;border:2px solid #d5b75b!important;box-shadow:0 0 0 3px #4d3568,0 6px 15px rgba(0,0,0,.4)!important;background:linear-gradient(145deg,#5b3b80,#211637)!important}
+body[data-theme="minimal"] .app-icon .icon{border-radius:15px!important;border:1px solid #d6deea!important;box-shadow:0 4px 12px rgba(30,60,100,.10)!important;background:linear-gradient(145deg,#fff,#e7eef8)!important}
+body[data-theme="kawaii"] .app-icon .icon{border-radius:25px!important;border:2px solid #fff!important;box-shadow:0 5px 0 #e8a9c7,0 8px 14px rgba(194,90,145,.16)!important;background:linear-gradient(145deg,#fff,#ffd8ea)!important}
+body[data-theme="mall"] .app-icon .icon{border-radius:13px!important;border:1px solid #d2dfec!important;box-shadow:0 5px 14px rgba(34,80,130,.18)!important;background:linear-gradient(145deg,#fff,#dce9f7)!important}
+body[data-theme="arcade"] .app-icon .icon{border-radius:4px!important;border:2px solid #ff4bd8!important;box-shadow:0 0 0 2px #21143b,0 0 18px rgba(255,75,216,.45)!important;background:linear-gradient(145deg,#32165a,#100b22)!important;image-rendering:pixelated}
+body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px solid #6c9dff!important;box-shadow:0 0 0 2px #18264a,0 0 18px rgba(108,157,255,.32)!important;background:radial-gradient(circle at 30% 20%,#496bb0,#111a36 72%)!important}
 </style>
 <link rel="stylesheet" href="business-mode.css">\n</head>
 <body class="nav-gesture">
