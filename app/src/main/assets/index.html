@@ -929,6 +929,9 @@ body[data-theme="kawaii"] .app-icon .icon{border-radius:25px!important;border:2p
 body[data-theme="mall"] .app-icon .icon{border-radius:13px!important;border:1px solid #d2dfec!important;box-shadow:0 5px 14px rgba(34,80,130,.18)!important;background:linear-gradient(145deg,#fff,#dce9f7)!important}
 body[data-theme="arcade"] .app-icon .icon{border-radius:4px!important;border:2px solid #ff4bd8!important;box-shadow:0 0 0 2px #21143b,0 0 18px rgba(255,75,216,.45)!important;background:linear-gradient(145deg,#32165a,#100b22)!important;image-rendering:pixelated}
 body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px solid #6c9dff!important;box-shadow:0 0 0 2px #18264a,0 0 18px rgba(108,157,255,.32)!important;background:radial-gradient(circle at 30% 20%,#496bb0,#111a36 72%)!important}
+
+/* ===== НЕДВИЖИМОСТЬ ===== */
+.realestate-hero{background:linear-gradient(135deg,#273c36,#526b58);color:#fff;border-radius:18px;padding:17px;margin-bottom:14px}.realestate-hero small{opacity:.8}.realestate-hero strong{display:block;font-size:25px;margin:6px 0}.realestate-section{font-size:17px;font-weight:900;margin:18px 2px 10px}.realestate-card{display:flex;gap:12px;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow)}.realestate-icon{width:76px;min-width:76px;height:76px;border-radius:12px;background:#e8dfce;display:flex;align-items:center;justify-content:center;font-size:34px}.realestate-info{flex:1;min-width:0}.realestate-info b{display:block;font-size:15px;margin-bottom:4px}.realestate-meta{font-size:12px;color:var(--muted);line-height:1.5}.realestate-price{font-weight:900;margin-top:6px}.realestate-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.realestate-actions .btn{margin:0}.realestate-empty{padding:18px;background:var(--paper2);border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
 </style>
 <link rel="stylesheet" href="business-mode.css">\n</head>
 <body class="nav-gesture">
@@ -1095,6 +1098,10 @@ body[data-theme="space"] .app-icon .icon{border-radius:18px!important;border:1px
  <div class="business-content" id="biz-main"></div>
  <div class="biz-tabs" id="biz-tabs"></div>
  <div class="biz-modal" id="biz-modal"><div class="biz-modal-box" id="biz-modal-content"></div></div>
+</div>
+<div class="app" id="app-realestateapp">
+ <div class="app-header"><span>Недвижимость</span><button class="home-btn-in-app" onclick="goHome()">На главный экран</button></div>
+ <div class="content" id="realestate-content"></div>
 </div>
 <div class="gesture-bar" onclick="goHome()"><div class="pill"></div></div>
 <div class="android-nav"><button onclick="navBack()"><div class="tri"></div></button><button onclick="goHome()"><div class="circ"></div></button><button onclick="recents()"><div class="sq"></div></button></div>
@@ -1447,6 +1454,16 @@ let money=START_MONEY,stock=[],shop=[],deal=null,currentApp=null,currentTab="sho
 window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money<value)return false;money=Math.round((money-value)*100)/100;saveGame();render();return true},credit(amount){const value=Number(amount);if(!Number.isFinite(value)||value<0||money+value>Number.MAX_SAFE_INTEGER)return false;money=Math.round((money+value)*100)/100;saveGame();render();return true}};
 
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
+const PROPERTY_RENT_PERIOD=30*24*60*60*1000;
+const PROPERTY_CATALOG=[
+ {key:"studio",name:"Студия",city:"Таллин",type:"Квартира",price:3200000,rent:28000,area:"28 м²",description:"Компактная студия для одного арендатора."},
+ {key:"onebed",name:"Однокомнатная квартира",city:"Рига",type:"Квартира",price:4600000,rent:39000,area:"42 м²",description:"Отдельная спальня и кухня-гостиная."},
+ {key:"twobed",name:"Двухкомнатная квартира",city:"Вильнюс",type:"Квартира",price:6900000,rent:57000,area:"61 м²",description:"Подходит паре или небольшой семье."},
+ {key:"suburb",name:"Дом в пригороде",city:"Тарту",type:"Дом",price:9800000,rent:82000,area:"96 м²",description:"Небольшой частный дом с участком."},
+ {key:"premium",name:"Премиум-апартаменты",city:"Таллин",type:"Апартаменты",price:14500000,rent:118000,area:"83 м²",description:"Дорогой объект в хорошем районе."},
+ {key:"office",name:"Небольшой офис",city:"Хельсинки",type:"Коммерческое помещение",price:18500000,rent:145000,area:"105 м²",description:"Отдельное коммерческое помещение под аренду."}
+];
+let properties=[],nextPropertyId=1,propertyTotalRent=0;
 let market={label:"Обычный спрос",factor:1,updatedAt:0};
 const ACHIEVEMENTS=[
  {id:"first",name:"Первая сделка",test:b=>b.deals>=1},
@@ -1510,6 +1527,9 @@ money:money,
 shop:shop,
 stock:stock,
 business:business,
+properties:properties,
+nextPropertyId:nextPropertyId,
+propertyTotalRent:propertyTotalRent,
 market:market,
 currentTab:currentTab,
 autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),
@@ -1542,6 +1562,9 @@ dailySales:Number.isFinite(b.dailySales)?Math.max(0,Math.min(3,Math.floor(b.dail
 achievements:Array.isArray(b.achievements)?b.achievements.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)):[]
 };
 }
+properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>({id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now(),rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}));
+nextPropertyId=Math.max(Number.isFinite(s.nextPropertyId)?Math.floor(s.nextPropertyId):1,...properties.map(p=>p.id+1),1);
+propertyTotalRent=Number.isFinite(s.propertyTotalRent)?Math.max(0,s.propertyTotalRent):0;
 if(s.market&&typeof s.market==="object"){
 const m=s.market;
 market={
@@ -1573,6 +1596,7 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
+processPropertyRent(Date.now(),false);
 if(s.startMoneyMigrated!==true||storageMigrated)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
@@ -1760,6 +1784,7 @@ money=START_MONEY;
 stock=[];
 deal=null;
 business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
+properties=[];nextPropertyId=1;propertyTotalRent=0;
 market={label:"Обычный спрос",factor:1,updatedAt:Date.now()};
 currentTab="shop";
 autoUpdateAt=0;
@@ -1780,6 +1805,7 @@ document.getElementById("app-"+id).classList.add("open");
 if(id==="perekupapp"){applyTab(tab||currentTab)}
 if(id==="gamesapp")showGamesMenu();
 if(id==="workshopapp")renderWorkshop();
+if(id==="realestateapp")renderProperties();
 if(id==="casinoapp"){
   updateCasinoMoney();
   if(!document.getElementById('rl-bets').innerHTML) initRouletteUI();
@@ -2233,6 +2259,7 @@ if(m3)m3.textContent=fmt(money);
 
 renderShop();
 updateBusinessUI();
+if(currentApp==="realestateapp")renderProperties();
 renderStock();
 renderSell();
 if(currentApp==="workshopapp")renderWorkshop();
@@ -2242,8 +2269,56 @@ updateRestockBtn();
 function render(){redraw();scheduleSave()}
 
 let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2500)}
+
+function processPropertyRent(now,shouldSave){
+ let changed=false;
+ properties.forEach(p=>{
+  if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0)p.lastRentAt=now;
+  const elapsed=Math.max(0,now-p.lastRentAt);
+  const periods=Math.min(1200,Math.floor(elapsed/PROPERTY_RENT_PERIOD));
+  if(periods>0){
+   const income=Math.round(p.rent*periods);
+   money=Math.round((money+income)*100)/100;
+   propertyTotalRent+=income;
+   p.lastRentAt+=periods*PROPERTY_RENT_PERIOD;
+   changed=true;
+  }
+ });
+ if(changed&&shouldSave)saveGame();
+ return changed;
+}
+function buyProperty(key){
+ const item=PROPERTY_CATALOG.find(p=>p.key===key);
+ if(!item)return;
+ if(money<item.price){toast("Недостаточно личных денег");return}
+ money=Math.round((money-item.price)*100)/100;
+ properties.push({id:nextPropertyId++,key:item.key,boughtAt:Date.now(),lastRentAt:Date.now(),rent:item.rent,price:item.price});
+ saveGame();renderProperties();render();toast("Недвижимость куплена. Аренда начисляется раз в 30 дней.");
+}
+function sellProperty(id){
+ const p=properties.find(x=>x.id===id);if(!p)return;
+ const refund=Math.round(p.price*.8);
+ properties=properties.filter(x=>x.id!==id);
+ money=Math.round((money+refund)*100)/100;
+ saveGame();renderProperties();render();toast("Объект продан за "+fmt(refund));
+}
+function renderProperties(){
+ const root=document.getElementById("realestate-content");if(!root)return;
+ processPropertyRent(Date.now(),true);
+ const monthly=properties.reduce((sum,p)=>sum+p.rent,0);
+ const next=properties.length?Math.max(0,Math.min(...properties.map(p=>PROPERTY_RENT_PERIOD-(Date.now()-p.lastRentAt)))):0;
+ const until=properties.length?Math.ceil(next/86400000)+" дн.":"—";
+ const owned=properties.length?properties.map(p=>{
+  const c=PROPERTY_CATALOG.find(x=>x.key===p.key),remaining=Math.max(0,Math.ceil((PROPERTY_RENT_PERIOD-(Date.now()-p.lastRentAt))/86400000));
+  return '<div class="realestate-card"><div class="realestate-icon">🏠</div><div class="realestate-info"><b>'+c.name+'</b><div class="realestate-meta">'+c.city+' · '+c.type+' · '+c.area+'<br>Аренда: <strong>'+fmt(p.rent)+'/мес.</strong><br>Следующая выплата: через '+remaining+' дн.</div><div class="realestate-actions"><button class="btn red" onclick="sellProperty('+p.id+')">Продать за '+fmt(Math.round(p.price*.8))+'</button></div></div></div>';
+ }).join(""):'<div class="realestate-empty">Пока нет объектов. Купи первую квартиру или помещение, чтобы получать арендный доход. Бизнес для этого не нужен.</div>';
+ const market=PROPERTY_CATALOG.map(p=>'<div class="realestate-card"><div class="realestate-icon">'+(p.type==="Дом"?"🏡":p.type==="Коммерческое помещение"?"🏢":"🏠")+'</div><div class="realestate-info"><b>'+p.name+'</b><div class="realestate-meta">'+p.city+' · '+p.type+' · '+p.area+'<br>'+p.description+'</div><div class="realestate-price">'+fmt(p.price)+'</div><div class="realestate-meta">Арендная плата: <strong>'+fmt(p.rent)+'/мес.</strong></div><div class="realestate-actions"><button class="btn green" onclick="buyProperty(\''+p.key+'\')">Купить</button></div></div></div>').join("");
+ root.innerHTML='<div class="realestate-hero"><small>ЛИЧНЫЕ ИНВЕСТИЦИИ · НЕ ЗАВИСИТ ОТ БИЗНЕСА</small><strong>'+fmt(money)+'</strong><small>Доступно на личном счёте</small><div style="display:flex;gap:18px;margin-top:14px"><div><small>Объектов</small><b style="display:block;font-size:20px">'+properties.length+'</b></div><div><small>Доход за месяц</small><b style="display:block;font-size:20px">'+fmt(monthly)+'</b></div><div><small>Всего получено</small><b style="display:block;font-size:20px">'+fmt(propertyTotalRent)+'</b></div></div></div><div class="realestate-meta">Выплата начисляется автоматически каждые 30 дней владения. Пока игра закрыта, прошедшее время тоже учитывается. Следующая выплата: '+until+'.</div><div class="realestate-section">Мои объекты</div>'+owned+'<div class="realestate-section">Рынок недвижимости</div>'+market;
+}
+
 function updateClock(){const d=new Date(),hm=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");document.getElementById("clock").textContent=hm;document.getElementById("home-time").textContent=hm;const days=["вс","пн","вт","ср","чт","пт","сб"];document.getElementById("home-date").textContent=days[d.getDay()]+", "+d.getDate()}
 setInterval(updateClock,1000);updateClock();
+setInterval(function(){if(processPropertyRent(Date.now(),true)){if(currentApp==="realestateapp")renderProperties();render()}},60000);
 
 /* ===== ИГРЫ (Flappy / Race) ===== */
 const gamesState={menuVisible:true,flappy:{running:false,state:null},racing:{running:false,state:null}};
@@ -3522,6 +3597,7 @@ setTimeout(function(){toast("⚠️ localStorage недоступен — про
   {label:"Мастерская",icon:"🛠️",color:"#d88719",id:"workshopapp",badge:"workshop-badge"},
   {label:"Казино",icon:"🎰",color:"#c64b52",id:"casinoapp"},
   {label:"Бизнес",icon:"🏢",color:"#168b78",id:"businessapp",tab:"overview"},
+  {label:"Недвижимость",icon:"🏠",color:"#8b7458",id:"realestateapp"},
   {label:"Конкуренты",icon:"🏁",color:"#8c6748",id:"businessapp",tab:"competitors"},
   {label:"События",icon:"📅",color:"#a45d86",id:"businessapp",tab:"events"},
   {label:"Банк",icon:"🏦",color:"#477b91",id:"businessapp",tab:"bank"},
