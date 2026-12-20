@@ -166,7 +166,7 @@ const MODEL_PROFILES=[
  {match:/^poco f8 ultra$/,height:163.3,width:77.8,thickness:7.9,cameraScale:1,cameraCount:3},
  {match:/^motorola edge 70$/,height:159.9,width:74,thickness:6,cameraScale:1,cameraCount:2,cameraLayout:"motorola-corner-island",screenLayout:"hole-center"},
  {match:/^sony xperia 1 vii$/,height:162,width:74,thickness:8.2,cameraScale:1,cameraCount:3,cameraLayout:"sony-vertical-triple",screenLayout:"sony-bezel"},
- {match:/^oppo find x9 pro$/,height:161.3,width:76.5,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"oppo-find-ceramic",screenLayout:"hole-center"},
+ {match:/^oppo find x9 pro$/,height:161.3,width:76.5,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"oppo-find-round",screenLayout:"hole-center"},
  {match:/^vivo x300 pro$/,height:161.2,width:75.5,thickness:8,cameraScale:1,cameraCount:3,cameraLayout:"vivo-x-round",screenLayout:"hole-center"},
  {match:/^samsung galaxy note 10$/,height:151,width:71.8,thickness:7.9,cameraScale:1,cameraCount:3},
  {match:/^samsung galaxy note 20$/,height:161.6,width:75.2,thickness:8.3,cameraScale:1,cameraCount:3,cameraLayout:"samsung-note20-rectangle",screenLayout:"hole-center"},
@@ -499,10 +499,10 @@ if(isAppleBrand){
   disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
  }else if(layout==="iphone-square-single-or-dual"){
   const count=Math.min(2,cameraCount);
-  roundedBox(v,bx,cameraY,rearZ-.005,.43,.45,.045,.09,[.29,.31,.35]);
+  roundedBox(v,bx,cameraY,rearZ-.005,count===1?.28:.43,count===1?.32:.45,.045,.09,[.29,.31,.35]);
   const pts=count===1?[[0,0]]:[[-.08,.08],[.08,-.08]];
   for(const p of pts)lens(bx+p[0],cameraY+p[1],.092*cameraScale);
-  disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
+  disc(v,bx+(count===1?.11:.14),cameraY+(count===1?.12:.14),rearZ-.035,.032,[.82,.83,.76]);
  }else{
   roundedBox(v,bx,cameraY,rearZ-.005,.43,.45,.045,.09,[.29,.31,.35]);
   const pts=cameraCount===1?[[0,0]]:cameraCount===2?[[-.08,.08],[.08,-.08]]:[[-.09,.09],[.09,.09],[-.09,-.09]];
