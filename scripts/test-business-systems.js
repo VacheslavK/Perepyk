@@ -389,6 +389,7 @@ pass("catalog and competitor references", true);
   const state = { marketPriceFactors: {}, exchangeRates: { rates: { USD: 1, CNY: 7, JPY: 150, EUR: 0.9, GBP: 0.8, INR: 83, TRY: 32, AED: 3.67, KRW: 1300 } } };
   const countries = [
     { id: "us", name: "USA", currency: "USD" },
+    { id: "ru", name: "Russia", currency: "RUB" },
     { id: "cn", name: "China", currency: "CNY" },
     { id: "jp", name: "Japan", currency: "JPY" },
     { id: "kr", name: "South Korea", currency: "KRW" },
@@ -416,5 +417,8 @@ pass("catalog and competitor references", true);
   const viewer = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/business-3d.js"), "utf8");
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
     viewer.includes('canvas.style.touchAction="none"') && viewer.includes('canvas.addEventListener("touchmove"'));
+  const market = fs.readFileSync(businessPath, "utf8");
+  pass("offline international market fallback rates", market.includes('provider:"Встроенные ориентировочные курсы"') &&
+    market.includes('if(fallbackUsed)render()'));
 }
-console.log("Business simulation tests: 23 passed.");
+console.log("Business simulation tests: 24 passed.");
