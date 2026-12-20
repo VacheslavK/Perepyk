@@ -481,7 +481,7 @@ pass("Samsung Galaxy S23 Ultra is listed as a real model, not a replica", appInd
 console.log("Business simulation tests passed.");
 
 // Bank and international markets must be usable before opening a business.
-pass("bank and market accessible without business", source.includes('const publicScreen=targetScreen==="bank"||targetScreen==="markets"') && source.includes('if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}'));
+pass("bank stays accessible while business markets are locked until paid", source.includes('const publicScreen=targetScreen==="bank"') && source.includes('if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}') && source.includes('const tabs=businessOpen?["overview","markets","competitors","events","bank","company","properties","workshop","production"]:["bank"]'));
 pass("opening fee is spent and never transferred into company account", source.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') && !source.includes('state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST'));
 pass("personal bank RUB mirrors player wallet", source.includes('function syncPersonalWalletBalance()') && source.includes('state.accounts.RUB=balance'));
 pass("market purchases use player wallet before business is opened", source.includes('useCompanyAccount=state.businessOpeningPaid===true') && source.includes('window.PerepykPlayerWallet?.charge?.(price)'));
