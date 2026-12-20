@@ -318,9 +318,23 @@ function buildFoldablePhone(name,wear,defects,profile){
    disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
    roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }else{
-   roundedBox(v,-w*.25,h*.34,-t*.65,.36,.43,.045,.07,[.22,.25,.29]);
+  for(const sign of [-1,1])roundedBox(v,sign*w*.25,0,0,w/2-.014,h,t,.055,body);
+  roundedBox(v,0,0,0,.055,h*.94,t*1.12,.025,frame);
+  roundedBox(v,0,0,t*.57,w*.94,h*.94,.012,.045,glass);
+  roundedBox(v,0,0,t*.64,w*.91,h*.91,.008,.035,[.025,.04,.06]);
+  roundedBox(v,0,0,-t*.57,w*.94,h*.94,.012,.045,rear);
+  if(duo){
+   roundedBox(v,-w*.29,h*.34,-t*.65,.48,.28,.045,.07,[.30,.32,.35]);
+   for(const x of [-w*.37,-w*.21]){disc(v,x,h*.34,-t*.70,.075,[.025,.035,.05]);disc(v,x,h*.34,-t*.72,.048,[.12,.18,.26]);}
+   disc(v,-w*.10,h*.34,-t*.72,.025,[.82,.83,.76]);
+   roundedBox(v,w*.24,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
+  }else if(/pixel fold/.test(n)){
+   roundedBox(v,0,h*.36,-t*.65,w*.70,.30,.045,.11,[.20,.23,.27]);
+   for(let i=0;i<3;i++){disc(v,-w*.22+i*w*.22,h*.36,-t*.70,.065,[.025,.035,.05]);disc(v,-w*.22+i*w*.22,h*.36,-t*.72,.042,[.12,.18,.26]);}
+   roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
+  }else{
    for(const y of [h*.45,h*.31,h*.17]){disc(v,-w*.31,y,-t*.70,.075,[.025,.035,.05]);disc(v,-w*.31,y,-t*.72,.048,[.12,.18,.26]);}
-   roundedBox(v,0,0,t*.70,w*.90,h*.90,.008,.035,[.025,.04,.06]);
+   roundedBox(v,-w*.25,0,-t*.65,w*.43,h*.88,.012,.045,[.025,.04,.06]);
   }
  }
  for(const x of [-w*.5,w*.5])box(v,x,0,0,.018,h*.88,t*.72,frame);
@@ -492,11 +506,12 @@ if(isAppleBrand){
   disc(v,bx+.14,cameraY+.14,rearZ-.035,.032,[.82,.83,.76]);
  }
 }else if(isPixelBrand){
- const barW=w*.84;
- roundedBox(v,0,cameraY,rearZ-.004,barW,.245,.045,.105,[.22,.25,.29]);
+ const layout=profile?.cameraLayout,barW=layout==="pixel-9-10-pill"?w*.58:layout==="pixel-fold-camera-bar"?w*.70:w*.84;
+ const barH=layout==="pixel-9-10-pill"?.20:.245,barY=layout==="pixel-9-10-pill"?cameraY+.04:cameraY;
+ roundedBox(v,0,barY,rearZ-.004,barW,barH,.045,.105,[.22,.25,.29]);
  const gap=barW*.62/(Math.max(1,cameraCount-1));
- for(let i=0;i<cameraCount;i++)lens(-gap*(cameraCount-1)/2+i*gap,cameraY,.079*cameraScale);
- disc(v,w*.36,cameraY,rearZ-.035,.032,[.82,.83,.76]);
+ for(let i=0;i<cameraCount;i++)lens(-gap*(cameraCount-1)/2+i*gap,barY,.079*cameraScale);
+ disc(v,barW*.42,barY,rearZ-.035,.032,[.82,.83,.76]);
 }else if(isSamsung){
  const layout=profile?.cameraLayout;
  if(layout==="samsung-s10-horizontal"){
