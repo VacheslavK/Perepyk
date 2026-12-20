@@ -40,6 +40,11 @@ const marketCatalog={
   ,{id:"apple_watch_s11",brand:"Apple",name:"Apple Watch Series 11",variant:"42 mm · GPS",category:"Умные часы",currency:"USD",price:399,specs:["Корпус 42 мм","OLED-дисплей","GPS","Водозащита для плавания"],details:"Игровая ориентировочная цена. Конфигурация и цена могут отличаться."}
   ,{id:"switch2",brand:"Nintendo",name:"Nintendo Switch 2",variant:"256 GB",category:"Игровая консоль",currency:"USD",price:449.99,specs:["Портативная и домашняя игровая консоль","Встроенная память 256 ГБ","Съёмные контроллеры","Подключение к телевизору через док-станцию"],details:"Игровая ориентировочная цена. Не является подтверждённым предложением магазина."}
 
+  ,{id:"kindle_paperwhite",brand:"Amazon",name:"Kindle Paperwhite",variant:"16 GB",category:"Электронная книга",currency:"USD",price:159.99,specs:["Электронная бумага с подсветкой","Экран 7 дюймов","Память 16 ГБ","Водозащита"],details:"Игровая ориентировочная цена."}
+  ,{id:"xbox_controller",brand:"Microsoft",name:"Xbox Wireless Controller",variant:"Carbon Black",category:"Геймпад",currency:"USD",price:64.99,specs:["Беспроводное подключение","Совместимость с Xbox и Windows","Гибридная крестовина","Разъём USB-C"],details:"Игровая ориентировочная цена."}
+  ,{id:"anker_powerbank",brand:"Anker",name:"Power Bank 737",variant:"24 000 mAh · 140 W",category:"Пауэрбанк",currency:"USD",price:149.99,specs:["Ёмкость 24 000 мА·ч","USB-C Power Delivery до 140 Вт","Несколько выходных портов","Дисплей состояния"],details:"Игровая ориентировочная цена."}
+  ,{id:"samsung_t7",brand:"Samsung",name:"Portable SSD T7",variant:"1 TB",category:"Накопитель",currency:"USD",price:99.99,specs:["Внешний SSD 1 ТБ","USB 3.2 Gen 2","Компактный металлический корпус","Защита паролем"],details:"Игровая ориентировочная цена."}
+
  ]
 };
 function marketOffersFor(p){
