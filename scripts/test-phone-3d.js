@@ -37,7 +37,7 @@ assert.equal(new Set(catalog).size, 171, "catalogue model names must be unique")
 const storageStart=html.indexOf("const PHONE_STORAGE_OPTIONS={");
 const storageEnd=html.indexOf("\n};",storageStart);
 assert.ok(storageStart>=0&&storageEnd>storageStart,"model-specific phone storage table must exist");
-const storageTable=vm.runInNewContext("("+html.slice(storageStart+"const PHONE_STORAGE_OPTIONS=".length,storageEnd)+")",{});
+const storageTable=vm.runInNewContext("("+html.slice(storageStart+"const PHONE_STORAGE_OPTIONS=".length,storageEnd+2)+")",{});
 for(const name of catalog){
   if(/^iphone/i.test(name))assert.ok(Array.isArray(storageTable[name])&&storageTable[name].length>0,"Apple model must have verified storage variants: "+name);
 }
