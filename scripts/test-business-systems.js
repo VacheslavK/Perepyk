@@ -450,10 +450,15 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
 {
   const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
   const biz = fs.readFileSync(businessPath, "utf8");
-  pass("player starts with exactly 50,000 RUB", app.includes("const START_MONEY=50000"));
-  pass("business does not duplicate starting funds and requires one million", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
+  pass("player starts with 10,000,000 RUB and old saves migrate once", app.includes("const START_MONEY=10000000") &&
+    app.includes("s.startMoneyMigrated===true") && app.includes("startMoneyMigrated:true"));
+  pass("NPC purchase inspection mounts a 3D model", app.includes('id="npc-inspect-3d"') &&
+    app.includes('window.Perepyk3D.mount(viewer,p.name,p.condIdx>=2,"npc-inspect-"+p.id)'));
+  pass("business opening costs one million only after explicit button press", biz.includes("const BUSINESS_OPENING_COST=1000000") &&
     biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
-    biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") && biz.includes("state.accounts.RUB=BUSINESS_OPENING_COST"));
+    biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
+    biz.includes("Открыть за 1.000.000 ₽") &&
+    biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
 }
 // All 3D viewers use pointer events for one-finger rotation and two-finger pinch, including fallback.
 {
