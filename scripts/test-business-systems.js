@@ -599,7 +599,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   assert.equal(state.companyAccounts.RUB,4100);
   assert.equal(selectedMarket,"ru","Domestic procurement must query the Russian market");
   assert.equal(state.ledger[0].currency,"RUB");
-  context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
+  context(false,state,marketCatalog,()=>[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000,currency:"RUB"}],()=>({count:1,effect:.5}),()=>.5,
     key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now+86400000);
   assert.equal(state.orders.length,1,"Pending delivery must prevent duplicate reorder");
   console.log("PASS domestic RUB auto-procurement, capacity and pending-order deduplication");
