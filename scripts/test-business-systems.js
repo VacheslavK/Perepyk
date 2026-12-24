@@ -586,16 +586,18 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   };
   const marketCatalog = {us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]};
   const status = {textContent:""};
+  let selectedMarket="";
   const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
     "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
     catalogFunction+"\n"+procurementFunction+"\nprocessAutoReplenishment(now);");
   let id=0;
-  context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
+  context(false,state,marketCatalog,country=>{selectedMarket=country;return [{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",currency:"RUB",price:1000}]},()=>({count:1,effect:.5}),
     key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now);
   assert.equal(state.orders.length,1);
   assert.equal(state.orders[0].currency,"RUB");
   assert.equal(state.orders[0].quantity,1,"Warehouse capacity must cap order quantity");
-  assert.equal(state.companyAccounts.RUB,4136);
+  assert.equal(state.companyAccounts.RUB,4100);
+  assert.equal(selectedMarket,"ru","Domestic procurement must query the Russian market");
   assert.equal(state.ledger[0].currency,"RUB");
   context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
     key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now+86400000);
@@ -613,7 +615,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
     catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
   context(false,state,{us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]},
-    ()=>[],()=>({count:0,effect:0}),()=>0,()=>null,()=>10,()=>1,()=>true,now);
+    ()=>[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",currency:"RUB",price:1000}],()=>({count:0,effect:0}),()=>0,()=>null,()=>10,()=>1,()=>true,now);
   assert.equal(state.orders.length,0,"No order may be created without procurement staff");
   console.log("PASS procurement employee requirement");
 }
