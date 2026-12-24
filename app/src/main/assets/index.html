@@ -1756,8 +1756,21 @@ window.onNativeImportFile=function(raw){
    try{if(previousSettings!==null)Storage.set("perekup_settings",previousSettings);else Storage.remove("perekup_settings")}catch(e){}
    throw writeError;
   }
-  if(pkg.data.extra&&typeof pkg.data.extra==="object"&&!Array.isArray(pkg.data.extra)){
-   Object.keys(pkg.data.extra).forEach(function(k){if(/^perekup_best_[a-z0-9_]+$/.test(k)&&typeof pkg.data.extra[k]==="string")Storage.set(k,pkg.data.extra[k])});
+  const importedExtra=pkg.data.extra&&typeof pkg.data.extra==="object"&&!Array.isArray(pkg.data.extra)?pkg.data.extra:{};
+  const allowedExtra=Object.keys(importedExtra).filter(k=>/^perekup_best_[a-z0-9_]+$/.test(k));
+  for(const k of allowedExtra)if(typeof importedExtra[k]!=="string"||importedExtra[k].length>32||!/^[0-9]+$/.test(importedExtra[k]))throw new Error("Дополнительные данные сохранения повреждены");
+  const previousExtra={};
+  allowedExtra.forEach(k=>{previousExtra[k]=Storage.getPersistent(k)});
+  try{
+   for(const k of allowedExtra){
+    const value=importedExtra[k];
+    if(!Storage.set(k,value)||Storage.getPersistent(k)!==value)throw new Error("Не удалось проверить импорт дополнительного прогресса");
+   }
+  }catch(extraWriteError){
+   try{for(const k of allowedExtra){const old=previousExtra[k];if(old===null)Storage.remove(k);else Storage.set(k,old)}}catch(rollbackError){}
+   try{if(previousSave!==null)Storage.set("perekup_save",previousSave);else Storage.remove("perekup_save")}catch(rollbackError){}
+   try{if(previousSettings!==null)Storage.set("perekup_settings",previousSettings);else Storage.remove("perekup_settings")}catch(rollbackError){}
+   throw extraWriteError;
   }
   toast("Сохранение импортировано! Перезапускаю игру…");
   setTimeout(function(){location.reload()},900);
