@@ -60,10 +60,10 @@ check("legacy export includes a versioned save package",
   /format:"perepyk-save",formatVersion:1/.test(index) &&
   /AndroidBridge\.exportSave\(payload\)/.test(index));
 check("legacy import validates save structure before writing",
-  /Array\.isArray\(saved\.shop\)/.test(index) &&
-  /Array\.isArray\(saved\.stock\)/.test(index) &&
-  index.indexOf("Storage.set(\"perekup_save\",saveRaw)") >
-    index.indexOf('throw new Error("Файл сохранения повреждён или несовместим")'));
+  /function validClassicSave\(x\)/.test(index) &&
+  /!validClassicSave\(saved\)/.test(index) &&
+  index.indexOf("!validClassicSave(saved)") <
+    index.indexOf("Storage.set(\"perekup_save\",saveRaw)"));
 check("legacy import creates a backup before replacing progress",
   index.indexOf('Storage.set("perekup_import_backup"') <
     index.indexOf('Storage.set("perekup_save",saveRaw)'));
