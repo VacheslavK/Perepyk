@@ -97,6 +97,7 @@ console.log("PASS legacy arrears migration");
 // Early payoff must not add overdue principal twice.
 {
   const sim=runScenario(0),loan=sim.context.state.loans[0];
+  sim.context.window.PerepykPlayerWallet.credit(30000);
   loan.arrearsPrincipal=1908.08;loan.arrearsInterest=395.83;loan.arrearsPenalty=115.20;
   loan.arrears=2419.11;loan.status="overdue";
   const repayStart=source.indexOf("function repayLoan(");
@@ -108,7 +109,7 @@ console.log("PASS legacy arrears migration");
   sim.context.save=()=>true;
   vm.runInContext(repay,sim.context);
   sim.context.repayLoan("loan-1");
-  assert.equal(sim.balance,0);
+  assert.equal(sim.balance,4488.97);
   assert.equal(loan.remaining,0);
   assert.equal(loan.status,"closed");
 }
