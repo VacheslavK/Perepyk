@@ -230,7 +230,7 @@ function save(){
  }
 }
 function startClock(){stopClock();lastTick=Date.now();lastSavedBucket=Math.floor(state.activeMs/10000);tick=setInterval(()=>{if(!$("app-businessapp")?.classList.contains("open"))return;const now=Date.now();const delta=lastTick?Math.max(0,now-lastTick):0;state.activeMs+=delta;lastTick=now;const e=$("biz-playtime");if(e)e.textContent=duration(state.activeMs);const bucket=Math.floor(state.activeMs/10000);if(bucket!==lastSavedBucket){lastSavedBucket=bucket;save()}if(now-(state.lastLoanProcessAt||0)>=60000){processLoanPayments(now);processPropertyConstruction(now);processPropertyCosts(now);processWarehouseTransfers(now);processMarketEvents(now);processMarketPrices(now);processCompetitors(now);processMarketOrders(now);processMarketListings(now);processAutoReplenishment(now);processEmployeePayroll(now);processEmployeeWorkday(now);processExternalRepairs(now);processTechnologyResearch(now);processComponentManufacturing(now);processProduction(now)}},1000)}
-function stopClock(){if(tick)clearInterval(tick);tick=null;if(state)save()}
+function stopClock(){if(tick)clearInterval(tick);tick=null;return state?save():true}
 function duration(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h? h+" ч "+(m%60)+" мин":m+" мин"}
 function syncPersonalWalletBalance(){if(!state)return;state.accounts=state.accounts||{RUB:0};const balance=Number(window.PerepykPlayerWallet?.getBalance?.());if(Number.isFinite(balance))state.accounts.RUB=balance}
 function open(targetScreen){const requested=String(targetScreen||"setup");const validScreens=["setup","overview","markets","competitors","events","bank","company","properties","workshop","production"];targetScreen=validScreens.includes(requested)?requested:"setup";state=load();if(targetScreen==="setup"){if(!state){const funds=(window.PerepykPlayerWallet?.getBalance?.()||0);screen=funds>=BUSINESS_OPENING_COST?"setup":"locked"}else screen=state.businessOpeningPaid?"overview":"setup";render();return}const publicScreen=targetScreen==="bank";if(!state&&publicScreen){state=blank();syncPersonalWalletBalance();save()}if(state&&!state.businessOpeningPaid&&!publicScreen){screen="setup";render();return}if(!state){const funds=(window.PerepykPlayerWallet?.getBalance?.()||0);screen=funds>=BUSINESS_OPENING_COST?"setup":"locked";render();return}syncPersonalWalletBalance();const now=Date.now();const elapsed=Math.max(0,now-(state.lastActiveAt||now));state.lastOfflineMs=elapsed;state.offlineMs=(state.offlineMs||0)+elapsed;processLoanPayments(now);processPropertyConstruction(now);processPropertyCosts(now);processWarehouseTransfers(now);processMarketEvents(now);processMarketPrices(now);processCompetitors(now);processMarketOrders(now);processMarketListings(now);processAutoReplenishment(now);processEmployeePayroll(now);processEmployeeWorkday(now);processExternalRepairs(now);processTechnologyResearch(now);processComponentManufacturing(now);processProduction(now);state.lastActiveAt=now;save();screen=targetScreen==="bank"?"bank":(state.businessOpeningPaid?targetScreen:"setup");render();startClock()}
@@ -669,7 +669,54 @@ function importBusinessSave(){if(!window.AndroidBridge||!AndroidBridge.importSav
 function installBusinessImport(){const previous=window.onNativeImportFile;if(typeof previous!=="function"||previous.__businessWrapped)return;const wrapped=function(raw){let pkg;try{if(typeof raw!=="string"||raw.length>15000000)return previous(raw);pkg=JSON.parse(raw)}catch(e){return previous(raw)}if(!pkg||pkg.format!=="perepyk-business-save")return previous(raw);if(Number(pkg.formatVersion)!==1||!validBusinessState(pkg.data)){toast("Бизнес-сохранение повреждено или несовместимо. Текущий прогресс не изменён.");return}const next=JSON.stringify(pkg.data),backupKey=KEY+"_before_import";let previousSave=null;try{previousSave=localStorage.getItem(KEY);if(previousSave!==null)localStorage.setItem(backupKey,previousSave);localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next)throw new Error("Не удалось проверить записанное сохранение");toast("Бизнес-сохранение импортировано. Перезапускаю Perepyk…");setTimeout(()=>location.reload(),700);return}catch(e){try{if(previousSave===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousSave)}catch(rollbackError){}toast("Не удалось импортировать бизнес-сохранение: "+(e.message||"ошибка памяти")+". Текущий прогресс восстановлен.");return}};wrapped.__businessWrapped=true;window.onNativeImportFile=wrapped}
 function pause(){stopClock()}
 function init(){const app=$("app-businessapp");if(!app)return;const oldHome=window.goHome;if(typeof oldHome==="function"&&!oldHome.__bizWrapped){const wrapped=function(){if(state)pause();oldHome()};wrapped.__bizWrapped=true;window.goHome=wrapped}window.addEventListener("pagehide",pause);window.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(app.classList.contains("open")&&state)startClock()});}
-function replaceCloudState(next){if(!validBusinessState(next))throw new Error("Облачное сохранение имеет неподдерживаемый формат или повреждённые разделы.");const previousState=state,previousRaw=localStorage.getItem(KEY),candidate={...next,lastActiveAt:Date.now()};candidate.competitors=Array.isArray(candidate.competitors)?candidate.competitors.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)&&Array.isArray(c.offers)).map(c=>({...c,offers:c.offers.filter(o=>o&&typeof o==="object"&&!Array.isArray(o))})):[];if(!candidate.competitors.length)candidate.competitors=seedCompetitors(Date.now());candidate.marketEvents=Array.isArray(candidate.marketEvents)?candidate.marketEvents.filter(e=>e&&typeof e==="object"&&!Array.isArray(e)&&Number.isFinite(Number(e.endsAt))&&Number(e.endsAt)>0):[];candidate.marketPriceFactors=candidate.marketPriceFactors&&typeof candidate.marketPriceFactors==="object"&&!Array.isArray(candidate.marketPriceFactors)?candidate.marketPriceFactors:{};candidate.nextMarketPriceUpdateAt=Number.isFinite(Number(candidate.nextMarketPriceUpdateAt))&&Number(candidate.nextMarketPriceUpdateAt)>0?Number(candidate.nextMarketPriceUpdateAt):Date.now()+86400000;candidate.technologies=candidate.technologies&&typeof candidate.technologies==="object"&&!Array.isArray(candidate.technologies)?candidate.technologies:{};candidate.technologyResearch=Array.isArray(candidate.technologyResearch)?candidate.technologyResearch.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];candidate.componentBatches=Array.isArray(candidate.componentBatches)?candidate.componentBatches.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];const serialized=JSON.stringify(candidate);stopClock();try{localStorage.setItem(KEY,serialized);if(localStorage.getItem(KEY)!==serialized)throw new Error("Не удалось проверить запись облачного сохранения на устройстве.");state=candidate;screen="overview";render();startClock();return true}catch(e){try{if(previousRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousRaw)}catch(rollbackError){}state=previousState;if(state)startClock();throw new Error("Облачное сохранение не применено: "+(e.message||"ошибка локального хранилища"))}}
+function replaceCloudState(next){
+ if(!validBusinessState(next))throw new Error("Облачное сохранение имеет неподдерживаемый формат или повреждённые разделы.");
+ const previousState=state,wallet=window.PerepykPlayerWallet,walletBefore=Number(wallet?.getBalance?.());
+ if(!stopClock())throw new Error("Не удалось сохранить текущий прогресс перед заменой. Облачная копия не загружена.");
+ const previousRaw=localStorage.getItem(KEY),backupKey=KEY+"_backup";
+ const candidate={...next,lastActiveAt:Date.now()};
+ try{
+  if(previousRaw!==null){
+   localStorage.setItem(backupKey,previousRaw);
+   if(localStorage.getItem(backupKey)!==previousRaw)throw new Error("Не удалось проверить резервную копию текущего прогресса.");
+  }
+  candidate.autoProcurement={enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0,...(record(candidate.autoProcurement)?candidate.autoProcurement:{})};
+  candidate.competitors=Array.isArray(candidate.competitors)?candidate.competitors.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)&&Array.isArray(c.offers)).map(c=>({...c,offers:c.offers.filter(o=>o&&typeof o==="object"&&!Array.isArray(o))})):[];
+  if(!candidate.competitors.length)candidate.competitors=seedCompetitors(Date.now());
+  candidate.marketEvents=Array.isArray(candidate.marketEvents)?candidate.marketEvents.filter(e=>e&&typeof e==="object"&&!Array.isArray(e)&&Number.isFinite(Number(e.endsAt))&&Number(e.endsAt)>0):[];
+  candidate.marketPriceFactors=candidate.marketPriceFactors&&typeof candidate.marketPriceFactors==="object"&&!Array.isArray(candidate.marketPriceFactors)?candidate.marketPriceFactors:{};
+  candidate.nextMarketPriceUpdateAt=Number.isFinite(Number(candidate.nextMarketPriceUpdateAt))&&Number(candidate.nextMarketPriceUpdateAt)>0?Number(candidate.nextMarketPriceUpdateAt):Date.now()+86400000;
+  candidate.technologies=candidate.technologies&&typeof candidate.technologies==="object"&&!Array.isArray(candidate.technologies)?candidate.technologies:{};
+  candidate.technologyResearch=Array.isArray(candidate.technologyResearch)?candidate.technologyResearch.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];
+  candidate.componentBatches=Array.isArray(candidate.componentBatches)?candidate.componentBatches.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];
+  const legacy=record(candidate.companyAccounts)?candidate.companyAccounts:null;
+  if(legacy){
+   const currencies=["RUB","CNY","USD","JPY","KRW","EUR","GBP","INR","TRY","AED"];
+   for(const currency of currencies)candidate.accounts[currency]=Math.max(0,Number(candidate.accounts[currency])||0)+Math.max(0,Number(legacy[currency])||0);
+   delete candidate.companyAccounts;
+  }
+  const targetRub=Number(candidate.accounts?.RUB),currentRub=Number(wallet?.getBalance?.());
+  if(!Number.isFinite(targetRub)||targetRub<0||!Number.isFinite(currentRub))throw new Error("Баланс облачного сохранения некорректен.");
+  if(targetRub>currentRub){if(!wallet?.credit?.(roundLoanMoney(targetRub-currentRub)))throw new Error("Не удалось восстановить рублёвый баланс из облака.")}
+  else if(currentRub>targetRub){if(!wallet?.charge?.(roundLoanMoney(currentRub-targetRub)))throw new Error("Не удалось заменить рублёвый баланс облачной копией.")}
+  bindUnifiedAccounts(candidate);
+  if(!validBusinessState(candidate))throw new Error("Облачное сохранение не прошло повторную проверку после миграции.");
+  const serialized=JSON.stringify(candidate);
+  if(typeof serialized!=="string"||serialized.length<2)throw new Error("Не удалось подготовить облачное сохранение.");
+  localStorage.setItem(KEY,serialized);
+  if(localStorage.getItem(KEY)!==serialized)throw new Error("Не удалось проверить запись облачного сохранения на устройстве.");
+  state=candidate;screen="overview";render();startClock();return true;
+ }catch(e){
+  try{if(previousRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousRaw)}catch(rollbackError){}
+  const currentRub=Number(wallet?.getBalance?.());
+  if(Number.isFinite(walletBefore)&&Number.isFinite(currentRub)&&Math.abs(currentRub-walletBefore)>=0.01){
+   if(currentRub>walletBefore)wallet?.charge?.(roundLoanMoney(currentRub-walletBefore));
+   else wallet?.credit?.(roundLoanMoney(walletBefore-currentRub));
+  }
+  state=previousState;if(state)startClock();
+  throw new Error("Облачное сохранение не применено: "+(e.message||"ошибка локального хранилища"));
+ }
+}
 window.PerepykBusiness={open,openScreen:(targetScreen)=>open(targetScreen),openPurchaseMarket,closePurchaseMarket,init,pause,exportBusinessSave,importBusinessSave,getState:()=>state?JSON.parse(JSON.stringify(state)):null,isValidState:validBusinessState,replaceCloudState};
 installBusinessImport();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
