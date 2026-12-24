@@ -1128,6 +1128,7 @@ getPersistent:function(k){if(!ls)return null;try{return ls.getItem(k)}catch(e){r
 set:function(k,v){
 const value=String(v);let persisted=false;
 if(ls){try{ls.setItem(k,value);persisted=ls.getItem(k)===value}catch(e){persisted=false}}
+if(!persisted&&(k==="perekup_save"||k==="perekup_save_backup"||k==="perekup_import_backup"))return false;
 if(ss){try{ss.setItem(k,value)}catch(e){}}
 mem[k]=value;
 return persisted;
