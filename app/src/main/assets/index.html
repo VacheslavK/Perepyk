@@ -2454,6 +2454,10 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("pagehide",checkpointPropertyRentForLifecycle);
 window.addEventListener("beforeunload",checkpointPropertyRentForLifecycle);
+window.PerepykLifecycle={
+ onBackground(){const now=Date.now();processPropertyRent(now,true,false);properties.forEach(p=>{p.lastOnlineRentAt=0;p.lastOfflineRentAt=now});saveGame()},
+ onForeground(){const now=Date.now(),settled=processPropertyRent(now,true,true);properties.forEach(p=>{p.lastOfflineRentAt=0;p.lastOnlineRentAt=now});saveGame();if(settled){if(currentApp==="realestateapp")renderProperties();render()}}
+};
 
 /* ===== ИГРЫ (Flappy / Race) ===== */
 const gamesState={menuVisible:true,flappy:{running:false,state:null},racing:{running:false,state:null}};
