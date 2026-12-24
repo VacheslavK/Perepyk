@@ -649,7 +649,7 @@ function runOpeningCase({failProbe=false,saveOk=true}={}) {
     "let openingInProgress=false;",
     opening,
     "bindSetup();",
-    "return {click:clickHandler,get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},get disabled(){return $(\\"biz-start\\").disabled},toasts,metrics};"
+    "return {click:clickHandler,get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},toasts,metrics};"
   ].join("\n");
   const make=new Function("state","screen","$","document","window","localStorage","KEY","BUSINESS_OPENING_COST",
     "money","toast","render","blank","syncPersonalWalletBalance","save","roundLoanMoney","bindUnifiedAccounts","startClock","showTutorial","restoreImportBackup","exportInvalidSaveBackup","toasts","metrics",runnerSource);
