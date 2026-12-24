@@ -586,6 +586,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   };
   const marketCatalog = {us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]};
   const status = {textContent:""};
+  let id=0;
   const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
     "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
     catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
