@@ -247,8 +247,37 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if(window.PerepykLifecycle&&typeof window.PerepykLifecycle.onBackground==='function'){window.PerepykLifecycle.onBackground();}",
+                value -> {
+                    if (webView != null) {
+                        webView.onPause();
+                        webView.pauseTimers();
+                    }
+                }
+            );
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+            webView.evaluateJavascript(
+                "if(window.PerepykLifecycle&&typeof window.PerepykLifecycle.onForeground==='function'){window.PerepykLifecycle.onForeground();}",
+                null
+            );
+        }
+    }
+
+    @Override
     protected void onDestroy() {
-        if (webView != null) { webView.destroy(); webView = null; }
+        if (webView != null) { webView.onPause(); webView.pauseTimers(); webView.destroy(); webView = null; }
         super.onDestroy();
     }
 }
