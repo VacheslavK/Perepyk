@@ -632,3 +632,56 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   assert.equal(valid({...base,orders:[{id:1},{id:1}]}),false);
   console.log("PASS malformed business-save and procurement validation");
 }
+
+
+// Business opening must commit only after a verified save and must never charge twice.
+function runOpeningCase({failProbe=false,saveOk=true}={}) {
+  const opening=extractFunction("bindSetup");
+  let walletBalance=1500000,clickHandler=null;
+  const toasts=[],metrics={render:0,clock:0},store=new Map();
+  const start={disabled:false,addEventListener:(name,fn)=>{if(name==="click")clickHandler=fn}};
+  const wallet={getBalance:()=>walletBalance,charge:n=>{if(walletBalance<n)return false;walletBalance=Math.round((walletBalance-n)*100)/100;return true;},credit:n=>{walletBalance=Math.round((walletBalance+n)*100)/100;return true;}};
+  const localStorage={
+    setItem:(key,value)=>{if(failProbe&&key==="KEY_write_probe")throw new Error("quota");store.set(key,String(value))},
+    getItem:key=>store.has(key)?store.get(key):null,
+    removeItem:key=>store.delete(key)
+  };
+  const runnerSource=[
+    "let openingInProgress=false;",
+    opening,
+    "bindSetup();",
+    "return {click:clickHandler,get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},get disabled(){return $(\\"biz-start\\").disabled},toasts,metrics};"
+  ].join("\n");
+  const make=new Function("state","screen","$","document","window","localStorage","KEY","BUSINESS_OPENING_COST",
+    "money","toast","render","blank","syncPersonalWalletBalance","save","roundLoanMoney","bindUnifiedAccounts","startClock","showTutorial","restoreImportBackup","exportInvalidSaveBackup","toasts","metrics",runnerSource);
+  return make(null,"setup",id=>id==="biz-start"?start:null,{querySelector:()=>null},{PerepykPlayerWallet:wallet},localStorage,"KEY",1000000,
+    n=>String(n),m=>toasts.push(m),()=>{metrics.render++},()=>({schema:1,accounts:{RUB:0},company:{},ledger:[],loans:[],properties:[]}),
+    ()=>{},()=>saveOk,roundLoanMoney,()=>{},()=>{metrics.clock++},()=>{},()=>{},()=>{},toasts,metrics);
+}
+{
+  const failed=runOpeningCase({failProbe:true});
+  failed.click();
+  assert.equal(failed.balance,1500000,"Storage preflight failure must not charge the wallet");
+  assert.equal(failed.state,null);
+  assert.equal(failed.screen,"setup");
+  console.log("PASS business opening preflight fails closed without charging");
+}
+{
+  const failed=runOpeningCase({saveOk:false});
+  failed.click();
+  assert.equal(failed.balance,1500000,"Failed save must refund the opening fee");
+  assert.equal(failed.state,null);
+  assert.equal(failed.screen,"setup");
+  assert.ok(failed.toasts.some(x=>x.includes("Списание возвращено")));
+  console.log("PASS business opening rolls back on unconfirmed save");
+}
+{
+  const success=runOpeningCase({saveOk:true});
+  success.click();
+  assert.equal(success.balance,500000);
+  assert.equal(success.state.businessOpeningPaid,true);
+  assert.equal(success.screen,"overview");
+  success.click();
+  assert.equal(success.balance,500000,"Second click must not charge the fee again");
+  console.log("PASS business opening commits once and rejects repeat charges");
+}
