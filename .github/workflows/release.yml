@@ -59,6 +59,8 @@ jobs:
         run: node scripts/test-business-systems.js
       - name: Test Android auth and cloud-save wiring
         run: node scripts/test-android-auth-wiring.js
+      - name: Test cloud sync safety
+        run: node scripts/test-cloud-sync.js
       - name: Build signed release APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/perepyk-signing/release.p12
