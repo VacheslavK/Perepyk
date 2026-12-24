@@ -118,12 +118,12 @@ console.log("Android auth and cloud-save wiring checks: " + checks.length + " pa
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
 
 check("Android lifecycle checkpoints rental timers before pausing WebView",
-  /window\\.PerepykLifecycle\\.onBackground/.test(activity) &&
-  /protected void onPause\\(\\)/.test(activity) &&
-  /webView\\.pauseTimers\\(\\)/.test(activity));
+  activity.includes("window.PerepykLifecycle.onBackground") &&
+  activity.includes("protected void onPause()") &&
+  activity.includes("webView.pauseTimers()"));
 check("Android resumes WebView timers and settles offline rent before online play",
-  /protected void onResume\\(\\)/.test(activity) &&
-  /webView\\.resumeTimers\\(\\)/.test(activity) &&
-  /window\\.PerepykLifecycle\\.onForeground/.test(activity));
+  activity.includes("protected void onResume()") &&
+  activity.includes("webView.resumeTimers()") &&
+  activity.includes("window.PerepykLifecycle.onForeground"));
 check("rapid pause/resume cannot pause a foreground WebView from a stale callback",
-  /lifecycleGeneration/.test(activity) && /!activityResumed/.test(activity));
+  activity.includes("lifecycleGeneration") && activity.includes("!activityResumed"));
