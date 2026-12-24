@@ -613,7 +613,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   };
   const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
     "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
-    catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
+    catalogFunction+"\n"+procurementFunction+"\nprocessAutoReplenishment(now);");
   context(false,state,{us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]},
     ()=>[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",currency:"RUB",price:1000}],
     ()=>({count:0,effect:0}),()=>0,key=>key==="biz-auto-procurement-status"?null:null,()=>10,()=>1,()=>true,now);
