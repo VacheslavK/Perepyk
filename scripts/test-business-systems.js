@@ -655,13 +655,13 @@ function runOpeningCase({failProbe=false,saveOk=true}={}) {
     "let openingInProgress=false;",
     opening,
     "bindSetup();",
-    "return {click:clickHandler,get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},toasts,metrics};"
+    "return {click:getClick(),get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},toasts,metrics};"
   ].join("\n");
   const make=new Function("state","screen","$","document","window","localStorage","KEY","BUSINESS_OPENING_COST",
-    "money","toast","render","blank","syncPersonalWalletBalance","save","roundLoanMoney","bindUnifiedAccounts","startClock","showTutorial","restoreImportBackup","exportInvalidSaveBackup","toasts","metrics",runnerSource);
+    "money","toast","render","blank","syncPersonalWalletBalance","save","roundLoanMoney","bindUnifiedAccounts","startClock","showTutorial","restoreImportBackup","exportInvalidSaveBackup","toasts","metrics","getClick",runnerSource);
   return make(null,"setup",id=>id==="biz-start"?start:null,{querySelector:()=>null},{PerepykPlayerWallet:wallet},localStorage,"KEY",1000000,
     n=>String(n),m=>toasts.push(m),()=>{metrics.render++},()=>({schema:1,accounts:{RUB:0},company:{},ledger:[],loans:[],properties:[]}),
-    ()=>{},()=>saveOk,n=>Math.round((Number(n)+Number.EPSILON)*100)/100,()=>{},()=>{metrics.clock++},()=>{},()=>{},()=>{},toasts,metrics);
+    ()=>{},()=>saveOk,n=>Math.round((Number(n)+Number.EPSILON)*100)/100,()=>{},()=>{metrics.clock++},()=>{},()=>{},()=>{},toasts,metrics,()=>clickHandler);
 }
 {
   const failed=runOpeningCase({failProbe:true});
