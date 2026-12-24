@@ -159,3 +159,15 @@ pass("all 171 phone models generate finite 3D vertex geometry", geometryFailures
 pass("camera assemblies stay within every standard phone body footprint", cameraBoundsFailures.length === 0);
 pass("camera footprint test covers at least 150 standard models", cameraBoundsChecked>=150);
 pass("at least 100 distinct per-model 3D geometry signatures", geometryHashes.size >= 100);
+
+assert.ok(source.includes('webglcontextlost'), "WebGL context loss must be handled");
+assert.ok(source.includes('mountFallback(fallback,id,key,wear)'), "Lost WebGL viewers must switch to the 2D compatibility renderer");
+assert.ok(source.includes('gl.deleteShader(vertexShader)') && source.includes('gl.deleteShader(fragmentShader)'), "Compiled shader objects must be released");
+assert.ok(source.includes('function cleanup()') && source.includes('activeWebglContexts=Math.max(0,activeWebglContexts-1)'), "WebGL cleanup must release context accounting");
+assert.ok(!source.includes('ctx.roundRect('), "2D fallback must not depend on Canvas roundRect support");
+pass("WebGL context loss falls back to 2D and releases GPU resources", true);
+
+assert.ok(source.includes("return ()=>{active.clear()"), "Pointer gesture handlers must expose a cleanup callback");
+assert.ok(source.includes("if(gestureCleanup)gestureCleanup()"), "Disposed viewers must remove pointer and wheel listeners");
+assert.ok(source.includes("mountFallback(canvas,id,key,initialWear)"), "2D fallback must preserve initial wear state");
+pass("3D viewers dispose gesture listeners and preserve fallback appearance", true);

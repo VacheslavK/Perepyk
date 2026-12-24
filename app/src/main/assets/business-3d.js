@@ -1,7 +1,18 @@
 /* Perepyk offline WebGL phone inspection module */
 (()=>{"use strict";
 const viewers=new Set();let activeWebglContexts=0;const MAX_WEBGL_CONTEXTS=3;
-function bindPointerGestures(canvas,onRotate,onZoom){const active=new Map();let previousDistance=0;const distance=()=>{const p=[...active.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};canvas.style.touchAction="none";canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}previousDistance=distance();e.preventDefault()});canvas.addEventListener("pointermove",e=>{const old=active.get(e.pointerId);if(!old)return;const dx=e.clientX-old.x,dy=e.clientY-old.y;active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1)onRotate(dx,dy);else{const next=distance();if(previousDistance&&next)onZoom(previousDistance-next);previousDistance=next}e.preventDefault()});const end=e=>{active.delete(e.pointerId);previousDistance=distance()};["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,end));canvas.addEventListener("wheel",e=>{e.preventDefault();onZoom(-e.deltaY*.8)},{passive:false})}
+function bindPointerGestures(canvas,onRotate,onZoom){
+ const active=new Map();let previousDistance=0;
+ const distance=()=>{const p=[...active.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+ const context=e=>e.preventDefault();
+ const down=e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch(_){}previousDistance=distance();e.preventDefault()};
+ const move=e=>{const old=active.get(e.pointerId);if(!old)return;const dx=e.clientX-old.x,dy=e.clientY-old.y;active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1)onRotate(dx,dy);else{const next=distance();if(previousDistance&&next)onZoom(previousDistance-next);previousDistance=next}e.preventDefault()};
+ const end=e=>{active.delete(e.pointerId);previousDistance=distance()};
+ const wheel=e=>{e.preventDefault();onZoom(-e.deltaY*.8)};
+ canvas.style.touchAction="none";canvas.addEventListener("contextmenu",context);canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",move);
+ ["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,end));canvas.addEventListener("wheel",wheel,{passive:false});
+ return ()=>{active.clear();canvas.removeEventListener("contextmenu",context);canvas.removeEventListener("pointerdown",down);canvas.removeEventListener("pointermove",move);["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.removeEventListener(type,end));canvas.removeEventListener("wheel",wheel)}
+}
 
 const VS="attribute vec3 aPos;attribute vec3 aColor;attribute vec3 aNormal;uniform mat4 uMVP;varying vec3 vColor;varying vec3 vNormal;varying vec3 vPosition;void main(){gl_Position=uMVP*vec4(aPos,1.0);vColor=aColor;vNormal=aNormal;vPosition=aPos;}";
 const FS="precision mediump float;varying vec3 vColor;varying vec3 vNormal;varying vec3 vPosition;void main(){vec3 n=normalize(vNormal);vec3 l=normalize(vec3(-0.45,0.72,0.9));float diffuse=max(dot(n,l),0.0);float rim=pow(1.0-max(dot(n,normalize(vec3(0.0,0.0,1.0))),0.0),2.0)*0.12;float light=0.34+diffuse*0.72+rim;vec3 base=vColor*light;float spec=pow(max(dot(reflect(-l,n),normalize(vec3(0.0,0.0,1.0))),0.0),24.0)*0.20;gl_FragColor=vec4(min(base+spec,vec3(1.0)),1.0);}";
@@ -653,14 +664,15 @@ if(defects.includes("battery"))box(v,0,-.12,-t*.68,.42,.64,.018,[.78,.22,.13]);
 if(defects.includes("wireless"))disc(v,.27,-.42,rearZ-.025,.065,[.9,.28,.12]);
 if(defects.includes("sensors"))disc(v,.28,.20,rearZ-.025,.055,[.9,.28,.12]);
 return new Float32Array(v)}
-function mountFallback(canvas,id,key){
+function mountFallback(canvas,id,key,initialWear){
  let ctx=null;try{ctx=canvas.getContext("2d")}catch(e){}
  if(!ctx){canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Графический осмотр недоступен на этом устройстве.</p>');return null}
- let angle=0,wear=false,scale=1;
+ let angle=0,wear=!!initialWear,scale=1,resizeObserver=null,mutationObserver=null,gestureCleanup=null,api=null,disposed=false;
  canvas.width=Math.max(280,canvas.clientWidth||320)*2;canvas.height=560;
  canvas.style.width="100%";canvas.style.height="280px";canvas.style.display="block";
- const rounded=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
+ const rounded=(x,y,w,h,r)=>{r=Math.max(0,Math.min(Number(r)||0,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill()};
  const draw=()=>{
+  if(disposed)return;
   const w=canvas.width,h=canvas.height,name=String(id).toLowerCase(),back=Math.cos(angle)<-.25,side=Math.abs(Math.sin(angle))>.78;
   ctx.clearRect(0,0,w,h);ctx.fillStyle="#090e18";ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.05*scale,1.05*scale);
   if(/airpods|wh1000|headphone/.test(name)){
@@ -695,24 +707,39 @@ function mountFallback(canvas,id,key){
   ctx.restore();ctx.fillStyle="#cbd5e1";ctx.font="20px Arial";ctx.textAlign="center";ctx.fillText("Режим совместимости · "+(side?"боковая грань":back?"задняя сторона":"передняя сторона"),w/2,h-30)
  };
  draw();
- const api={id:key||id,reset(){angle=0;wear=false;draw()},view(v){angle=v==="front"?0:v==="back"?Math.PI:Math.PI/2;draw()},toggleWear(){wear=!wear;draw();return wear}};
- viewers.add(api);bindPointerGestures(canvas,(dx)=>{angle+=dx*.018;draw()},delta=>{scale=Math.max(.72,Math.min(1.55,scale+delta*.002));draw()});return api
+ const resize=()=>{if(disposed)return;if(!canvas.isConnected){api?.dispose();return}const width=Math.max(280,canvas.clientWidth||320)*2;if(canvas.width!==width||canvas.height!==560){canvas.width=width;canvas.height=560;draw()}};
+ api={id:key||id,reset(){angle=0;wear=false;draw()},view(v){angle=v==="front"?0:v==="back"?Math.PI:Math.PI/2;draw()},toggleWear(){wear=!wear;draw();return wear},dispose(){if(disposed)return;disposed=true;if(resizeObserver)resizeObserver.disconnect();if(mutationObserver)mutationObserver.disconnect();viewers.delete(api);if(gestureCleanup)gestureCleanup()}};
+ viewers.add(api);gestureCleanup=bindPointerGestures(canvas,(dx)=>{angle+=dx*.018;draw()},delta=>{scale=Math.max(.72,Math.min(1.55,scale+delta*.002));draw()});
+ if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas)}
+ if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(resize);mutationObserver.observe(canvas.parentNode||document.documentElement,{childList:true})}
+ return api
 }
-function mount(canvas,id,initialWear,key,defectList){if(!canvas||canvas.dataset.viewerReady)return;canvas.dataset.viewerReady="1";canvas.style.display="block";canvas.style.width="100%";canvas.style.maxWidth="100%";canvas.style.height="280px";canvas.style.touchAction="none";canvas.style.borderRadius="12px";canvas.style.background="#090e18";if(activeWebglContexts>=MAX_WEBGL_CONTEXTS){mountFallback(canvas,id,key);return}let gl;try{gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){}if(!gl){mountFallback(canvas,id,key);return}activeWebglContexts++;
-const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
-try{const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,VS));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.useProgram(p);const buf=gl.createBuffer(),pos=gl.getAttribLocation(p,"aPos"),color=gl.getAttribLocation(p,"aColor"),normal=gl.getAttribLocation(p,"aNormal"),uni=gl.getUniformLocation(p,"uMVP");gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);gl.enableVertexAttribArray(normal);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,36,24);
-let rx=-.16,ry=.48,zoom=2.85,wear=!!initialWear,defects=String(defectList||"").split(",").filter(Boolean),drag=false,lx=0,ly=0,data,frame=0,visible=typeof IntersectionObserver==="undefined",pageVisible=!document.hidden,observer=null,mutationObserver=null,resizeObserver=null,api=null,cleaned=false;
+function mount(canvas,id,initialWear,key,defectList){if(!canvas||canvas.dataset.viewerReady)return;canvas.dataset.viewerReady="1";canvas.style.display="block";canvas.style.width="100%";canvas.style.maxWidth="100%";canvas.style.height="280px";canvas.style.touchAction="none";canvas.style.borderRadius="12px";canvas.style.background="#090e18";if(activeWebglContexts>=MAX_WEBGL_CONTEXTS){mountFallback(canvas,id,key,initialWear);return}let gl;try{gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){}if(!gl){mountFallback(canvas,id,key,initialWear);return}activeWebglContexts++;
+const shader=(type,src)=>{const s=gl.createShader(type);if(!s)throw new Error("Не удалось создать шейдер");gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const info=gl.getShaderInfoLog(s);gl.deleteShader(s);throw new Error(info||"Ошибка компиляции шейдера")}return s};
+let p=null,buf=null,vertexShader=null,fragmentShader=null;
+try{p=gl.createProgram();if(!p)throw new Error("Не удалось создать WebGL-программу");vertexShader=shader(gl.VERTEX_SHADER,VS);fragmentShader=shader(gl.FRAGMENT_SHADER,FS);gl.attachShader(p,vertexShader);gl.attachShader(p,fragmentShader);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.deleteShader(vertexShader);gl.deleteShader(fragmentShader);vertexShader=null;fragmentShader=null;gl.useProgram(p);buf=gl.createBuffer();if(!buf)throw new Error("Не удалось создать WebGL-буфер");const pos=gl.getAttribLocation(p,"aPos"),color=gl.getAttribLocation(p,"aColor"),normal=gl.getAttribLocation(p,"aNormal"),uni=gl.getUniformLocation(p,"uMVP");gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);gl.enableVertexAttribArray(normal);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(color,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(normal,3,gl.FLOAT,false,36,24);
+let rx=-.16,ry=.48,zoom=2.85,wear=!!initialWear,defects=String(defectList||"").split(",").filter(Boolean),drag=false,lx=0,ly=0,data,frame=0,visible=typeof IntersectionObserver==="undefined",pageVisible=!document.hidden,observer=null,mutationObserver=null,resizeObserver=null,gestureCleanup=null,api=null,cleaned=false;
 function upload(){data=litGeometry(build(id,wear,defects));gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}
-function cleanup(){if(cleaned)return;cleaned=true;if(frame){cancelAnimationFrame(frame);frame=0}if(observer)observer.disconnect();if(mutationObserver)mutationObserver.disconnect();if(resizeObserver)resizeObserver.disconnect();else window.removeEventListener("resize",schedule);document.removeEventListener("visibilitychange",onVisibility);viewers.delete(api);activeWebglContexts=Math.max(0,activeWebglContexts-1);gl.deleteBuffer(buf);gl.deleteProgram(p)}
+function cleanup(){if(cleaned)return;cleaned=true;if(frame){cancelAnimationFrame(frame);frame=0}if(observer)observer.disconnect();if(mutationObserver)mutationObserver.disconnect();if(resizeObserver)resizeObserver.disconnect();else window.removeEventListener("resize",schedule);if(gestureCleanup)gestureCleanup();document.removeEventListener("visibilitychange",onVisibility);viewers.delete(api);activeWebglContexts=Math.max(0,activeWebglContexts-1);if(buf)gl.deleteBuffer(buf);if(p)gl.deleteProgram(p)}
+function handleContextLost(event){
+ if(event&&typeof event.preventDefault==="function")event.preventDefault();
+ if(cleaned)return;
+ const fallback=document.createElement("canvas");
+ fallback.className=canvas.className;fallback.style.cssText=canvas.style.cssText;
+ fallback.style.width="100%";fallback.style.height="280px";fallback.style.display="block";
+ if(canvas.parentNode)canvas.parentNode.replaceChild(fallback,canvas);
+ cleanup();mountFallback(fallback,id,key,wear);
+}
+canvas.addEventListener("webglcontextlost",handleContextLost,{once:true});
 function schedule(){if(!cleaned&&!frame&&visible&&pageVisible)frame=requestAnimationFrame(draw)}
 function onVisibility(){pageVisible=!document.hidden;if(pageVisible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}
 function draw(){frame=0;if(!canvas.isConnected){cleanup();return}if(!visible||!pageVisible)return;const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),d=Math.min(window.devicePixelRatio||1,2);if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=Math.floor(w*d);canvas.height=Math.floor(h*d)}gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(.035,.055,.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const m=mul(proj(.72,w/h,.1,20),mul(trans(-zoom),rot(rx,ry)));gl.uniformMatrix4fv(uni,false,m);gl.drawArrays(gl.TRIANGLES,0,data.length/9)}
 if(typeof IntersectionObserver!=="undefined"){observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.target===canvas){visible=e.isIntersecting;if(visible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}});observer.observe(canvas)}
 document.addEventListener("visibilitychange",onVisibility);
 if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(()=>schedule());resizeObserver.observe(canvas)}else window.addEventListener("resize",schedule);
-upload();bindPointerGestures(canvas,(dx,dy)=>{ry+=dx*.009;rx=Math.max(-1.42,Math.min(1.42,rx+dy*.009));schedule()},delta=>{zoom=Math.max(2.05,Math.min(4.8,zoom+delta*.004));schedule()});
+upload();gestureCleanup=bindPointerGestures(canvas,(dx,dy)=>{ry+=dx*.009;rx=Math.max(-1.42,Math.min(1.42,rx+dy*.009));schedule()},delta=>{zoom=Math.max(2.05,Math.min(4.8,zoom+delta*.004));schedule()});
 api={id:key||id,reset(){rx=-.16;ry=.48;zoom=2.85;wear=false;upload();schedule()},view(v){if(v==="front"){rx=0;ry=0}else if(v==="back"){rx=0;ry=Math.PI}else if(v==="side"){rx=0;ry=Math.PI/2}schedule()},toggleWear(){wear=!wear;upload();schedule();return wear}};viewers.add(api);if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(()=>{if(!canvas.isConnected)cleanup()});mutationObserver.observe(document.documentElement,{childList:true,subtree:true})}schedule();return api
-}catch(err){activeWebglContexts=Math.max(0,activeWebglContexts-1);canvas.dataset.viewerReady="";canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Не удалось запустить 3D-осмотр: '+String(err.message||err)+'</p>')}}
+}catch(err){if(buf)try{gl.deleteBuffer(buf)}catch(e){}if(p)try{gl.deleteProgram(p)}catch(e){}if(vertexShader)try{gl.deleteShader(vertexShader)}catch(e){}if(fragmentShader)try{gl.deleteShader(fragmentShader)}catch(e){}activeWebglContexts=Math.max(0,activeWebglContexts-1);canvas.dataset.viewerReady="";canvas.insertAdjacentHTML("afterend",'<p class="biz-muted">Не удалось запустить 3D-осмотр: '+String(err.message||err)+'</p>')}}
 function each(id,fn){for(const v of viewers)if(v.id===id)fn(v)}
 function reset(id){each(id,v=>v.reset())}
 function setView(id,view){each(id,v=>v.view(view))}

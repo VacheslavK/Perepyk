@@ -1,5 +1,5 @@
 name: Build Perepyk Release APK
-run-name: Build Perepyk Release APK 5.8
+run-name: Build Perepyk Release APK 5.8.1
 
 on:
   push:
@@ -51,12 +51,16 @@ jobs:
         run: node scripts/test-phone-3d.js
       - name: Test real estate catalog and rental schedule
         run: node scripts/test-real-estate.js
+      - name: Test loan accounting and arrears
+        run: node scripts/test-loan-accounting.js
       - name: Validate cloud authentication JavaScript
         run: node --check app/src/main/assets/business-cloud.js
       - name: Test business simulation systems
         run: node scripts/test-business-systems.js
       - name: Test Android auth and cloud-save wiring
         run: node scripts/test-android-auth-wiring.js
+      - name: Test cloud sync safety
+        run: node scripts/test-cloud-sync.js
       - name: Build signed release APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/perepyk-signing/release.p12
@@ -70,7 +74,7 @@ jobs:
       - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Perepyk-5.8-release-apk
+          name: Perepyk-5.8.1-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

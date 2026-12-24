@@ -60,10 +60,10 @@ check("legacy export includes a versioned save package",
   /format:"perepyk-save",formatVersion:1/.test(index) &&
   /AndroidBridge\.exportSave\(payload\)/.test(index));
 check("legacy import validates save structure before writing",
-  /Array\.isArray\(saved\.shop\)/.test(index) &&
-  /Array\.isArray\(saved\.stock\)/.test(index) &&
-  index.indexOf("Storage.set(\"perekup_save\",saveRaw)") >
-    index.indexOf('throw new Error("Файл сохранения повреждён или несовместим")'));
+  /function validClassicSave\(x\)/.test(index) &&
+  /!validClassicSave\(saved\)/.test(index) &&
+  index.indexOf("!validClassicSave(saved)") <
+    index.indexOf("Storage.set(\"perekup_save\",saveRaw)"));
 check("legacy import creates a backup before replacing progress",
   index.indexOf('Storage.set("perekup_import_backup"') <
     index.indexOf('Storage.set("perekup_save",saveRaw)'));
@@ -116,3 +116,14 @@ check("setup documents the native PKCE confirmation deep link template",
   /\{\{ \.RedirectTo \}\}\?token_hash=\{\{ \.TokenHash \}\}&amp;type=email/.test(read("docs/BUSINESS_MODE_SETUP.md")));
 console.log("Android auth and cloud-save wiring checks: " + checks.length + " passed.");
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
+
+check("Android lifecycle checkpoints rental timers before pausing WebView",
+  activity.includes("window.PerepykLifecycle.onBackground") &&
+  activity.includes("protected void onPause()") &&
+  activity.includes("webView.pauseTimers()"));
+check("Android resumes WebView timers and settles offline rent before online play",
+  activity.includes("protected void onResume()") &&
+  activity.includes("webView.resumeTimers()") &&
+  activity.includes("window.PerepykLifecycle.onForeground"));
+check("rapid pause/resume cannot pause a foreground WebView from a stale callback",
+  activity.includes("lifecycleGeneration") && activity.includes("!activityResumed"));

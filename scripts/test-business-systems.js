@@ -422,7 +422,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
     viewer.includes('canvas.style.touchAction="none"') && viewer.includes("function bindPointerGestures") && viewer.includes('canvas.addEventListener("pointerdown"') && viewer.includes('canvas.addEventListener("pointermove"') && viewer.includes('"pointerup","pointercancel","lostpointercapture"'));
   pass("WebGL compatibility inspection fallback", viewer.includes("function mountFallback") &&
-    viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
+    viewer.includes('if(!gl){mountFallback(canvas,id,key,initialWear);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
     viewer.includes("attribute vec3 aNormal") && viewer.includes("function roundedBox") &&
     viewer.includes("roundedBox(v,0,0,0,w,h,t,corner,body)"));
@@ -457,8 +457,8 @@ pass("Samsung Galaxy S23 Ultra is listed as a real model, not a replica", appInd
   pass("NPC purchase inspection mounts a 3D model", app.includes('id="npc-inspect-3d"') &&
     app.includes('window.Perepyk3D.mount(viewer,p.name,p.condIdx>=2,"npc-inspect-"+p.id)'));
   pass("business opening costs one million only after explicit button press and requires a ledger receipt", biz.includes("const BUSINESS_OPENING_COST=1000000") && biz.includes("x.businessOpeningPaid=!!(x.businessOpeningPaid&&openingReceipt)") &&
-    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
-    biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
+    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('personalFunds<BUSINESS_OPENING_COST') && biz.includes('localStorage.setItem(probeKey,"ok")') &&
+    biz.includes("wallet?.charge?.(BUSINESS_OPENING_COST)") &&
     biz.includes("Оплатить 1 000 000 ₽ и открыть бизнес") &&
     biz.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') &&
     !biz.includes("state.accounts.RUB=(Number(state.accounts.RUB)||0)+BUSINESS_OPENING_COST"));
@@ -563,7 +563,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   pass("business opening button explicitly charges the opening fee",
     business.includes('id="biz-start"') &&
     business.includes('Оплатить 1 000 000 ₽ и открыть бизнес') &&
-    business.includes('PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)'));
+    business.includes('wallet?.charge?.(BUSINESS_OPENING_COST)'));
   pass("unpaid business state cannot enter production or other company screens",
     business.includes('if(state&&!state.businessOpeningPaid&&!publicScreen){screen="setup";render();return}') &&
     business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
@@ -572,4 +572,141 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     business.includes('const allowed=["bank","overview","markets","competitors","events","company","properties","workshop","production"]') &&
     business.includes('screen=requested;render()') &&
     business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
+}
+
+
+// 5.8.1: domestic automatic procurement must use RUB, stock reservations and staff gating.
+{
+  const catalogFunction = extractFunction("autoProcurementCatalog");
+  const procurementFunction = extractFunction("processAutoReplenishment");
+  const state = {
+    autoProcurement:{enabled:true,productId:"iphone17_256",minimum:0,target:2,maxSpend:5000,lastRunAt:0},
+    marketPriceFactors:{},companyAccounts:{RUB:5000},inventory:[],orders:[],ledger:[],
+    employees:[{id:1,status:"active",assignment:"procurement"}]
+  };
+  const marketCatalog = {us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]};
+  const status = {textContent:""};
+  let selectedMarket="";
+  const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
+    "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
+    catalogFunction+"\n"+procurementFunction+"\nprocessAutoReplenishment(now);");
+  let id=0;
+  context(false,state,marketCatalog,country=>{selectedMarket=country;return [{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",currency:"RUB",price:1000}]},
+    ()=>({count:1,effect:.5}),()=>.5,key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now);
+  assert.equal(state.orders.length,1);
+  assert.equal(state.orders[0].currency,"RUB");
+  assert.equal(state.orders[0].quantity,1,"Warehouse capacity must cap order quantity");
+  assert.equal(state.companyAccounts.RUB,4100);
+  assert.equal(selectedMarket,"ru","Domestic procurement must query the Russian market");
+  assert.equal(state.ledger[0].currency,"RUB");
+  context(false,state,marketCatalog,()=>[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000,currency:"RUB"}],()=>({count:1,effect:.5}),()=>.5,
+    key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now+86400000);
+  assert.equal(state.orders.length,1,"Pending delivery must prevent duplicate reorder");
+  console.log("PASS domestic RUB auto-procurement, capacity and pending-order deduplication");
+}
+{
+  const catalogFunction = extractFunction("autoProcurementCatalog");
+  const procurementFunction = extractFunction("processAutoReplenishment");
+  const state = {
+    autoProcurement:{enabled:true,productId:"iphone17_256",minimum:0,target:2,maxSpend:5000,lastRunAt:0},
+    marketPriceFactors:{},companyAccounts:{RUB:5000},inventory:[],orders:[],ledger:[],employees:[]
+  };
+  const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
+    "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
+    catalogFunction+"\n"+procurementFunction+"\nprocessAutoReplenishment(now);");
+  context(false,state,{us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]},
+    ()=>[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",currency:"RUB",price:1000}],
+    ()=>({count:0,effect:0}),()=>0,key=>key==="biz-auto-procurement-status"?null:null,()=>10,()=>1,()=>true,now);
+  assert.equal(state.orders.length,0,"No order may be created without procurement staff");
+  console.log("PASS procurement employee requirement");
+}
+
+// Strict business-save validation rejects wrong object types, non-finite numbers and duplicate IDs.
+{
+  const businessSource=fs.readFileSync(path.join(process.cwd(),"app/src/main/assets/business-mode.js"),"utf8");
+  const validatorStart=businessSource.indexOf("function record(");
+  const validatorEnd=businessSource.indexOf("\nfunction load(",validatorStart);
+  assert.ok(validatorStart>=0&&validatorEnd>validatorStart,"Business validator block not found");
+  const validatorCode=businessSource.slice(validatorStart,validatorEnd);
+  const validate=new Function(validatorCode+"\nreturn validBusinessState;");
+  const valid=validate();
+  const base={schema:1,accounts:{RUB:0},company:{name:"Test"},autoProcurement:{enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0}};
+  assert.equal(valid(base),true);
+  assert.equal(valid({...base,autoProcurement:true}),false);
+  assert.equal(valid({...base,accounts:{RUB:Infinity}}),false);
+  assert.equal(valid({...base,orders:[{id:1},{id:1}]}),false);
+  console.log("PASS malformed business-save and procurement validation");
+}
+
+
+// Business opening must commit only after a verified save and must never charge twice.
+function runOpeningCase({failProbe=false,saveOk=true}={}) {
+  const opening=extractFunction("bindSetup");
+  let walletBalance=1500000,clickHandler=null;
+  const toasts=[],metrics={render:0,clock:0},store=new Map();
+  const start={disabled:false,addEventListener:(name,fn)=>{if(name==="click")clickHandler=fn}};
+  const wallet={getBalance:()=>walletBalance,charge:n=>{if(walletBalance<n)return false;walletBalance=Math.round((walletBalance-n)*100)/100;return true;},credit:n=>{walletBalance=Math.round((walletBalance+n)*100)/100;return true;}};
+  const localStorage={
+    setItem:(key,value)=>{if(failProbe&&key==="KEY_write_probe")throw new Error("quota");store.set(key,String(value))},
+    getItem:key=>store.has(key)?store.get(key):null,
+    removeItem:key=>store.delete(key)
+  };
+  const runnerSource=[
+    "let openingInProgress=false;",
+    opening,
+    "bindSetup();",
+    "return {click:getClick(),get state(){return state},get screen(){return screen},get balance(){return window.PerepykPlayerWallet.getBalance()},toasts,metrics};"
+  ].join("\n");
+  const make=new Function("state","screen","$","document","window","localStorage","KEY","BUSINESS_OPENING_COST",
+    "money","toast","render","blank","syncPersonalWalletBalance","save","roundLoanMoney","bindUnifiedAccounts","startClock","showTutorial","restoreImportBackup","exportInvalidSaveBackup","toasts","metrics","getClick",runnerSource);
+  return make(null,"setup",id=>id==="biz-start"?start:null,{querySelector:()=>null},{PerepykPlayerWallet:wallet},localStorage,"KEY",1000000,
+    n=>String(n),m=>toasts.push(m),()=>{metrics.render++},()=>({schema:1,accounts:{RUB:0},company:{},ledger:[],loans:[],properties:[]}),
+    ()=>{},()=>saveOk,n=>Math.round((Number(n)+Number.EPSILON)*100)/100,()=>{},()=>{metrics.clock++},()=>{},()=>{},()=>{},toasts,metrics,()=>clickHandler);
+}
+{
+  const failed=runOpeningCase({failProbe:true});
+  failed.click();
+  assert.equal(failed.balance,1500000,"Storage preflight failure must not charge the wallet");
+  assert.equal(failed.state,null);
+  assert.equal(failed.screen,"setup");
+  console.log("PASS business opening preflight fails closed without charging");
+}
+{
+  const failed=runOpeningCase({saveOk:false});
+  failed.click();
+  assert.equal(failed.balance,1500000,"Failed save must refund the opening fee");
+  assert.equal(failed.state,null);
+  assert.equal(failed.screen,"setup");
+  assert.ok(failed.toasts.some(x=>x.includes("Списание возвращено")));
+  console.log("PASS business opening rolls back on unconfirmed save");
+}
+{
+  const success=runOpeningCase({saveOk:true});
+  success.click();
+  assert.equal(success.balance,500000);
+  assert.equal(success.state.businessOpeningPaid,true);
+  assert.equal(success.screen,"overview");
+  success.click();
+  assert.equal(success.balance,500000,"Second click must not charge the fee again");
+  console.log("PASS business opening commits once and rejects repeat charges");
+}
+
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const miniGames = ["startFlappyGame","startRacingGame","startDiagnosticGame","beginDiagnosticShift","updateDiagnosticStats","renderDiagnosticCase","answerDiagnostic","finishDiagnosticShift","startDealerGame","beginDealerShift","renderDealerLot","chooseDealerLot"];
+  pass("obsolete duplicate mini-game implementations removed", miniGames.every(name => app.split("function "+name+"(").length === 2));
+}
+
+
+// 5.8.1: mini-game handlers are unique and payouts are single-shot/durable.
+{
+  const html=fs.readFileSync(path.join(process.cwd(),"app/src/main/assets/index.html"),"utf8");
+  const names=["startFlappyGame","startRacingGame","startDiagnosticGame","beginDiagnosticShift","updateDiagnosticStats","renderDiagnosticCase","answerDiagnostic","finishDiagnosticShift","startDealerGame","beginDealerShift","renderDealerLot","chooseDealerLot"];
+  for(const name of names)assert.equal(html.split("function "+name+"(").length-1,1,"Mini-game handler "+name+" must have one implementation");
+  assert.ok(html.includes("function endFlappyGame(){if(!gamesState.flappy.running)return;"));
+  assert.ok(html.includes("function endRacingGame(){if(!gamesState.racing.running)return;"));
+  assert.ok(html.includes("if(!diagState||diagState.paid)return"));
+  assert.ok(html.includes("if(!dealerState||dealerState.paid)return"));
+  assert.ok(html.includes('if(!saveGame()){money=oldMoney;reward=0;toast("Награда не зачислена'));
+  console.log("PASS unique mini-game handlers and idempotent durable payouts");
 }

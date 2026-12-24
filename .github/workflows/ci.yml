@@ -1,0 +1,34 @@
+name: Perepyk CI
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check app/src/main/assets/business-mode.js
+          node --check app/src/main/assets/business-cloud.js
+          node --check app/src/main/assets/business-3d.js
+      - name: Test phone profiles
+        run: node scripts/test-phone-3d.js
+      - name: Test real estate and rental lifecycle
+        run: node scripts/test-real-estate.js
+      - name: Test loan accounting
+        run: node scripts/test-loan-accounting.js
+      - name: Test business systems
+        run: node scripts/test-business-systems.js
+      - name: Test Android auth wiring
+        run: node scripts/test-android-auth-wiring.js
+      - name: Test cloud sync safety
+        run: node scripts/test-cloud-sync.js
