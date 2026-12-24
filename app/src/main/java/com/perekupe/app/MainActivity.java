@@ -27,6 +27,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private String pendingExport;
     private String pendingAuthUrl;
+    private boolean activityResumed = false;
+    private int lifecycleGeneration = 0;
 
     private class AndroidBridge {
         @JavascriptInterface
@@ -248,11 +250,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        activityResumed = false;
+        final int generation = ++lifecycleGeneration;
         if (webView != null) {
             webView.evaluateJavascript(
                 "if(window.PerepykLifecycle&&typeof window.PerepykLifecycle.onBackground==='function'){window.PerepykLifecycle.onBackground();}",
                 value -> {
-                    if (webView != null) {
+                    if (webView != null && !activityResumed && generation == lifecycleGeneration) {
                         webView.onPause();
                         webView.pauseTimers();
                     }
@@ -265,6 +269,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        activityResumed = true;
+        lifecycleGeneration++;
         if (webView != null) {
             webView.onResume();
             webView.resumeTimers();
