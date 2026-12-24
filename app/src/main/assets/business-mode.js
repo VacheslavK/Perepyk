@@ -163,9 +163,10 @@ function validBalance(value){return typeof value==="number"&&Number.isFinite(val
 function finiteTree(value,depth){
  if(depth>12)return false;
  if(typeof value==="number")return Number.isFinite(value);
+ if(typeof value==="string")return value.length<=200000&&!/<\s*\/?\s*[a-z!][^>]*>/i.test(value)&&!/(?:javascript\s*:|data\s*:\s*text\/html)/i.test(value);
  if(Array.isArray(value))return value.length<=100000&&value.every(v=>finiteTree(v,depth+1));
- if(record(value))return Object.keys(value).length<=5000&&Object.keys(value).every(k=>finiteTree(value[k],depth+1));
- return value===null||["string","boolean","undefined"].includes(typeof value);
+ if(record(value)){const keys=Object.keys(value);return keys.length<=5000&&!keys.some(k=>["__proto__","prototype","constructor"].includes(k))&&keys.every(k=>finiteTree(value[k],depth+1))}
+ return value===null||["boolean","undefined"].includes(typeof value);
 }
 function uniqueRecordIds(items){
  const ids=new Set();
