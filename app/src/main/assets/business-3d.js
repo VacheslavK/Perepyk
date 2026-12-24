@@ -711,7 +711,7 @@ function mountFallback(canvas,id,key,initialWear){
  api={id:key||id,reset(){angle=0;wear=false;draw()},view(v){angle=v==="front"?0:v==="back"?Math.PI:Math.PI/2;draw()},toggleWear(){wear=!wear;draw();return wear},dispose(){if(disposed)return;disposed=true;if(resizeObserver)resizeObserver.disconnect();if(mutationObserver)mutationObserver.disconnect();viewers.delete(api);if(gestureCleanup)gestureCleanup()}};
  viewers.add(api);gestureCleanup=bindPointerGestures(canvas,(dx)=>{angle+=dx*.018;draw()},delta=>{scale=Math.max(.72,Math.min(1.55,scale+delta*.002));draw()});
  if(typeof ResizeObserver!=="undefined"){resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas)}
- if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(resize);mutationObserver.observe(document.documentElement,{childList:true,subtree:true})}
+ if(typeof MutationObserver!=="undefined"&&document.documentElement){mutationObserver=new MutationObserver(resize);mutationObserver.observe(canvas.parentNode||document.documentElement,{childList:true})}
  return api
 }
 function mount(canvas,id,initialWear,key,defectList){if(!canvas||canvas.dataset.viewerReady)return;canvas.dataset.viewerReady="1";canvas.style.display="block";canvas.style.width="100%";canvas.style.maxWidth="100%";canvas.style.height="280px";canvas.style.touchAction="none";canvas.style.borderRadius="12px";canvas.style.background="#090e18";if(activeWebglContexts>=MAX_WEBGL_CONTEXTS){mountFallback(canvas,id,key,initialWear);return}let gl;try{gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"})}catch(e){}if(!gl){mountFallback(canvas,id,key,initialWear);return}activeWebglContexts++;
