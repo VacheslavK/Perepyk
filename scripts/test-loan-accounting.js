@@ -42,7 +42,7 @@ function runScenario(balance) {
       credit:(amount)=>{walletBalance=Math.round((walletBalance+amount)*100)/100;return true;}
     }},
     employeeDepartmentFactor:()=>0,
-    syncPersonalWalletBalance(){this.state.accounts.RUB=walletBalance;},
+    syncPersonalWalletBalance:()=>{context.state.accounts.RUB=walletBalance;},
     nextRecordId:()=>String(++id),
     save:()=>{saved++;return true;},
     roundLoanMoney:undefined
