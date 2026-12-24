@@ -1586,7 +1586,7 @@ function classicObjectRecord(value){return !!value&&typeof value==="object"&&!Ar
 function classicValidMoney(value){return typeof value==="number"&&Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAFE_INTEGER}
 function classicSafeStrings(value,depth){
  if(depth>12)return false;
- if(typeof value==="string")return value.length<=200000&&!/<\\s*\\/?\\s*[a-z!][^>]*>/i.test(value)&&!/(?:javascript\\s*:|data\\s*:\s*text\\/html)/i.test(value);
+ if(typeof value==="string")return value.length<=200000&&!/<\s*\/?\s*[a-z!][^>]*>/i.test(value)&&!/(?:javascript\s*:|data\s*:\s*text\/html)/i.test(value);
  if(Array.isArray(value))return value.length<=100000&&value.every(v=>classicSafeStrings(v,depth+1));
  if(classicObjectRecord(value))return Object.keys(value).length<=5000&&Object.keys(value).every(k=>classicSafeStrings(value[k],depth+1));
  return typeof value==="number"?Number.isFinite(value):value===null||["boolean","undefined"].includes(typeof value);
