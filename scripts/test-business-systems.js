@@ -696,3 +696,17 @@ function runOpeningCase({failProbe=false,saveOk=true}={}) {
   const miniGames = ["startFlappyGame","startRacingGame","startDiagnosticGame","beginDiagnosticShift","updateDiagnosticStats","renderDiagnosticCase","answerDiagnostic","finishDiagnosticShift","startDealerGame","beginDealerShift","renderDealerLot","chooseDealerLot"];
   pass("obsolete duplicate mini-game implementations removed", miniGames.every(name => app.split("function "+name+"(").length === 2));
 }
+
+
+// 5.8.1: mini-game handlers are unique and payouts are single-shot/durable.
+{
+  const html=fs.readFileSync(path.join(process.cwd(),"app/src/main/assets/index.html"),"utf8");
+  const names=["startFlappyGame","startRacingGame","startDiagnosticGame","beginDiagnosticShift","updateDiagnosticStats","renderDiagnosticCase","answerDiagnostic","finishDiagnosticShift","startDealerGame","beginDealerShift","renderDealerLot","chooseDealerLot"];
+  for(const name of names)assert.equal(html.split("function "+name+"(").length-1,1,"Mini-game handler "+name+" must have one implementation");
+  assert.ok(html.includes("function endFlappyGame(){if(!gamesState.flappy.running)return;"));
+  assert.ok(html.includes("function endRacingGame(){if(!gamesState.racing.running)return;"));
+  assert.ok(html.includes("if(!diagState||diagState.paid)return"));
+  assert.ok(html.includes("if(!dealerState||dealerState.paid)return"));
+  assert.ok(html.includes('if(!saveGame()){money=oldMoney;reward=0;toast("Награда не зачислена'));
+  console.log("PASS unique mini-game handlers and idempotent durable payouts");
+}
