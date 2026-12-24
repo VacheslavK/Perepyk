@@ -457,7 +457,7 @@ pass("Samsung Galaxy S23 Ultra is listed as a real model, not a replica", appInd
   pass("NPC purchase inspection mounts a 3D model", app.includes('id="npc-inspect-3d"') &&
     app.includes('window.Perepyk3D.mount(viewer,p.name,p.condIdx>=2,"npc-inspect-"+p.id)'));
   pass("business opening costs one million only after explicit button press and requires a ledger receipt", biz.includes("const BUSINESS_OPENING_COST=1000000") && biz.includes("x.businessOpeningPaid=!!(x.businessOpeningPaid&&openingReceipt)") &&
-    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('funds>=BUSINESS_OPENING_COST') &&
+    biz.includes("accounts:{RUB:0,CNY:0") && biz.includes('personalFunds<BUSINESS_OPENING_COST') && biz.includes('localStorage.setItem(probeKey,"ok")') &&
     biz.includes("PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)") &&
     biz.includes("Оплатить 1 000 000 ₽ и открыть бизнес") &&
     biz.includes('type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST') &&
