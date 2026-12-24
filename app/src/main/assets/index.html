@@ -2400,16 +2400,19 @@ function buyProperty(key){
  const item=PROPERTY_CATALOG.find(p=>p.key===key);
  if(!item)return;
  if(money<item.price){toast("Недостаточно личных денег");return}
+ const oldMoney=money,oldProperties=properties.slice(),oldNextId=nextPropertyId,now=Date.now();
  money=Math.round((money-item.price)*100)/100;
- properties.push({id:nextPropertyId++,key:item.key,boughtAt:Date.now(),lastRentAt:Date.now(),onlineRentMs:0,offlineRentMs:0,lastOnlineRentAt:Date.now(),lastOfflineRentAt:0,rent:item.rent,price:item.price});
- saveGame();renderProperties();render();toast("Недвижимость куплена. Выплата: раз в 10 минут в игре, раз в час вне игры.");
+ properties.push({id:nextPropertyId++,key:item.key,boughtAt:now,lastRentAt:now,onlineRentMs:0,offlineRentMs:0,lastOnlineRentAt:now,lastOfflineRentAt:0,rent:item.rent,price:item.price});
+ if(!saveGame()){money=oldMoney;properties=oldProperties;nextPropertyId=oldNextId;renderProperties();toast("Покупка отменена: сохранение не подтверждено.");return}
+ renderProperties();render();toast("Недвижимость куплена. Выплата: раз в 10 минут в игре, раз в час вне игры.");
 }
 function sellProperty(id){
  const p=properties.find(x=>x.id===id);if(!p)return;
- const refund=Math.round(p.price*.8);
+ const oldMoney=money,oldProperties=properties.slice(),refund=Math.round(p.price*.8);
  properties=properties.filter(x=>x.id!==id);
  money=Math.round((money+refund)*100)/100;
- saveGame();renderProperties();render();toast("Объект продан за "+fmt(refund));
+ if(!saveGame()){money=oldMoney;properties=oldProperties;renderProperties();toast("Продажа отменена: сохранение не подтверждено.");return}
+ renderProperties();render();toast("Объект продан за "+fmt(refund));
 }
 function setPropertySort(mode){window.propertySortMode=mode||"price-asc";renderProperties()}
 function renderProperties(){
