@@ -273,6 +273,7 @@ function bindSetup(){
  if(!start)return;
  start.addEventListener("click",()=>{
   if(openingInProgress)return;
+  if(state?.businessOpeningPaid){screen="overview";render();return}
   openingInProgress=true;start.disabled=true;
   const wallet=window.PerepykPlayerWallet,personalFunds=Number(wallet?.getBalance?.());
   const previousState=state?JSON.stringify(state):null;
