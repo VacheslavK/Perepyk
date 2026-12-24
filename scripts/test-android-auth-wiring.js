@@ -116,3 +116,14 @@ check("setup documents the native PKCE confirmation deep link template",
   /\{\{ \.RedirectTo \}\}\?token_hash=\{\{ \.TokenHash \}\}&amp;type=email/.test(read("docs/BUSINESS_MODE_SETUP.md")));
 console.log("Android auth and cloud-save wiring checks: " + checks.length + " passed.");
 checks.forEach((name, i) => console.log((i + 1) + ". " + name));
+
+check("Android lifecycle checkpoints rental timers before pausing WebView",
+  /window\\.PerepykLifecycle\\.onBackground/.test(activity) &&
+  /protected void onPause\\(\\)/.test(activity) &&
+  /webView\\.pauseTimers\\(\\)/.test(activity));
+check("Android resumes WebView timers and settles offline rent before online play",
+  /protected void onResume\\(\\)/.test(activity) &&
+  /webView\\.resumeTimers\\(\\)/.test(activity) &&
+  /window\\.PerepykLifecycle\\.onForeground/.test(activity));
+check("rapid pause/resume cannot pause a foreground WebView from a stale callback",
+  /lifecycleGeneration/.test(activity) && /!activityResumed/.test(activity));
