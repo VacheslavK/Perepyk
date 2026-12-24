@@ -188,6 +188,20 @@ function validBusinessState(x){
  if(x.companyAccounts!=null&&(!record(x.companyAccounts)||currencies.some(currency=>x.companyAccounts[currency]!=null&&!validBalance(x.companyAccounts[currency]))))return false;
  const arrays=["loans","properties","warehouseTransfers","inventory","orders","marketListings","sales","reviews","returns","employees","competitors","marketEvents","technologyResearch","componentBatches","ledger"];
  for(const key of arrays)if(x[key]!=null&&(!Array.isArray(x[key])||!uniqueRecordIds(x[key])))return false;
+ const nonNegativeFields=["quantity","price","unitPrice","unitCost","cost","salary","rent","upkeep","dueAmount","arrears","fee","capacity","maxCapacity","remaining","principal","monthlyPayment","createdAt","updatedAt","startedAt","completeAt","deliverAt","expiresAt","nextCheckAt","nextUpkeepAt","nextWorkdayAt","lastTrainingAt","purchasedAt","constructionStartedAt","constructionCompleteAt","lastActiveAt","lastRunAt","activeMs","offlineMs","onlineMs","estimatedMinutes","days","hours","rating","score","experience","level","quality","battery","maxSpend"];
+ for(const key of arrays){
+  const list=x[key];if(!Array.isArray(list))continue;
+  for(const item of list){
+   if(!record(item))return false;
+   for(const field of nonNegativeFields)if(item[field]!=null&&(!Number.isFinite(item[field])||item[field]<0))return false;
+   if(item.currency!=null&&typeof item.currency!=="string")return false;
+   if(item.status!=null&&typeof item.status!=="string")return false;
+   if(item.productId!=null&&typeof item.productId!=="string")return false;
+   if(item.quantity!=null&&typeof item.quantity!=="number")return false;
+   if(item.price!=null&&typeof item.price!=="number")return false;
+   if(item.salary!=null&&typeof item.salary!=="number")return false;
+  }
+ }
  if(x.autoProcurement!=null){
   const a=x.autoProcurement;
   if(!record(a)||(a.enabled!=null&&typeof a.enabled!=="boolean")||(a.productId!=null&&(typeof a.productId!=="string"||!a.productId||a.productId.length>160))||
@@ -197,7 +211,7 @@ function validBusinessState(x){
     (a.maxSpend!=null&&(!Number.isFinite(a.maxSpend)||a.maxSpend<0||a.maxSpend>100000000))||
     (a.lastRunAt!=null&&(!Number.isFinite(a.lastRunAt)||a.lastRunAt<0)))return false;
  }
- if(x.loans?.some(l=>!validBalance(l.remaining)||!validBalance(l.principal)||!Number.isFinite(l.annualRate)||l.annualRate<0||l.annualRate>5||!validBalance(l.monthlyPayment)||(l.arrears!=null&&!validBalance(l.arrears))||(["arrearsPrincipal","arrearsInterest","arrearsPenalty","scheduledRemaining"].some(k=>l[k]!=null&&!validBalance(l[k])))||(l.nextPaymentAt!=null&&(!Number.isFinite(l.nextPaymentAt)||l.nextPaymentAt<0))))return false;
+ if(x.loans?.some(l=>!validBalance(l.remaining)||!validBalance(l.principal)||l.principal<=0||!Number.isFinite(l.annualRate)||l.annualRate<0||l.annualRate>5||!validBalance(l.monthlyPayment)||l.monthlyPayment<=0||(l.months!=null&&(!Number.isInteger(l.months)||l.months<1||l.months>1200))||(l.missedPayments!=null&&(!Number.isInteger(l.missedPayments)||l.missedPayments<0||l.missedPayments>1200))||(l.installmentsProcessed!=null&&(!Number.isInteger(l.installmentsProcessed)||l.installmentsProcessed<0||l.installmentsProcessed>1200))||(l.arrears!=null&&!validBalance(l.arrears))||(["arrearsPrincipal","arrearsInterest","arrearsPenalty","scheduledRemaining"].some(k=>l[k]!=null&&!validBalance(l[k])))||(l.nextPaymentAt!=null&&(!Number.isFinite(l.nextPaymentAt)||l.nextPaymentAt<0))||(l.createdAt!=null&&(!Number.isFinite(l.createdAt)||l.createdAt<0))))return false;
  if(x.competitors?.some(c=>c.offers!=null&&(!Array.isArray(c.offers)||!uniqueRecordIds(c.offers))))return false;
  if(x.production!=null&&(!record(x.production)||(x.production.project!=null&&!record(x.production.project))||(x.production.batches!=null&&(!Array.isArray(x.production.batches)||!uniqueRecordIds(x.production.batches)))))return false;
  for(const key of ["activeMs","offlineMs","lastActiveAt","createdAt","lastLoanProcessAt"])if(x[key]!=null&&(!Number.isFinite(x[key])||x[key]<0))return false;
