@@ -11,12 +11,45 @@ const LOCAL_BACKUP_KEY="perepyk_business_pre_cloud_backup_v1";
 const REDIRECT="perepyk://auth/callback";
 const $=id=>document.getElementById(id);
 let mode="signin";
-function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){return null}}
-function store(s){if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));else localStorage.removeItem(SESSION_KEY)}
+function session(){try{const s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");return s&&typeof s==="object"&&!Array.isArray(s)&&typeof s.access_token==="string"&&typeof s.refresh_token==="string"&&s.user&&typeof s.user.id==="string"?s:null}catch(e){return null}}
+function store(s){
+ if(s){
+  if(typeof s.access_token!=="string"||typeof s.refresh_token!=="string"||!s.user?.id)throw new Error("Сервер вернул неполную сессию. Войди ещё раз.");
+  const raw=JSON.stringify(s);localStorage.setItem(SESSION_KEY,raw);
+  if(localStorage.getItem(SESSION_KEY)!==raw)throw new Error("Не удалось сохранить сессию на устройстве.");
+ }else{localStorage.removeItem(SESSION_KEY);if(localStorage.getItem(SESSION_KEY)!==null)throw new Error("Не удалось завершить локальную сессию.")}
+}
 function headers(token){const h={"apikey":KEY,"Content-Type":"application/json","X-Client-Info":"perepyk-android/3.5"};if(token)h.Authorization="Bearer "+token;return h}
-async function request(path,options){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);let r;try{r=await fetch(SUPABASE_URL+path,{...options,signal:controller.signal})}catch(e){if(e.name==="AbortError")throw new Error("Сервер не ответил за 20 секунд. Проверь интернет и повтори действие.");throw new Error("Не удалось связаться с сервером: "+(e.message||"ошибка сети"))}finally{clearTimeout(timer)}let data={};try{data=await r.json()}catch(e){}if(!r.ok){const detail=data.msg||data.message||data.error_description||data.error||("HTTP "+r.status);const limited=r.status===429;const err=new Error(limited?"Слишком много попыток. Подожди немного и попробуй снова.":detail);err.status=r.status;throw err}return data}
-async function refresh(){let s=session();if(!s?.refresh_token)return null;if(s.expires_at>Date.now()/1000+90)return s;const d=await request("/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:headers(),body:JSON.stringify({refresh_token:s.refresh_token})});store({...d,expires_at:Date.now()/1000+(d.expires_in||3600)});return session()}
-async function activeSession(){let s=session();if(!s)return null;if(s.expires_at<Date.now()/1000+90)s=await refresh();return s}
+async function request(path,options){
+ const controller=typeof AbortController!=="undefined"?new AbortController():null;
+ let timer=null;
+ const init={...options};if(controller)init.signal=controller.signal;
+ let r;
+ try{
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller?.abort();const e=new Error("request_timeout");e.name="TimeoutError";reject(e)},20000)});
+  r=await Promise.race([fetch(SUPABASE_URL+path,init),timeout]);
+ }catch(e){
+  if(e.name==="AbortError"||e.name==="TimeoutError")throw new Error("Сервер не ответил за 20 секунд. Проверь интернет и повтори действие.");
+  throw new Error("Не удалось связаться с сервером: "+(e.message||"ошибка сети"));
+ }finally{if(timer!==null)clearTimeout(timer)}
+ let data={};try{data=await r.json()}catch(e){}
+ if(!r.ok){const detail=data.msg||data.message||data.error_description||data.error||("HTTP "+r.status);const limited=r.status===429;const err=new Error(limited?"Слишком много попыток. Подожди немного и попробуй снова.":detail);err.status=r.status;throw err}
+ return data;
+}
+async function refresh(){
+ let s=session();if(!s?.refresh_token)return null;
+ if(Number.isFinite(Number(s.expires_at))&&Number(s.expires_at)>Date.now()/1000+90)return s;
+ try{
+  const d=await request("/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:headers(),body:JSON.stringify({refresh_token:s.refresh_token})});
+  if(!d.access_token||!d.refresh_token)throw new Error("Сервер не вернул обновлённые токены.");
+  store({...d,expires_at:Date.now()/1000+(d.expires_in||3600)});return session();
+ }catch(e){if(e.status===400||e.status===401){try{store(null)}catch(clearError){}throw new Error("Сессия истекла. Войди в аккаунт повторно.")}throw e}
+}
+async function activeSession(){
+ let s=session();if(!s)return null;
+ if(!Number.isFinite(Number(s.expires_at))||Number(s.expires_at)<Date.now()/1000+90)s=await refresh();
+ return s;
+}
 function status(){const s=session();return s?.user?.email||null}
 function escapeHTML(x){return String(x).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function modal(html){const m=$("biz-modal"),c=$("biz-modal-content");if(!m||!c){alert("Открой приложение «Бизнес» сначала.");return}c.innerHTML=html;m.classList.add("open")}
@@ -44,9 +77,28 @@ async function handleCallback(raw){let authResponse=false;try{const u=new URL(ra
 async function getRemote(s){const q="?select=payload,revision,updated_at&slot_id=eq.main&user_id=eq."+encodeURIComponent(s.user.id);const a=await request("/rest/v1/business_saves"+q,{method:"GET",headers:headers(s.access_token)});return Array.isArray(a)?a[0]||null:null}
 async function putRemote(s,payload,expectedRevision){if(expectedRevision===null){try{const inserted=await request("/rest/v1/business_saves",{method:"POST",headers:{...headers(s.access_token),"Prefer":"return=representation"},body:JSON.stringify({user_id:s.user.id,slot_id:"main",payload,revision:1})});if(!Array.isArray(inserted)||!inserted.length)throw new Error("Сервер не подтвердил создание облачного сохранения.");return inserted[0]}catch(e){if(e.status===409)throw new Error("Облачное сохранение уже создано на другом устройстве. Обнови список и выбери актуальную копию.");throw e}}const q="?user_id=eq."+encodeURIComponent(s.user.id)+"&slot_id=eq.main&revision=eq."+encodeURIComponent(expectedRevision);const updated=await request("/rest/v1/business_saves"+q,{method:"PATCH",headers:{...headers(s.access_token),"Prefer":"return=representation"},body:JSON.stringify({payload,revision:expectedRevision+1})});if(!Array.isArray(updated)||!updated.length)throw new Error("Облачное сохранение уже изменилось на другом устройстве. Загрузите свежую копию перед отправкой своей.");return updated[0]}
 function validPayload(p){return !!window.PerepykBusiness?.isValidState?.(p)}
-function backupLocalBeforeCloudReplace(){const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Не удалось проверить локальное сохранение. Облачную копию не загружаем.");try{localStorage.setItem(LOCAL_BACKUP_KEY,JSON.stringify({savedAt:Date.now(),payload:local}))}catch(e){throw new Error("Не удалось создать резервную копию локального прогресса. Освободи место в памяти устройства; облачная копия не загружена.")}}
+function backupLocalBeforeCloudReplace(){
+ const local=window.PerepykBusiness?.getState();
+ if(!validPayload(local))throw new Error("Не удалось проверить локальное сохранение. Облачную копию не загружаем.");
+ try{
+  const raw=JSON.stringify({savedAt:Date.now(),payload:local});
+  localStorage.setItem(LOCAL_BACKUP_KEY,raw);
+  if(localStorage.getItem(LOCAL_BACKUP_KEY)!==raw)throw new Error("Проверка резервной копии не пройдена");
+ }catch(e){throw new Error("Не удалось создать и проверить резервную копию локального прогресса. Освободи место в памяти устройства; облачная копия не загружена.")}
+}
 function readLocalBackup(){try{const b=JSON.parse(localStorage.getItem(LOCAL_BACKUP_KEY)||"null");return b&&validPayload(b.payload)?b:null}catch(e){return null}}
-function restoreLocalBackup(){const b=readLocalBackup();if(!b){alert("Проверенная резервная копия не найдена.");return}const current=window.PerepykBusiness?.getState();if(!validPayload(current)){alert("Текущее сохранение не прошло проверку. Восстановление остановлено.");return}const when=b.savedAt?new Date(b.savedAt).toLocaleString("ru-RU"):"дата неизвестна";if(!confirm("Восстановить локальную копию от "+when+"? Текущий прогресс сначала будет сохранён в отдельную резервную копию."))return;try{localStorage.setItem(LOCAL_BACKUP_KEY+"_before_recovery",JSON.stringify({savedAt:Date.now(),payload:current}));window.PerepykBusiness.replaceCloudState(b.payload);close();alert("Резервная копия восстановлена. Текущий прогресс сохранён отдельно.")}catch(e){alert("Не удалось восстановить копию: "+e.message)}}
+function restoreLocalBackup(){
+ const b=readLocalBackup();if(!b){alert("Проверенная резервная копия не найдена.");return}
+ const current=window.PerepykBusiness?.getState();if(!validPayload(current)){alert("Текущее сохранение не прошло проверку. Восстановление остановлено.");return}
+ const when=b.savedAt?new Date(b.savedAt).toLocaleString("ru-RU"):"дата неизвестна";
+ if(!confirm("Восстановить локальную копию от "+when+"? Текущий прогресс сначала будет сохранён в отдельную резервную копию."))return;
+ try{
+  const raw=JSON.stringify({savedAt:Date.now(),payload:current});
+  localStorage.setItem(LOCAL_BACKUP_KEY+"_before_recovery",raw);
+  if(localStorage.getItem(LOCAL_BACKUP_KEY+"_before_recovery")!==raw)throw new Error("Не удалось проверить резервную копию текущего прогресса.");
+  window.PerepykBusiness.replaceCloudState(b.payload);close();alert("Резервная копия восстановлена. Текущий прогресс сохранён отдельно.");
+ }catch(e){alert("Не удалось восстановить копию: "+e.message)}
+}
 async function initialCloudCheck(){const s=await activeSession();if(!s)return;const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Локальное сохранение не прошло проверку. Синхронизация остановлена.");const remote=await getRemote(s);if(!remote){modal('<h2>Сохранить прогресс в облаке?</h2><p class="biz-muted">В аккаунте пока нет сохранения. На этом устройстве найден локальный прогресс. Его можно загрузить в облако или продолжить играть без переноса.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-upload">Загрузить мой прогресс</button><button class="biz-btn secondary" id="biz-cloud-keep-local">Оставить только на устройстве</button></div>');$("biz-cloud-upload").onclick=async()=>{const b=$("biz-cloud-upload");b.disabled=true;try{await putRemote(s,local,null);close();alert("Прогресс сохранён в облаке.")}catch(e){b.disabled=false;alert("Не удалось сохранить прогресс: "+e.message)}};$("biz-cloud-keep-local").onclick=close;return}if(!validPayload(remote.payload))throw new Error("Облачное сохранение повреждено или имеет неизвестную версию.");modal('<h2>Найдено облачное сохранение</h2><p class="biz-muted">На сервере уже есть сохранение от '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери, какой прогресс оставить.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облако на устройство</button><button class="biz-btn secondary" id="biz-cloud-upload">Заменить облако прогрессом этого устройства</button></div><p class="biz-muted" style="margin-top:10px">Перед заменой будет создана отдельная резервная копия локального прогресса на устройстве.</p><button class="biz-btn ghost" id="biz-cloud-cancel">Пока не решать</button>');$("biz-cloud-download").onclick=()=>{backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload);close()};$("biz-cloud-upload").onclick=async()=>{try{await putRemote(s,local,remote.revision||1);close();alert("Облачное сохранение обновлено.")}catch(e){alert(e.message)}};$("biz-cloud-cancel").onclick=close}
 async function sync(manual){try{const s=await activeSession();if(!s)throw new Error("Сначала войди в аккаунт.");const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Нет активного локального сохранения.");const remote=await getRemote(s);if(!remote){await putRemote(s,local,null);if(manual)alert("Прогресс сохранён в облаке.");return}modal('<h2>Синхронизация сохранения</h2><p class="biz-muted">Облачная копия обновлена: '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери действие.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облачную копию</button><button class="biz-btn secondary" id="biz-cloud-upload">Отправить текущую копию</button></div><button class="biz-btn ghost" id="biz-cloud-cancel">Отмена</button>');$("biz-cloud-download").onclick=()=>{if(validPayload(remote.payload)){backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload)}else alert("Формат облачного сохранения не распознан.");close()};$("biz-cloud-upload").onclick=async()=>{try{await putRemote(s,local,remote.revision||1);close();alert("Облачное сохранение обновлено.")}catch(e){alert("Не удалось синхронизировать: "+e.message)}};$("biz-cloud-cancel").onclick=close}catch(e){if(manual)alert("Ошибка облачной синхронизации: "+e.message);else throw e}}
 window.PerepykCloud={open,sync,handleCallback,status};
