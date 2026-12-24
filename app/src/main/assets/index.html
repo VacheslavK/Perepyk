@@ -2489,11 +2489,11 @@ function stopAllGames(){stopFlappyGame(true);stopRacingGame(true);stopSkillGame(
 
 /* FLAPPY PHONE */
 function stopFlappyGame(silent){flappyGen++;gamesState.flappy.running=false;if(gamesState.flappy.raf)cancelAnimationFrame(gamesState.flappy.raf);if(gamesState.flappy.cleanup){try{gamesState.flappy.cleanup()}catch(e){}gamesState.flappy.cleanup=null}if(!silent)document.getElementById("flappy-over").style.display="none"}
-function endFlappyGame(){const sc=gamesState.flappy.state?gamesState.flappy.state.score:0;stopFlappyGame(true);Sound.crash();const reward=Math.min(1800,sc*60);if(reward>0){money+=reward;render();}const best=Math.max(getBest("flappy"),sc);setBest("flappy",best);document.getElementById("flappy-final").textContent=sc+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("flappy-best").textContent=best;document.getElementById("flappy-over").style.display="flex";updateBestCards()}
+function endFlappyGame(){if(!gamesState.flappy.running)return;const sc=gamesState.flappy.state?gamesState.flappy.state.score:0;stopFlappyGame(true);Sound.crash();let reward=Math.min(1800,sc*60);if(reward>0){const oldMoney=money;money=Math.round((money+reward)*100)/100;if(!saveGame()){money=oldMoney;reward=0;toast("Награда не зачислена: сохранение не подтверждено.");}render();}const best=Math.max(getBest("flappy"),sc);setBest("flappy",best);document.getElementById("flappy-final").textContent=sc+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("flappy-best").textContent=best;document.getElementById("flappy-over").style.display="flex";updateBestCards()}
 
 /* PHONE RACE */
 function stopRacingGame(silent){racingGen++;gamesState.racing.running=false;Sound.stopEngine();if(gamesState.racing.raf)cancelAnimationFrame(gamesState.racing.raf);if(gamesState.racing.cleanup){try{gamesState.racing.cleanup()}catch(e){}gamesState.racing.cleanup=null}if(!silent)document.getElementById("racing-over").style.display="none"}
-function endRacingGame(){const sc=gamesState.racing.state?Math.floor(gamesState.racing.state.score):0;stopRacingGame(true);Sound.crash();const reward=Math.min(2400,Math.floor(sc/100)*120);if(reward>0){money+=reward;render();}const best=Math.max(getBest("racing"),sc);setBest("racing",best);document.getElementById("racing-final").textContent=sc+" м"+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("racing-best").textContent=best;document.getElementById("racing-over").style.display="flex";updateBestCards()}
+function endRacingGame(){if(!gamesState.racing.running)return;const sc=gamesState.racing.state?Math.floor(gamesState.racing.state.score):0;stopRacingGame(true);Sound.crash();let reward=Math.min(2400,Math.floor(sc/100)*120);if(reward>0){const oldMoney=money;money=Math.round((money+reward)*100)/100;if(!saveGame()){money=oldMoney;reward=0;toast("Награда не зачислена: сохранение не подтверждено.");}render();}const best=Math.max(getBest("racing"),sc);setBest("racing",best);document.getElementById("racing-final").textContent=sc+" м"+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("racing-best").textContent=best;document.getElementById("racing-over").style.display="flex";updateBestCards()}
 
 /* ===== ДОПОЛНИТЕЛЬНЫЕ ИГРЫ: ДИАГНОСТИКА И ВЫКУП ===== */
 let skillTimer=null, skillMode=null, diagState=null, dealerState=null;
@@ -2540,10 +2540,10 @@ function finishDealerShift(){
  const d=dealerState;
  d.paid=true;
  const earned=d.cash;
- const settled=Math.max(-money,earned);
- money+=settled;
+ let settled=Math.max(-money,earned);
+ money=Math.round((money+settled)*100)/100;
+ if(!saveGame()){money=oldMoney;settled=0;toast("Результат смены не зачислен: сохранение не подтверждено.");}
  render();
- scheduleSave();
  if(settled>0)Sound.sell();
  else if(settled<0)Sound.error();
  document.getElementById("skill-stats").textContent="Смена завершена";
@@ -3366,7 +3366,7 @@ function answerDiagnostic(i){
  const next=document.createElement("button");next.className="skill-primary";next.textContent=d.round>=4?"Завершить смену":"Следующее устройство";next.onclick=()=>{d.round++;if(d.round>=5)finishDiagnosticShift();else renderDiagnosticCase()};area.appendChild(next)
 }
 function finishDiagnosticShift(){
- if(!diagState)return;if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null}const d=diagState;money+=d.score;render();scheduleSave();Sound.money();document.getElementById("skill-stats").textContent="Смена завершена";
+ if(!diagState||diagState.paid)return;if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null}const d=diagState;d.paid=true;const oldMoney=money;money=Math.round((money+d.score)*100)/100;if(!saveGame()){money=oldMoney;d.score=0;toast("Награда не зачислена: сохранение не подтверждено.");}render();Sound.money();document.getElementById("skill-stats").textContent="Смена завершена";
  document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px">🧰 Отчёт мастерской</div><div class="skill-price">+'+fmt(d.score)+'</div><div>Верных диагнозов: <b>'+d.correct+'/5</b></div><div>Лучшая серия: <b>'+d.bestStreak+'</b></div><div class="skill-muted">Награда учитывает точность и количество проведённых тестов.</div><button class="skill-primary" onclick="startDiagnosticGame()">Новая смена</button><button class="skill-primary" style="background:#3a3a3f" onclick="exitSkillGame()">В меню игр</button></div>';diagState=null
 }
 function startDealerGame(){stopSkillGame();skillMode="dealer";skillStartScreen("🤝 Охота за лотами","Осматривай телефоны, находи скрытые дефекты и торгуйся. Продавец может принять цену, попросить больше или потерять терпение. От сделки всегда можно отказаться.","Начать переговоры","beginDealerShift()")}
