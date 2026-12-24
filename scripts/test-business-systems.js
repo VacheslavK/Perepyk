@@ -686,3 +686,9 @@ function runOpeningCase({failProbe=false,saveOk=true}={}) {
   assert.equal(success.balance,500000,"Second click must not charge the fee again");
   console.log("PASS business opening commits once and rejects repeat charges");
 }
+
+{
+  const app = fs.readFileSync(path.join(process.cwd(), "app/src/main/assets/index.html"), "utf8");
+  const miniGames = ["startFlappyGame","startRacingGame","startDiagnosticGame","beginDiagnosticShift","updateDiagnosticStats","renderDiagnosticCase","answerDiagnostic","finishDiagnosticShift","startDealerGame","beginDealerShift","renderDealerLot","chooseDealerLot"];
+  pass("obsolete duplicate mini-game implementations removed", miniGames.every(name => app.split("function "+name+"(").length === 2));
+}
