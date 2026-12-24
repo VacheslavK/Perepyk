@@ -166,3 +166,8 @@ assert.ok(source.includes('gl.deleteShader(vertexShader)') && source.includes('g
 assert.ok(source.includes('function cleanup()') && source.includes('activeWebglContexts=Math.max(0,activeWebglContexts-1)'), "WebGL cleanup must release context accounting");
 assert.ok(!source.includes('ctx.roundRect('), "2D fallback must not depend on Canvas roundRect support");
 pass("WebGL context loss falls back to 2D and releases GPU resources", true);
+
+assert.ok(source.includes("return ()=>{active.clear()"), "Pointer gesture handlers must expose a cleanup callback");
+assert.ok(source.includes("if(gestureCleanup)gestureCleanup()"), "Disposed viewers must remove pointer and wheel listeners");
+assert.ok(source.includes("mountFallback(canvas,id,key,initialWear)"), "2D fallback must preserve initial wear state");
+pass("3D viewers dispose gesture listeners and preserve fallback appearance", true);
