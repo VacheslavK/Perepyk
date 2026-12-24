@@ -656,7 +656,22 @@ function finishTutorial(skipped){state.tutorialDone=!skipped;state.tutorialSkipp
 function readInvalidSaveBackup(){try{const b=JSON.parse(localStorage.getItem(KEY+"_invalid_backup")||"null");return b&&typeof b.raw==="string"&&b.raw.length?b:null}catch(e){return null}}
 function exportInvalidSaveBackup(){const b=readInvalidSaveBackup();if(!b){alert("Повреждённая резервная копия не найдена.");return}if(!window.AndroidBridge||!AndroidBridge.exportSave){alert("Экспорт доступен в Android-приложении.");return}try{AndroidBridge.exportSave(JSON.stringify({format:"perepyk-invalid-save-backup",formatVersion:1,savedAt:b.savedAt||null,raw:b.raw}));alert("Исходная копия сохранена в отдельный файл. Она не изменяет текущее сохранение.")}catch(e){alert("Не удалось экспортировать копию: "+e.message)}}
 function readImportBackup(){try{const raw=localStorage.getItem(KEY+"_before_import");if(!raw)return null;const x=JSON.parse(raw);if(!x||x.schema!==1||!x.accounts||!Number.isFinite(x.accounts.RUB)||!x.company)return null;if(x.inventory!=null&&!Array.isArray(x.inventory))return null;if(x.properties!=null&&!Array.isArray(x.properties))return null;if(x.loans!=null&&!Array.isArray(x.loans))return null;if(x.warehouseTransfers!=null&&!Array.isArray(x.warehouseTransfers))return null;return raw}catch(e){return null}}
-function restoreImportBackup(){const raw=readImportBackup();if(!raw){alert("Проверенная копия перед импортом не найдена.");return}if(!confirm("Восстановить сохранение, которое было на устройстве до последнего импорта? Текущий прогресс сначала будет сохранён отдельно."))return;try{save();const current=localStorage.getItem(KEY);if(current)localStorage.setItem(KEY+"_before_recovery",current);localStorage.setItem(KEY,raw);location.reload()}catch(e){alert("Не удалось восстановить копию: "+e.message)}}
+function restoreImportBackup(){
+ const raw=readImportBackup();if(!raw){alert("Проверенная копия перед импортом не найдена.");return}
+ if(!confirm("Восстановить сохранение, которое было на устройстве до последнего импорта? Текущий прогресс сначала будет сохранён отдельно."))return;
+ let current=null;
+ try{
+  if(state&&!save())throw new Error("Не удалось подтвердить текущее сохранение.");
+  current=localStorage.getItem(KEY);
+  if(current!==null){localStorage.setItem(KEY+"_before_recovery",current);if(localStorage.getItem(KEY+"_before_recovery")!==current)throw new Error("Не удалось проверить резервную копию текущего прогресса.")}
+  localStorage.setItem(KEY,raw);
+  if(localStorage.getItem(KEY)!==raw)throw new Error("Не удалось проверить восстановленное сохранение.");
+  location.reload();
+ }catch(e){
+  try{if(current===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,current)}catch(rollbackError){}
+  alert("Не удалось восстановить копию: "+e.message);
+ }
+}
 function showSettings(){
  const m=$("biz-modal");m.classList.add("open");
  const importBackup=readImportBackup(),invalidBackup=readInvalidSaveBackup();
@@ -664,11 +679,39 @@ function showSettings(){
  if(importBackup&&$("biz-restore-import-backup"))$("biz-restore-import-backup").onclick=restoreImportBackup;
  if(invalidBackup&&$("biz-export-invalid-backup"))$("biz-export-invalid-backup").onclick=exportInvalidSaveBackup;
   $("biz-modal-close").onclick=()=>m.classList.remove("open");
- $("biz-diff-save").onclick=()=>{state.difficulty=document.querySelector('input[name="biz-setting-diff"]:checked')?.value||state.difficulty;const n=$("biz-company-name")?.value.trim();if(n)state.company.name=n;save();m.classList.remove("open");render()}
+ $("biz-diff-save").onclick=()=>{state.difficulty=document.querySelector('input[name="biz-setting-diff"]:checked')?.value||state.difficulty;const n=$("biz-company-name")?.value.trim();if(n)state.company.name=n;if(!save()){toast("Настройки не сохранены. Изменения отменены.");return}m.classList.remove("open");render()}
 }
-function exportBusinessSave(){if(!state){toast("Сначала начни бизнес");return}if(!window.AndroidBridge||!AndroidBridge.exportSave){toast("Экспорт доступен в Android-приложении");return}try{save();AndroidBridge.exportSave(JSON.stringify({format:"perepyk-business-save",formatVersion:1,data:state}));}catch(e){toast("Не удалось подготовить файл сохранения")}}
+function exportBusinessSave(){if(!state){toast("Сначала начни бизнес");return}if(!window.AndroidBridge||!AndroidBridge.exportSave){toast("Экспорт доступен в Android-приложении");return}try{if(!save()){toast("Экспорт отменён: текущее сохранение не подтверждено.");return}AndroidBridge.exportSave(JSON.stringify({format:"perepyk-business-save",formatVersion:1,data:state}));}catch(e){toast("Не удалось подготовить файл сохранения")}}
 function importBusinessSave(){if(!window.AndroidBridge||!AndroidBridge.importSave){toast("Импорт доступен в Android-приложении");return}toast("Выбери файл сохранения Perepyk");AndroidBridge.importSave()}
-function installBusinessImport(){const previous=window.onNativeImportFile;if(typeof previous!=="function"||previous.__businessWrapped)return;const wrapped=function(raw){let pkg;try{if(typeof raw!=="string"||raw.length>15000000)return previous(raw);pkg=JSON.parse(raw)}catch(e){return previous(raw)}if(!pkg||pkg.format!=="perepyk-business-save")return previous(raw);if(Number(pkg.formatVersion)!==1||!validBusinessState(pkg.data)){toast("Бизнес-сохранение повреждено или несовместимо. Текущий прогресс не изменён.");return}const next=JSON.stringify(pkg.data),backupKey=KEY+"_before_import";let previousSave=null;try{previousSave=localStorage.getItem(KEY);if(previousSave!==null)localStorage.setItem(backupKey,previousSave);localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next)throw new Error("Не удалось проверить записанное сохранение");toast("Бизнес-сохранение импортировано. Перезапускаю Perepyk…");setTimeout(()=>location.reload(),700);return}catch(e){try{if(previousSave===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousSave)}catch(rollbackError){}toast("Не удалось импортировать бизнес-сохранение: "+(e.message||"ошибка памяти")+". Текущий прогресс восстановлен.");return}};wrapped.__businessWrapped=true;window.onNativeImportFile=wrapped}
+function installBusinessImport(){
+ const previous=window.onNativeImportFile;
+ if(typeof previous!=="function"||previous.__businessWrapped)return;
+ const wrapped=function(raw){
+  let pkg;
+  try{if(typeof raw!=="string"||raw.length>15000000)return previous(raw);pkg=JSON.parse(raw)}
+  catch(e){return previous(raw)}
+  if(!pkg||pkg.format!=="perepyk-business-save")return previous(raw);
+  if(Number(pkg.formatVersion)!==1||!validBusinessState(pkg.data)){toast("Бизнес-сохранение повреждено или несовместимо. Текущий прогресс не изменён.");return}
+  const next=JSON.stringify(pkg.data),backupKey=KEY+"_before_import";
+  let previousSave=null;
+  try{
+   if(state&&!save())throw new Error("Не удалось подтвердить сохранение текущего прогресса.");
+   previousSave=localStorage.getItem(KEY);
+   if(previousSave!==null){
+    localStorage.setItem(backupKey,previousSave);
+    if(localStorage.getItem(backupKey)!==previousSave)throw new Error("Не удалось проверить резервную копию перед импортом.");
+   }
+   localStorage.setItem(KEY,next);
+   if(localStorage.getItem(KEY)!==next)throw new Error("Не удалось проверить записанное сохранение.");
+   toast("Бизнес-сохранение импортировано. Перезапускаю Perepyk…");
+   setTimeout(()=>location.reload(),700);return;
+  }catch(e){
+   try{if(previousSave===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousSave)}catch(rollbackError){}
+   toast("Не удалось импортировать бизнес-сохранение: "+(e.message||"ошибка памяти")+". Текущий прогресс восстановлен.");
+  }
+ };
+ wrapped.__businessWrapped=true;window.onNativeImportFile=wrapped;
+}
 function pause(){stopClock()}
 function init(){const app=$("app-businessapp");if(!app)return;const oldHome=window.goHome;if(typeof oldHome==="function"&&!oldHome.__bizWrapped){const wrapped=function(){if(state)pause();oldHome()};wrapped.__bizWrapped=true;window.goHome=wrapped}window.addEventListener("pagehide",pause);window.addEventListener("visibilitychange",()=>{if(document.hidden)pause();else if(app.classList.contains("open")&&state)startClock()});}
 function replaceCloudState(next){
