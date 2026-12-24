@@ -99,8 +99,56 @@ function restoreLocalBackup(){
   window.PerepykBusiness.replaceCloudState(b.payload);close();alert("Резервная копия восстановлена. Текущий прогресс сохранён отдельно.");
  }catch(e){alert("Не удалось восстановить копию: "+e.message)}
 }
-async function initialCloudCheck(){const s=await activeSession();if(!s)return;const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Локальное сохранение не прошло проверку. Синхронизация остановлена.");const remote=await getRemote(s);if(!remote){modal('<h2>Сохранить прогресс в облаке?</h2><p class="biz-muted">В аккаунте пока нет сохранения. На этом устройстве найден локальный прогресс. Его можно загрузить в облако или продолжить играть без переноса.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-upload">Загрузить мой прогресс</button><button class="biz-btn secondary" id="biz-cloud-keep-local">Оставить только на устройстве</button></div>');$("biz-cloud-upload").onclick=async()=>{const b=$("biz-cloud-upload");b.disabled=true;try{await putRemote(s,local,null);close();alert("Прогресс сохранён в облаке.")}catch(e){b.disabled=false;alert("Не удалось сохранить прогресс: "+e.message)}};$("biz-cloud-keep-local").onclick=close;return}if(!validPayload(remote.payload))throw new Error("Облачное сохранение повреждено или имеет неизвестную версию.");modal('<h2>Найдено облачное сохранение</h2><p class="biz-muted">На сервере уже есть сохранение от '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери, какой прогресс оставить.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облако на устройство</button><button class="biz-btn secondary" id="biz-cloud-upload">Заменить облако прогрессом этого устройства</button></div><p class="biz-muted" style="margin-top:10px">Перед заменой будет создана отдельная резервная копия локального прогресса на устройстве.</p><button class="biz-btn ghost" id="biz-cloud-cancel">Пока не решать</button>');$("biz-cloud-download").onclick=()=>{backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload);close()};$("biz-cloud-upload").onclick=async()=>{try{await putRemote(s,local,remote.revision||1);close();alert("Облачное сохранение обновлено.")}catch(e){alert(e.message)}};$("biz-cloud-cancel").onclick=close}
-async function sync(manual){try{const s=await activeSession();if(!s)throw new Error("Сначала войди в аккаунт.");const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Нет активного локального сохранения.");const remote=await getRemote(s);if(!remote){await putRemote(s,local,null);if(manual)alert("Прогресс сохранён в облаке.");return}modal('<h2>Синхронизация сохранения</h2><p class="biz-muted">Облачная копия обновлена: '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери действие.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облачную копию</button><button class="biz-btn secondary" id="biz-cloud-upload">Отправить текущую копию</button></div><button class="biz-btn ghost" id="biz-cloud-cancel">Отмена</button>');$("biz-cloud-download").onclick=()=>{if(validPayload(remote.payload)){backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload)}else alert("Формат облачного сохранения не распознан.");close()};$("biz-cloud-upload").onclick=async()=>{try{await putRemote(s,local,remote.revision||1);close();alert("Облачное сохранение обновлено.")}catch(e){alert("Не удалось синхронизировать: "+e.message)}};$("biz-cloud-cancel").onclick=close}catch(e){if(manual)alert("Ошибка облачной синхронизации: "+e.message);else throw e}}
+async function initialCloudCheck(){
+ const s=await activeSession();if(!s)return;
+ const local=window.PerepykBusiness?.getState();
+ if(!validPayload(local))throw new Error("Локальное сохранение не прошло проверку. Синхронизация остановлена.");
+ const remote=await getRemote(s);
+ if(!remote){
+  modal('<h2>Сохранить прогресс в облаке?</h2><p class="biz-muted">В аккаунте пока нет сохранения. На этом устройстве найден локальный прогресс. Его можно загрузить в облако или продолжить играть без переноса.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-upload">Загрузить мой прогресс</button><button class="biz-btn secondary" id="biz-cloud-keep-local">Оставить только на устройстве</button></div>');
+  $("biz-cloud-upload").onclick=async()=>{
+   const b=$("biz-cloud-upload");b.disabled=true;
+   try{const latest=window.PerepykBusiness?.getState();if(!validPayload(latest))throw new Error("Локальное сохранение изменилось и не прошло проверку.");await putRemote(s,latest,null);close();alert("Прогресс сохранён в облаке.")}
+   catch(e){b.disabled=false;alert("Не удалось сохранить прогресс: "+e.message)}
+  };
+  $("biz-cloud-keep-local").onclick=close;return;
+ }
+ if(!validPayload(remote.payload))throw new Error("Облачное сохранение повреждено или имеет неизвестную версию.");
+ modal('<h2>Найдено облачное сохранение</h2><p class="biz-muted">На сервере уже есть сохранение от '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери, какой прогресс оставить.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облако на устройство</button><button class="biz-btn secondary" id="biz-cloud-upload">Заменить облако прогрессом этого устройства</button></div><p class="biz-muted" style="margin-top:10px">Перед заменой будет создана отдельная резервная копия локального прогресса на устройстве.</p><button class="biz-btn ghost" id="biz-cloud-cancel">Пока не решать</button>');
+ $("biz-cloud-download").onclick=()=>{
+  try{backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload);close();alert("Облачный прогресс загружен.")}
+  catch(e){alert("Не удалось загрузить облачное сохранение: "+e.message)}
+ };
+ $("biz-cloud-upload").onclick=async()=>{
+  const b=$("biz-cloud-upload");b.disabled=true;
+  try{const latest=window.PerepykBusiness?.getState();if(!validPayload(latest))throw new Error("Локальное сохранение изменилось и не прошло проверку.");await putRemote(s,latest,remote.revision||1);close();alert("Облачное сохранение обновлено.")}
+  catch(e){b.disabled=false;alert("Не удалось отправить сохранение: "+e.message)}
+ };
+ $("biz-cloud-cancel").onclick=close;
+}
+async function sync(manual){
+ try{
+  const s=await activeSession();if(!s)throw new Error("Сначала войди в аккаунт.");
+  const local=window.PerepykBusiness?.getState();if(!validPayload(local))throw new Error("Нет активного локального сохранения.");
+  const remote=await getRemote(s);
+  if(!remote){
+   const latest=window.PerepykBusiness?.getState();if(!validPayload(latest))throw new Error("Локальное сохранение изменилось и не прошло проверку.");
+   await putRemote(s,latest,null);if(manual)alert("Прогресс сохранён в облаке.");return;
+  }
+  if(!validPayload(remote.payload))throw new Error("Облачное сохранение повреждено или имеет неизвестную версию.");
+  modal('<h2>Синхронизация сохранения</h2><p class="biz-muted">Облачная копия обновлена: '+new Date(remote.updated_at).toLocaleString("ru-RU")+'. Выбери действие.</p><div class="biz-actions"><button class="biz-btn" id="biz-cloud-download">Загрузить облачную копию</button><button class="biz-btn secondary" id="biz-cloud-upload">Отправить текущую копию</button></div><button class="biz-btn ghost" id="biz-cloud-cancel">Отмена</button>');
+  $("biz-cloud-download").onclick=()=>{
+   try{backupLocalBeforeCloudReplace();window.PerepykBusiness.replaceCloudState(remote.payload);close();if(manual)alert("Облачный прогресс загружен.")}
+   catch(e){alert("Не удалось загрузить облачную копию: "+e.message)}
+  };
+  $("biz-cloud-upload").onclick=async()=>{
+   const b=$("biz-cloud-upload");b.disabled=true;
+   try{const latest=window.PerepykBusiness?.getState();if(!validPayload(latest))throw new Error("Локальное сохранение изменилось и не прошло проверку.");await putRemote(s,latest,remote.revision||1);close();if(manual)alert("Облачное сохранение обновлено.")}
+   catch(e){b.disabled=false;alert("Не удалось синхронизировать: "+e.message)}
+  };
+  $("biz-cloud-cancel").onclick=close;
+ }catch(e){if(manual)alert("Ошибка облачной синхронизации: "+e.message);else throw e}
+}
 window.PerepykCloud={open,sync,handleCallback,status};
 window.PerepykAuth={handleCallback};
 })();
