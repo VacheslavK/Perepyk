@@ -1599,7 +1599,7 @@ function validPhoneRecord(p){
   (p.condIdx==null||(Number.isInteger(p.condIdx)&&p.condIdx>=0&&p.condIdx<CONDITIONS.length))&&
   (p.battery==null||(Number.isFinite(p.battery)&&p.battery>=0&&p.battery<=100))&&
   (p.kind==null||["smart","button","fold","fake"].includes(p.kind))&&
-  ["waitEnd","chargingAt","repairEnd","listedAt"].every(k=>p[k]==null||(Number.isFinite(p[k])&&p[k]>=0));
+  ["waitEnd","chargingAt","repairEnd","listedAt","createdAt","updatedAt","batteryHealth","batteryCapacity","storage","ram","screenSize","camera"].every(k=>p[k]==null||(typeof p[k]==="number"&&Number.isFinite(p[k])&&p[k]>=0));
 }
 function validClassicSave(x){
  if(!classicObjectRecord(x)||!classicValidMoney(x.money)||(x.v!=null&&(!Number.isInteger(x.v)||x.v<1||x.v>3))||!Array.isArray(x.shop)||!Array.isArray(x.stock)||!classicSafeStrings(x,0))return false;
@@ -1619,6 +1619,10 @@ function validClassicSave(x){
   }
  }
  if(x.business!=null&&!classicObjectRecord(x.business))return false;
+ if(x.market!=null&&!classicObjectRecord(x.market))return false;
+ if(x.currentTab!=null&&typeof x.currentTab!=="string")return false;
+ if(x.startMoneyMigrated!=null&&typeof x.startMoneyMigrated!=="boolean")return false;
+ if(x.autoUpdateAt!=null&&(!Number.isFinite(x.autoUpdateAt)||x.autoUpdateAt<0))return false;
  if(x.propertyTotalRent!=null&&!classicValidMoney(x.propertyTotalRent))return false;
  if(x.nextPropertyId!=null&&(!Number.isSafeInteger(x.nextPropertyId)||x.nextPropertyId<1))return false;
  if(x.propertyRentScheduleVersion!=null&&(!Number.isInteger(x.propertyRentScheduleVersion)||x.propertyRentScheduleVersion<1||x.propertyRentScheduleVersion>3))return false;
