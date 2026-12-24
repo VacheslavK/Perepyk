@@ -15,7 +15,7 @@ const ALL_COUNTRIES=[
  {id:"ae",flag:"🇦🇪",name:"ОАЭ",currency:"AED"}
 ];
 const INTERNATIONAL_MARKET_ENABLED=false;const countries=INTERNATIONAL_MARKET_ENABLED?ALL_COUNTRIES:[ALL_COUNTRIES[0]];
-let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0,lastSavedBucket=0,lastRenderedScreen=null,purchaseMarketRoot=null;
+let state=null,screen="overview",tick=null,lastTick=0,tutorialStep=0,lastSavedBucket=0,lastRenderedScreen=null,purchaseMarketRoot=null,openingInProgress=false;
 const propertyTypes=[
  {id:"small_store",name:"Небольшой магазин",kind:"Магазин",price:35000,upkeep:1200,description:"Первая торговая точка"},
  {id:"large_store",name:"Большой магазин",kind:"Магазин",price:80000,upkeep:2800,description:"Просторная торговая точка"},
@@ -149,7 +149,38 @@ function blank(){const s={schema:1,createdAt:Date.now(),lastActiveAt:Date.now(),
 function preserveInvalidLocalSave(raw){try{const key=KEY+"_invalid_backup";if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),raw:String(raw||"")}));return true}catch(e){return false}}
 function validBusinessState(x){if(!x||typeof x!=="object"||Array.isArray(x)||x.schema!==1||!x.accounts||typeof x.accounts!=="object"||Array.isArray(x.accounts)||!Number.isFinite(x.accounts.RUB)||!x.company||typeof x.company!=="object"||Array.isArray(x.company))return false;const arrays=["loans","properties","warehouseTransfers","inventory","orders","marketListings","sales","reviews","returns","employees","competitors","marketEvents","technologyResearch","componentBatches"];if(arrays.some(k=>x[k]!=null&&!Array.isArray(x[k])))return false;if(x.companyAccounts!=null&&(typeof x.companyAccounts!=="object"||Array.isArray(x.companyAccounts)))return false;if(Array.isArray(x.inventory)&&x.inventory.some(i=>!i||typeof i!=="object"||Array.isArray(i)))return false;return true}
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);if(!raw)return null;const x=JSON.parse(raw);if(!validBusinessState(x)){preserveInvalidLocalSave(raw);toast("Сохранение не распознано. Исходный файл сохранён отдельно, чтобы его не перезаписать.");return null}x.companyAccounts=x.companyAccounts||{RUB:0,CNY:0,USD:0,JPY:0,KRW:0,EUR:0,GBP:0,INR:0,TRY:0,AED:0};bindUnifiedAccounts(x);x.loans=x.loans||[];x.ledger=Array.isArray(x.ledger)?x.ledger:[];const openingReceipt=x.ledger.find(e=>e&&e.type==="Оплата открытия бизнеса"&&e.currency==="RUB"&&Number(e.amount)===-BUSINESS_OPENING_COST&&Number(e.at)>0&&Number(e.id)===Number(x.businessOpeningReceiptId)&&Number(e.at)===Number(x.businessOpenedAt));x.businessOpeningPaid=!!(x.businessOpeningPaid&&openingReceipt);if(!x.businessOpeningPaid){delete x.businessOpeningReceiptId;delete x.businessOpenedAt;}x.properties=x.properties||[];x.warehouseTransfers=x.warehouseTransfers||[];x.inventory=x.inventory||[];x.inventory.forEach(i=>{if(!i.locationId)i.locationId="central";if(i.locationId!=="central"&&!x.properties.some(p=>String(p.id)===String(i.locationId)&&p.type==="warehouse"))i.locationId="central"});const activeTransferItems=new Set(),validCurrencies=["RUB","CNY","USD","JPY","KRW","EUR","GBP","INR","TRY","AED"];x.warehouseTransfers.forEach(t=>{if(t.status!=="in_transit")return;const key=String(t.itemId);if(activeTransferItems.has(key)){t.status="cancelled";t.cancelReason="Дублирующий заказ перевозки отменён при восстановлении сохранения";const c=validCurrencies.includes(t.currency)?t.currency:"RUB";x.companyAccounts[c]=(x.companyAccounts[c]||0)+Math.max(0,Number(t.fee)||0);return}activeTransferItems.add(key)});x.inventory.forEach(i=>{if(activeTransferItems.has(String(i.id)))i.inTransit=true;else delete i.inTransit});x.orders=x.orders||[];x.marketListings=x.marketListings||[];x.sales=x.sales||[];x.reviews=x.reviews||[];x.returns=x.returns||[];x.employees=x.employees||[];x.competitors=Array.isArray(x.competitors)?x.competitors.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)&&Array.isArray(c.offers)):[];x.competitors.forEach(c=>{c.offers=c.offers.filter(o=>o&&typeof o==="object"&&!Array.isArray(o))});if(!x.competitors.length)x.competitors=seedCompetitors(Date.now());x.marketEvents=Array.isArray(x.marketEvents)?x.marketEvents.filter(e=>e&&typeof e==="object"&&!Array.isArray(e)&&Number.isFinite(Number(e.endsAt))&&Number(e.endsAt)>0):[];x.marketPriceFactors=x.marketPriceFactors&&typeof x.marketPriceFactors==="object"&&!Array.isArray(x.marketPriceFactors)?x.marketPriceFactors:{};x.nextMarketPriceUpdateAt=Number.isFinite(Number(x.nextMarketPriceUpdateAt))&&Number(x.nextMarketPriceUpdateAt)>0?Number(x.nextMarketPriceUpdateAt):Date.now()+86400000;x.nextMarketEventAt=Number.isFinite(Number(x.nextMarketEventAt))&&Number(x.nextMarketEventAt)>0?Number(x.nextMarketEventAt):Date.now()+2*86400000;x.technologies=x.technologies&&typeof x.technologies==="object"&&!Array.isArray(x.technologies)?x.technologies:{};x.technologyResearch=Array.isArray(x.technologyResearch)?x.technologyResearch.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];x.componentBatches=Array.isArray(x.componentBatches)?x.componentBatches.filter(p=>p&&typeof p==="object"&&!Array.isArray(p)):[];x.autoProcurement=x.autoProcurement||{enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0};x.creditScore=Number.isFinite(x.creditScore)?x.creditScore:650;try{localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}return x}catch(e){if(raw!==null){const kept=preserveInvalidLocalSave(raw);toast(kept?"Не удалось прочитать сохранение. Исходный файл сохранён отдельно.":"Ошибка чтения сохранения; резервная копия не создана.");}return null}}
-function save(){if(!state)return;state.lastActiveAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));const el=$("biz-save-state");if(el)el.textContent="Сохранено"}catch(e){const el=$("biz-save-state");if(el)el.textContent="Ошибка сохранения"}}
+function save(){
+ if(!state)return false;
+ const previousRaw=localStorage.getItem(KEY);
+ const previousWallet=(()=>{try{const old=previousRaw?JSON.parse(previousRaw):null;return Number(old?.accounts?.RUB)}catch(e){return NaN}})();
+ try{
+  state.lastActiveAt=Date.now();
+  const serialized=JSON.stringify(state);
+  if(typeof serialized!=="string"||serialized.length<2)throw new Error("Не удалось сериализовать сохранение");
+  if(previousRaw!==null){
+   const backupKey=KEY+"_backup";
+   localStorage.setItem(backupKey,previousRaw);
+   if(localStorage.getItem(backupKey)!==previousRaw)throw new Error("Не удалось проверить резервную копию");
+  }
+  localStorage.setItem(KEY,serialized);
+  if(localStorage.getItem(KEY)!==serialized)throw new Error("Проверка записи сохранения не пройдена");
+  const el=$("biz-save-state");if(el)el.textContent="Сохранено";
+  return true;
+ }catch(e){
+  try{if(previousRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousRaw)}catch(rollbackError){console.error("Business save rollback failed",rollbackError)}
+  if(Number.isFinite(previousWallet)){
+   const current=Number(window.PerepykPlayerWallet?.getBalance?.());
+   if(Number.isFinite(current)&&Math.abs(current-previousWallet)>=0.01){
+    if(current>previousWallet)window.PerepykPlayerWallet?.charge?.(Math.round((current-previousWallet)*100)/100);
+    else window.PerepykPlayerWallet?.credit?.(Math.round((previousWallet-current)*100)/100);
+   }
+  }
+  if(previousRaw!==null){try{state=JSON.parse(previousRaw);bindUnifiedAccounts(state)}catch(restoreError){console.error("Business state restore failed",restoreError)}}
+  const el=$("biz-save-state");if(el)el.textContent="Ошибка сохранения";
+  console.error("Business save failed",e);
+  return false;
+ }
+}
 function startClock(){stopClock();lastTick=Date.now();lastSavedBucket=Math.floor(state.activeMs/10000);tick=setInterval(()=>{if(!$("app-businessapp")?.classList.contains("open"))return;const now=Date.now();const delta=lastTick?Math.max(0,now-lastTick):0;state.activeMs+=delta;lastTick=now;const e=$("biz-playtime");if(e)e.textContent=duration(state.activeMs);const bucket=Math.floor(state.activeMs/10000);if(bucket!==lastSavedBucket){lastSavedBucket=bucket;save()}if(now-(state.lastLoanProcessAt||0)>=60000){processLoanPayments(now);processPropertyConstruction(now);processPropertyCosts(now);processWarehouseTransfers(now);processMarketEvents(now);processMarketPrices(now);processCompetitors(now);processMarketOrders(now);processMarketListings(now);processAutoReplenishment(now);processEmployeePayroll(now);processEmployeeWorkday(now);processExternalRepairs(now);processTechnologyResearch(now);processComponentManufacturing(now);processProduction(now)}},1000)}
 function stopClock(){if(tick)clearInterval(tick);tick=null;if(state)save()}
 function duration(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h? h+" ч "+(m%60)+" мин":m+" мин"}
@@ -193,30 +224,37 @@ function bindSetup(){
  const start=$("biz-start");
  if(!start)return;
  start.addEventListener("click",()=>{
-  const selected=document.querySelector('input[name="biz-diff"]:checked');
-  const tutorial=$("biz-tutorial");
-  const personalFunds=(window.PerepykPlayerWallet?.getBalance?.()||0);
-  if(personalFunds<BUSINESS_OPENING_COST){toast("Для открытия бизнеса нужно 1 000 000 ₽. Сейчас: "+money(personalFunds));screen="locked";render();return}
-  if(!window.PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)){toast("Не удалось списать капитал. Проверь баланс.");screen="locked";render();return;}
-  if(!state)state=blank();
-  state.accounts=state.accounts||{RUB:0};
-  syncPersonalWalletBalance();
-  state.businessOpeningPaid=true;
-  state.ledger=Array.isArray(state.ledger)?state.ledger:[];
-  const openingReceipt={id:Date.now(),type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST,currency:"RUB",at:Date.now()};state.ledger.push(openingReceipt);state.businessOpeningReceiptId=openingReceipt.id;state.businessOpenedAt=openingReceipt.at;
-  state.difficulty=selected?.value||state.difficulty||"realistic";
-  state.tutorialDone=!(tutorial?.checked);
-  state.tutorialSkipped=!(tutorial?.checked);
-  save();
-  screen="overview";
-  render();
-  startClock();
-  if(tutorial?.checked)showTutorial();
+  if(openingInProgress)return;
+  openingInProgress=true;start.disabled=true;
+  const wallet=window.PerepykPlayerWallet,personalFunds=Number(wallet?.getBalance?.());
+  const previousState=state?JSON.stringify(state):null;
+  const walletBefore=personalFunds;
+  const finish=()=>{openingInProgress=false;if(start)start.disabled=false};
+  try{
+   if(!Number.isFinite(personalFunds)||personalFunds<BUSINESS_OPENING_COST){toast("Для открытия бизнеса нужно 1 000 000 ₽. Сейчас: "+money(Number.isFinite(personalFunds)?personalFunds:0));screen="locked";render();return}
+   const probeKey=KEY+"_write_probe";
+   try{localStorage.setItem(probeKey,"ok");if(localStorage.getItem(probeKey)!=="ok")throw new Error("Проверка записи не пройдена");localStorage.removeItem(probeKey)}
+   catch(storageError){try{localStorage.removeItem(probeKey)}catch(e){}toast("Открытие отменено: память устройства не принимает запись. Деньги не списаны.");return}
+   if(!state)state=blank();
+   if(!wallet?.charge?.(BUSINESS_OPENING_COST)){state=previousState?JSON.parse(previousState):null;toast("Не удалось списать капитал. Деньги не списаны.");return}
+   state.accounts=state.accounts||{RUB:0};syncPersonalWalletBalance();
+   state.businessOpeningPaid=true;state.ledger=Array.isArray(state.ledger)?state.ledger:[];
+   const receiptAt=Date.now(),openingReceipt={id:receiptAt,type:"Оплата открытия бизнеса",amount:-BUSINESS_OPENING_COST,currency:"RUB",at:receiptAt};
+   state.ledger.push(openingReceipt);state.businessOpeningReceiptId=openingReceipt.id;state.businessOpenedAt=openingReceipt.at;
+   const selected=document.querySelector('input[name="biz-diff"]:checked'),tutorial=$("biz-tutorial");
+   state.difficulty=selected?.value||state.difficulty||"realistic";state.tutorialDone=!(tutorial?.checked);state.tutorialSkipped=!(tutorial?.checked);
+   if(!save()){
+    const current=Number(wallet?.getBalance?.());
+    if(Number.isFinite(walletBefore)&&Number.isFinite(current)&&current<walletBefore)wallet?.credit?.(roundLoanMoney(walletBefore-current));
+    state=previousState?JSON.parse(previousState):null;
+    if(state)bindUnifiedAccounts(state);
+    screen="setup";render();toast("Открытие отменено: сохранение не подтверждено. Списание возвращено.");return;
+   }
+   screen="overview";render();startClock();if(tutorial?.checked)showTutorial();
+  }finally{finish()}
  });
- const recover=$("biz-restore-import-backup");
- if(recover)recover.addEventListener("click",restoreImportBackup);
- const exportInvalid=$("biz-export-invalid-backup");
- if(exportInvalid)exportInvalid.addEventListener("click",exportInvalidSaveBackup);
+ const recover=$("biz-restore-import-backup");if(recover)recover.addEventListener("click",restoreImportBackup);
+ const exportInvalid=$("biz-export-invalid-backup");if(exportInvalid)exportInvalid.addEventListener("click",exportInvalidSaveBackup);
 }
 function propertyStatusLabel(p){if(p.status==="building")return "Строится до "+(Number(p.constructionCompleteAt)>0?new Date(p.constructionCompleteAt).toLocaleString("ru-RU"):"неизвестной даты");if(p.status==="payment_due")return "Не хватает денег на содержание";if(p.status==="closed")return "Временно закрыт";return "Работает"}
 function propertyControlsHTML(p){if(p.status==="building")return '<small class="biz-muted">Строительство</small>';const primary=p.status==="payment_due"?'<button class="biz-btn secondary" data-property-close="'+p.id+'">Закрыть на время</button>':'<button class="biz-btn secondary" data-property-toggle="'+p.id+'">'+(p.status==="closed"?"Открыть":"Закрыть")+'</button>';return primary+'<button class="biz-btn ghost" data-property-sell="'+p.id+'">Продать</button>'}
@@ -383,9 +421,131 @@ function toggleProperty(id){const p=(state.properties||[]).find(x=>x.id===id);if
 function sellProperty(id){const i=(state.properties||[]).findIndex(x=>x.id===id);if(i<0)return;const p=state.properties[i],currencies=["RUB","CNY","USD","JPY","KRW","EUR","GBP","INR","TRY","AED"];if(p?.status==="building"){toast("Нельзя продать объект до завершения строительства.");return}if(p?.type==="factory"&&((state.production?.batches||[]).some(b=>b&&b.status==="processing")||(state.componentBatches||[]).some(b=>b&&b.status==="processing"))){toast("Нельзя продать завод, пока на нём выполняются производственные партии.");return}if(!p||!currencies.includes(p.currency)){toast("У объекта некорректная валюта. Продажа отменена.");return}if(!state.companyAccounts||typeof state.companyAccounts!=="object"||Array.isArray(state.companyAccounts)){toast("Общий счёт недоступен. Продажа отменена.");return}const base=Number(p.marketValue??p.purchasePrice),arrears=Number(p.arrears??0),due=Number(p.dueAmount??0),rawBalance=state.companyAccounts[p.currency],balance=rawBalance==null?0:Number(rawBalance);if(!Number.isFinite(base)||base<0||!Number.isFinite(arrears)||arrears<0||!Number.isFinite(due)||due<0||!Number.isFinite(balance)||balance<0){toast("Финансовые данные объекта или счёта некорректны. Продажа отменена.");return}const gross=Math.round(base*0.65*100)/100,net=Math.max(0,Math.round((gross-arrears-due)*100)/100),credit=Math.round((balance+net)*100)/100;if(!Number.isFinite(gross)||!Number.isFinite(net)||!Number.isFinite(credit)||credit<0){toast("Не удалось безопасно рассчитать продажу объекта.");return}if(p.type==="warehouse"){const pending=(state.warehouseTransfers||[]).filter(t=>t.status==="in_transit"&&(String(t.from)===String(p.id)||String(t.to)===String(p.id))).length;if(pending){toast("Нельзя продать склад, пока не завершены перевозки, связанные с ним.");return}const stored=inventoryUnitsAt(p.id);if(stored>storageFree("central")){toast("Нельзя продать склад: на центральном складе недостаточно свободного места для переноса всех товаров. Освободи место или перемести часть запасов.");return}if(stored&&!confirm("На этом складе хранится товаров: "+stored+". При продаже они будут перенесены на центральный склад. Продолжить?"))return;(state.inventory||[]).forEach(x=>{if(String(x.locationId)===String(p.id))x.locationId="central"})}state.companyAccounts[p.currency]=credit;state.ledger.unshift({id:nextRecordId("ledger"),type:"Продажа объекта · "+String(p.name||"объект"),amount:net,currency:p.currency,at:Date.now()});state.properties.splice(i,1);save();render();toast("Объект продан. На общий счёт зачислено "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(net)+" "+p.currency+".")}
 function loanRate(bank){const base={north:0.15,city:0.19,vector:0.24}[bank]||0.19;const factor={easy:0.72,realistic:1,hardcore:1.35}[state.difficulty]||1;return base*factor}
 function loanPayment(principal,annualRate,months){const m=annualRate/12;return m===0?principal/months:principal*m/(1-Math.pow(1+m,-months))}
-function applyForLoan(){const bank=$("biz-loan-bank")?.value||"city",borrower="personal",amount=Number($("biz-loan-amount")?.value),months=Number($("biz-loan-term")?.value),names={north:"Северный банк",city:"Городской банк",vector:"Вектор Финанс"};if(!Object.prototype.hasOwnProperty.call(names,bank)||!Number.isFinite(amount)||amount<5000||amount>500000||!Number.isInteger(months)||![3,6,12,24].includes(months)){toast("Проверь банк, сумму и срок кредита.");return}const score=Number(state.creditScore??650);if(!Number.isFinite(score)||score<480||score>850){toast("Кредитный рейтинг некорректен или слишком низок.");return}const loans=Array.isArray(state.loans)?state.loans:[],active=loans.filter(l=>l&&typeof l==="object"&&!Array.isArray(l)&&l.status!=="closed").reduce((n,l)=>n+Math.max(0,Number(l.remaining)||0),0);if(!Number.isFinite(active)){toast("Не удалось проверить текущую кредитную нагрузку.");return}const limit=Math.max(5000,Math.round(50000+(score-500)*120-active));if(amount>limit){toast("По текущей кредитной истории доступно не более "+money(limit)+".");return}const rate=loanRate(bank),payment=Math.round(loanPayment(amount,rate,months)*100)/100,account=borrower==="company"?(state.companyAccounts||(state.companyAccounts={RUB:0})):state.accounts;if(!account||typeof account!=="object"||Array.isArray(account)){toast("Счёт для зачисления кредита недоступен.");return}const balance=borrower==="personal"?(window.PerepykPlayerWallet?.getBalance?.()||0):(account.RUB==null?0:Number(account.RUB)),credited=Math.round((balance+amount)*100)/100;if(!Number.isFinite(balance)||balance<0||!Number.isFinite(rate)||rate<0||!Number.isFinite(payment)||payment<=0||!Number.isFinite(credited)||credited<0){toast("Не удалось безопасно рассчитать зачисление кредита.");return}if(!Array.isArray(state.loans))state.loans=[];if(!Array.isArray(state.ledger))state.ledger=[];const now=Date.now();if(borrower==="personal"){if(!window.PerepykPlayerWallet?.credit?.(amount)){toast("Не удалось зачислить кредит в банк.");return}syncPersonalWalletBalance()}else account.RUB=credited;state.loans.unshift({id:nextRecordId("loans"),bank,bankName:names[bank],borrower,principal:amount,remaining:amount,annualRate:rate,months,monthlyPayment:payment,nextPaymentAt:now+30*86400000,arrears:0,missedPayments:0,status:"active",createdAt:now});state.ledger.unshift({id:nextRecordId("ledger"),type:"Получен кредит · "+names[bank],amount,currency:"RUB",at:now});save();render();toast("Кредит зачислен. Ежемесячный платёж: "+money(payment))}
-function processLoanPayments(now){if(!state)return;if(!Array.isArray(state.loans))state.loans=[];if(!state.accounts||typeof state.accounts!=="object"||Array.isArray(state.accounts))state.accounts={RUB:0};if(!state.companyAccounts||typeof state.companyAccounts!=="object"||Array.isArray(state.companyAccounts))state.companyAccounts={RUB:0};if(!Array.isArray(state.ledger))state.ledger=[];let changed=false;for(const l of state.loans){if(!l||typeof l!=="object"||Array.isArray(l)||l.status==="closed")continue;const nextAt=Number(l.nextPaymentAt),remaining=Number(l.remaining),annualRate=Number(l.annualRate),monthlyPayment=Number(l.monthlyPayment),arrears=Number(l.arrears??0);if(!Number.isFinite(nextAt)||nextAt<=0||!Number.isFinite(remaining)||remaining<0||!Number.isFinite(annualRate)||annualRate<0||annualRate>5||!Number.isFinite(monthlyPayment)||monthlyPayment<=0||!Number.isFinite(arrears)||arrears<0)continue;l.nextPaymentAt=nextAt;l.remaining=remaining;l.annualRate=annualRate;l.monthlyPayment=monthlyPayment;l.arrears=arrears;const account=l.borrower==="company"?state.companyAccounts:state.accounts;if(l.borrower==="company"&&(!Number.isFinite(Number(account.RUB))||Number(account.RUB)<0))continue;if(l.borrower==="company")account.RUB=Number(account.RUB);let guard=0;while(l.status!=="closed"&&l.nextPaymentAt<=now&&guard++<1200){const accountingDiscount=l.borrower==="company"?Math.min(.05,employeeDepartmentFactor("accounting")*.2):0,interest=l.remaining*l.annualRate/12*(1-accountingDiscount),principalPart=Math.min(l.remaining,Math.max(0,l.monthlyPayment-interest)),due=interest+principalPart+l.arrears;if(!Number.isFinite(due)||due<0)break;const available=l.borrower==="company"?account.RUB:(window.PerepykPlayerWallet?.getBalance?.()||0);if(available+0.0001>=due){if(l.borrower==="company")account.RUB=Math.round((account.RUB-due)*100)/100;else{if(!window.PerepykPlayerWallet?.charge?.(due))break;syncPersonalWalletBalance()}l.remaining=Math.max(0,Math.round((l.remaining-principalPart)*100)/100);l.arrears=0;l.missedPayments=0;l.status=l.remaining<=0.01?"closed":"active";state.creditScore=Math.min(850,Math.max(300,(Number(state.creditScore)||650)+2));state.ledger.unshift({id:nextRecordId("ledger"),type:"Платёж по кредиту · "+String(l.bankName||"банк"),amount:-due,currency:"RUB",at:l.nextPaymentAt})}else{l.arrears=Math.round((l.arrears+l.monthlyPayment*1.05)*100)/100;l.missedPayments=Math.max(0,Number(l.missedPayments)||0)+1;l.status="overdue";state.creditScore=Math.max(300,Math.min(850,(Number(state.creditScore)||650)-20));state.ledger.unshift({id:nextRecordId("ledger"),type:"Просрочка по кредиту · "+String(l.bankName||"банк"),amount:0,currency:"RUB",at:l.nextPaymentAt})}l.nextPaymentAt+=30*86400000;changed=true}}state.lastLoanProcessAt=now;if(changed)save()}
-function repayLoan(id){const loans=Array.isArray(state.loans)?state.loans:[],l=loans.find(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id===id);if(!l||l.status==="closed")return;if(!["company","personal"].includes(l.borrower)){toast("У кредита указан некорректный владелец счёта.");return}const account=l.borrower==="company"?state.companyAccounts:state.accounts;if(!account||typeof account!=="object"||Array.isArray(account)){toast("Счёт для погашения кредита недоступен.");return}const remaining=Number(l.remaining),arrears=Number(l.arrears??0),balance=l.borrower==="personal"?(window.PerepykPlayerWallet?.getBalance?.()||0):Number(account.RUB),score=Number(state.creditScore??650),amount=Math.round((remaining+arrears)*100)/100,debit=Math.round((balance-amount)*100)/100;if(!Number.isFinite(remaining)||remaining<0||!Number.isFinite(arrears)||arrears<0||remaining+arrears<=0||!Number.isFinite(balance)||balance<0||!Number.isFinite(amount)||amount<=0||!Number.isFinite(debit)||debit<0||!Number.isFinite(score)||score<300||score>850){toast("Финансовые данные кредита или счёта некорректны. Погашение отменено.");return}if(balance<amount){toast("Недостаточно средств для полного досрочного погашения: "+money(amount));return}if(!Array.isArray(state.ledger))state.ledger=[];const now=Date.now();if(l.borrower==="personal"){if(!window.PerepykPlayerWallet?.charge?.(amount)){toast("Не удалось списать деньги из банка.");return}syncPersonalWalletBalance()}else account.RUB=debit;l.remaining=0;l.arrears=0;l.status="closed";l.nextPaymentAt=0;state.creditScore=Math.min(850,score+10);state.ledger.unshift({id:nextRecordId("ledger"),type:"Досрочное погашение кредита · "+String(l.bankName||"банк"),amount:-amount,currency:"RUB",at:now});save();render();toast("Кредит полностью погашен.")}
+function applyForLoan(){const bank=$("biz-loan-bank")?.value||"city",borrower="personal",amount=Number($("biz-loan-amount")?.value),months=Number($("biz-loan-term")?.value),names={north:"Северный банк",city:"Городской банк",vector:"Вектор Финанс"};if(!Object.prototype.hasOwnProperty.call(names,bank)||!Number.isFinite(amount)||amount<5000||amount>500000||!Number.isInteger(months)||![3,6,12,24].includes(months)){toast("Проверь банк, сумму и срок кредита.");return}const score=Number(state.creditScore??650);if(!Number.isFinite(score)||score<480||score>850){toast("Кредитный рейтинг некорректен или слишком низок.");return}const loans=Array.isArray(state.loans)?state.loans:[],active=loans.filter(l=>l&&typeof l==="object"&&!Array.isArray(l)&&l.status!=="closed").reduce((n,l)=>n+Math.max(0,Number(l.remaining)||0)+Math.max(0,Number(l.arrearsInterest)||0)+Math.max(0,Number(l.arrearsPenalty)||0),0);if(!Number.isFinite(active)){toast("Не удалось проверить текущую кредитную нагрузку.");return}const limit=Math.max(0,Math.round(50000+(score-500)*120-active));if(limit<5000||amount>limit){toast("По текущей кредитной истории доступно не более "+money(limit)+".");return}const rate=loanRate(bank),payment=Math.round(loanPayment(amount,rate,months)*100)/100,account=borrower==="company"?(state.companyAccounts||(state.companyAccounts={RUB:0})):state.accounts;if(!account||typeof account!=="object"||Array.isArray(account)){toast("Счёт для зачисления кредита недоступен.");return}const balance=borrower==="personal"?(window.PerepykPlayerWallet?.getBalance?.()||0):(account.RUB==null?0:Number(account.RUB)),credited=Math.round((balance+amount)*100)/100;if(!Number.isFinite(balance)||balance<0||!Number.isFinite(rate)||rate<0||!Number.isFinite(payment)||payment<=0||!Number.isFinite(credited)||credited<0){toast("Не удалось безопасно рассчитать зачисление кредита.");return}if(!Array.isArray(state.loans))state.loans=[];if(!Array.isArray(state.ledger))state.ledger=[];const now=Date.now();if(borrower==="personal"){if(!window.PerepykPlayerWallet?.credit?.(amount)){toast("Не удалось зачислить кредит в банк.");return}syncPersonalWalletBalance()}else account.RUB=credited;state.loans.unshift({id:nextRecordId("loans"),bank,bankName:names[bank],borrower,principal:amount,remaining:amount,annualRate:rate,months,monthlyPayment:payment,nextPaymentAt:now+30*86400000,scheduledRemaining:amount,installmentsProcessed:0,arrears:0,arrearsPrincipal:0,arrearsInterest:0,arrearsPenalty:0,missedPayments:0,status:"active",createdAt:now});state.ledger.unshift({id:nextRecordId("ledger"),type:"Получен кредит · "+names[bank],amount,currency:"RUB",at:now});save();render();toast("Кредит зачислен. Ежемесячный платёж: "+money(payment))}
+function roundLoanMoney(value){return Math.round((Number(value)+Number.EPSILON)*100)/100}
+function loanAccountingDiscount(l){return l.borrower==="company"&&typeof employeeDepartmentFactor==="function"?Math.min(.05,Math.max(0,Number(employeeDepartmentFactor("accounting"))||0)*.2):0}
+function normalizeLoanSchedule(l){
+ if(!l||typeof l!=="object"||Array.isArray(l))return false;
+ const principal=Number(l.principal),remaining=Number(l.remaining),rate=Number(l.annualRate),payment=Number(l.monthlyPayment),nextAt=Number(l.nextPaymentAt);
+ if(!Number.isFinite(principal)||principal<=0||!Number.isFinite(remaining)||remaining<0||!Number.isFinite(rate)||rate<0||rate>5||!Number.isFinite(payment)||payment<=0||!Number.isFinite(nextAt)||nextAt<=0)return false;
+ const period=30*86400000,created=Number(l.createdAt);
+ let processed=Number.isSafeInteger(l.installmentsProcessed)&&l.installmentsProcessed>=0?l.installmentsProcessed:
+  (Number.isFinite(created)&&created>0?Math.max(0,Math.floor((nextAt-created)/period)-1):0);
+ processed=Math.min(1200,processed);
+ let ap=Number(l.arrearsPrincipal),ai=Number(l.arrearsInterest),af=Number(l.arrearsPenalty);
+ const hasParts=Number.isFinite(ap)&&ap>=0&&Number.isFinite(ai)&&ai>=0&&Number.isFinite(af)&&af>=0;
+ let scheduled=Number(l.scheduledRemaining);
+ if(!hasParts){
+  ap=0;ai=0;af=0;
+  const legacy=Number(l.arrears)||0,misses=Math.min(processed,Math.max(0,Math.floor(Number(l.missedPayments)||0)));
+  if(legacy>0&&misses>0){
+   let virtual=principal;
+   const discount=loanAccountingDiscount(l);
+   const paidPeriods=Math.max(0,processed-misses);
+   for(let i=0;i<paidPeriods&&virtual>0.005;i++){
+    const interest=roundLoanMoney(virtual*rate/12*(1-discount));
+    const principalPart=Math.min(virtual,Math.max(0,roundLoanMoney(payment-interest)));
+    virtual=roundLoanMoney(Math.max(0,virtual-principalPart));
+   }
+   for(let i=0;i<misses&&virtual>0.005;i++){
+    const interest=roundLoanMoney(virtual*rate/12*(1-discount));
+    const principalPart=Math.min(virtual,Math.max(0,roundLoanMoney(payment-interest)));
+    ap=roundLoanMoney(ap+principalPart);ai=roundLoanMoney(ai+interest);
+    virtual=roundLoanMoney(Math.max(0,virtual-principalPart));
+   }
+   af=roundLoanMoney(Math.max(0,legacy-ap-ai));
+   scheduled=virtual;
+  }else if(legacy>0){af=roundLoanMoney(legacy)}
+  l.arrearsPrincipal=ap;l.arrearsInterest=ai;l.arrearsPenalty=af;
+ }else{
+  ap=roundLoanMoney(ap);ai=roundLoanMoney(ai);af=roundLoanMoney(af);
+  l.arrearsPrincipal=ap;l.arrearsInterest=ai;l.arrearsPenalty=af;
+ }
+ if(!Number.isFinite(scheduled)||scheduled<0)scheduled=remaining;
+ l.scheduledRemaining=roundLoanMoney(scheduled);
+ l.installmentsProcessed=processed;
+ l.arrears=roundLoanMoney(ap+ai+af);
+ return true;
+}
+function processLoanPayments(now){
+ if(!state||!Number.isFinite(Number(now)))return;
+ if(!Array.isArray(state.loans))state.loans=[];
+ if(!state.accounts||typeof state.accounts!=="object"||Array.isArray(state.accounts))state.accounts={RUB:0};
+ if(!state.companyAccounts||typeof state.companyAccounts!=="object"||Array.isArray(state.companyAccounts))state.companyAccounts={RUB:0};
+ if(!Array.isArray(state.ledger))state.ledger=[];
+ let changed=false;
+ for(const l of state.loans){
+  if(!l||typeof l!=="object"||Array.isArray(l)||l.status==="closed"||!normalizeLoanSchedule(l))continue;
+  const company=l.borrower==="company",personal=l.borrower==="personal";
+  if(!company&&!personal)continue;
+  const account=company?state.companyAccounts:state.accounts;
+  if(company&&(!Number.isFinite(Number(account.RUB))||Number(account.RUB)<0))continue;
+  if(company)account.RUB=roundLoanMoney(Number(account.RUB));
+  let guard=0;
+  while(l.status!=="closed"&&Number(l.nextPaymentAt)>0&&l.nextPaymentAt<=now&&guard++<1200){
+   if(l.scheduledRemaining<=0.005){
+    if(l.remaining<=0.01&&l.arrears<=0.01){l.remaining=0;l.status="closed";l.nextPaymentAt=0}
+    else {l.status="overdue";l.nextPaymentAt=0}
+    changed=true;break;
+   }
+   const interest=roundLoanMoney(l.scheduledRemaining*l.annualRate/12*(1-loanAccountingDiscount(l)));
+   const principalPart=roundLoanMoney(Math.min(l.scheduledRemaining,Math.max(0,l.monthlyPayment-interest)));
+   const penalty=roundLoanMoney(l.monthlyPayment*.05);
+   const due=roundLoanMoney(l.arrearsPrincipal+l.arrearsInterest+l.arrearsPenalty+interest+principalPart);
+   if(!Number.isFinite(due)||due<=0)break;
+   const available=company?Number(account.RUB):Number(window.PerepykPlayerWallet?.getBalance?.());
+   if(!Number.isFinite(available)||available<0)break;
+   if(available+0.0001>=due){
+    if(company)account.RUB=roundLoanMoney(Math.max(0,available-due));
+    else {if(!window.PerepykPlayerWallet?.charge?.(due))break;syncPersonalWalletBalance()}
+    const principalPaid=roundLoanMoney(l.arrearsPrincipal+principalPart);
+    l.remaining=roundLoanMoney(Math.max(0,l.remaining-principalPaid));
+    l.arrearsPrincipal=0;l.arrearsInterest=0;l.arrearsPenalty=0;l.arrears=0;l.missedPayments=0;
+    l.status=l.remaining<=0.01?"closed":"active";
+    state.creditScore=Math.min(850,Math.max(300,(Number(state.creditScore)||650)+2));
+    state.ledger.unshift({id:nextRecordId("ledger"),type:"Платёж по кредиту · "+String(l.bankName||"банк"),amount:-due,currency:"RUB",at:l.nextPaymentAt});
+   }else{
+    l.arrearsPrincipal=roundLoanMoney(l.arrearsPrincipal+principalPart);
+    l.arrearsInterest=roundLoanMoney(l.arrearsInterest+interest);
+    l.arrearsPenalty=roundLoanMoney(l.arrearsPenalty+penalty);
+    l.arrears=roundLoanMoney(l.arrearsPrincipal+l.arrearsInterest+l.arrearsPenalty);
+    l.missedPayments=Math.max(0,Number(l.missedPayments)||0)+1;
+    l.status="overdue";
+    state.creditScore=Math.max(300,Math.min(850,(Number(state.creditScore)||650)-20));
+    state.ledger.unshift({id:nextRecordId("ledger"),type:"Просрочка по кредиту · "+String(l.bankName||"банк"),amount:0,currency:"RUB",at:l.nextPaymentAt});
+   }
+   l.scheduledRemaining=roundLoanMoney(Math.max(0,l.scheduledRemaining-principalPart));
+   l.installmentsProcessed++;
+   l.nextPaymentAt+=30*86400000;
+   changed=true;
+   if(l.status==="closed"){l.nextPaymentAt=0;break}
+   if(l.scheduledRemaining<=0.005){l.nextPaymentAt=0;l.status=l.remaining<=0.01&&l.arrears<=0.01?"closed":"overdue";break}
+  }
+ }
+ state.lastLoanProcessAt=Number(now);
+ if(changed)save();
+}
+function repayLoan(id){
+ const loans=Array.isArray(state?.loans)?state.loans:[],l=loans.find(x=>x&&typeof x==="object"&&!Array.isArray(x)&&x.id===id);
+ if(!l||l.status==="closed"||!normalizeLoanSchedule(l))return;
+ if(!["company","personal"].includes(l.borrower)){toast("У кредита указан некорректный владелец счёта.");return}
+ const account=l.borrower==="company"?state.companyAccounts:state.accounts;
+ if(!account||typeof account!=="object"||Array.isArray(account)){toast("Счёт для погашения кредита недоступен.");return}
+ const remaining=Number(l.remaining),interest=Number(l.arrearsInterest)||0,penalty=Number(l.arrearsPenalty)||0;
+ const balance=l.borrower==="personal"?Number(window.PerepykPlayerWallet?.getBalance?.()):Number(account.RUB);
+ const score=Number(state.creditScore??650),amount=roundLoanMoney(remaining+interest+penalty),debit=roundLoanMoney(balance-amount);
+ if(!Number.isFinite(remaining)||remaining<0||!Number.isFinite(interest)||interest<0||!Number.isFinite(penalty)||penalty<0||remaining+interest+penalty<=0||!Number.isFinite(balance)||balance<0||!Number.isFinite(amount)||amount<=0||!Number.isFinite(debit)||debit<0||!Number.isFinite(score)||score<300||score>850){toast("Финансовые данные кредита или счёта некорректны. Погашение отменено.");return}
+ if(balance+0.0001<amount){toast("Недостаточно средств для полного досрочного погашения: "+money(amount));return}
+ if(!Array.isArray(state.ledger))state.ledger=[];
+ const now=Date.now();
+ if(l.borrower==="personal"){if(!window.PerepykPlayerWallet?.charge?.(amount)){toast("Не удалось списать деньги из банка.");return}syncPersonalWalletBalance()}
+ else account.RUB=debit;
+ l.remaining=0;l.scheduledRemaining=0;l.arrearsPrincipal=0;l.arrearsInterest=0;l.arrearsPenalty=0;l.arrears=0;l.status="closed";l.nextPaymentAt=0;
+ state.creditScore=Math.min(850,score+10);
+ state.ledger.unshift({id:nextRecordId("ledger"),type:"Досрочное погашение кредита · "+String(l.bankName||"банк"),amount:-amount,currency:"RUB",at:now});
+ if(!save()){toast("Не удалось сохранить погашение. Операция отменена.");return}
+ render();toast("Кредит полностью погашен.");
+}
 
 function convertCurrency(){const from=$("biz-currency-from")?.value,to=$("biz-currency-to")?.value,n=Number($("biz-currency-amount")?.value),r=state.exchangeRates?.rates,account=state.accounts,validCurrencies=["RUB","CNY","USD","JPY","KRW","EUR","GBP","INR","TRY","AED"];if(!r||!validCurrencies.includes(from)||!validCurrencies.includes(to)||!Number.isFinite(n)||n<=0||from===to){toast("Проверь сумму и выбранные валюты.");return}const balance=from==="RUB"?(window.PerepykPlayerWallet?.getBalance?.()||0):Number(account?.[from]),targetBalance=to==="RUB"?(window.PerepykPlayerWallet?.getBalance?.()||0):Number(account?.[to]),fromRate=Number(r[from]),toRate=Number(r[to]);if(!Number.isFinite(balance)||balance<0||!Number.isFinite(targetBalance)||targetBalance<0){toast("Баланс общего счёта некорректен. Обмен не выполнен.");return}if(balance<n){toast("Недостаточно средств на общем счёте "+from+".");return}if(!Number.isFinite(fromRate)||fromRate<=0||!Number.isFinite(toRate)||toRate<=0){toast("Курс одной из валют некорректен. Обмен не выполнен.");return}const fee=({easy:0.005,realistic:0.008,hardcore:0.012})[state.difficulty]||0.008,gross=n/fromRate*toRate,commission=gross*fee,received=Math.round((gross-commission)*100)/100,remaining=Math.round((balance-n)*100)/100,credited=Math.round((targetBalance+received)*100)/100;if(!Number.isFinite(received)||received<=0||!Number.isFinite(remaining)||remaining<0||!Number.isFinite(credited)){toast("Не удалось безопасно рассчитать обмен.");return}if(from==="RUB"){if(!window.PerepykPlayerWallet?.charge?.(n)){toast("Не удалось списать деньги с общего счёта.");return}}else account[from]=remaining;if(to==="RUB"){if(!window.PerepykPlayerWallet?.credit?.(received)){toast("Не удалось зачислить деньги на общий счёт.");return}}else account[to]=credited;syncPersonalWalletBalance();state.ledger=state.ledger||[];state.ledger.unshift({id:nextRecordId("ledger"),type:"Обмен валюты",amount:n,currency:from,received,toCurrency:to,fee:commission,at:Date.now(),rate:toRate/fromRate});save();render();toast("Обмен выполнен: "+new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(received)+" "+to)}
 
