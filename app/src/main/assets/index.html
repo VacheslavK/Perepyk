@@ -1555,8 +1555,9 @@ try{const s=JSON.parse(Storage.get("perekup_settings"));if(s&&typeof s==="object
 function saveSettings(){try{Storage.set("perekup_settings",JSON.stringify(settings))}catch(e){console.warn("saveSettings failed",e)}}
 
 /* ===== SAVE/LOAD ===== */
-let saveTimer=null,storageWarningShown=false;
+let saveTimer=null,storageWarningShown=false,classicSaveInvalid=false;
 function saveGame(){
+ if(classicSaveInvalid)return false;
  if(saveTimer){clearTimeout(saveTimer);saveTimer=null}
  try{
   const snapshot={v:3,money,shop,stock,business,properties,nextPropertyId,propertyTotalRent,propertyRentScheduleVersion:PROPERTY_RENT_SCHEDULE_VERSION,market,currentTab,autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),startMoneyMigrated:true};
@@ -1581,12 +1582,58 @@ if(saveTimer)return;
 saveTimer=setTimeout(function(){saveTimer=null;saveGame()},150);
 }
 
+function classicObjectRecord(value){return !!value&&typeof value==="object"&&!Array.isArray(value)}
+function classicValidMoney(value){return typeof value==="number"&&Number.isFinite(value)&&value>=0&&value<=Number.MAX_SAFE_INTEGER}
+function classicSafeStrings(value,depth){
+ if(depth>12)return false;
+ if(typeof value==="string")return value.length<=200000&&!/<\\s*\\/?\\s*[a-z!][^>]*>/i.test(value)&&!/(?:javascript\\s*:|data\\s*:\s*text\\/html)/i.test(value);
+ if(Array.isArray(value))return value.length<=100000&&value.every(v=>classicSafeStrings(v,depth+1));
+ if(classicObjectRecord(value))return Object.keys(value).length<=5000&&Object.keys(value).every(k=>classicSafeStrings(value[k],depth+1));
+ return typeof value==="number"?Number.isFinite(value):value===null||["boolean","undefined"].includes(typeof value);
+}
+function validPhoneRecord(p){
+ return classicObjectRecord(p)&&typeof p.name==="string"&&p.name.length>0&&p.name.length<=300&&classicValidMoney(p.ask)&&classicValidMoney(p.real)&&
+  (p.fair==null||classicValidMoney(p.fair))&&
+  (p.id==null||(Number.isSafeInteger(p.id)&&p.id>0))&&
+  (p.condIdx==null||(Number.isInteger(p.condIdx)&&p.condIdx>=0&&p.condIdx<CONDITIONS.length))&&
+  (p.battery==null||(Number.isFinite(p.battery)&&p.battery>=0&&p.battery<=100))&&
+  (p.kind==null||["smart","button","fold","fake"].includes(p.kind))&&
+  ["waitEnd","chargingAt","repairEnd","listedAt"].every(k=>p[k]==null||(Number.isFinite(p[k])&&p[k]>=0));
+}
+function validClassicSave(x){
+ if(!classicObjectRecord(x)||!classicValidMoney(x.money)||(x.v!=null&&(!Number.isInteger(x.v)||x.v<1||x.v>3))||!Array.isArray(x.shop)||!Array.isArray(x.stock)||!classicSafeStrings(x,0))return false;
+ const seen=new Set();
+ for(const p of [...x.shop,...x.stock]){if(!validPhoneRecord(p))return false;if(p.id!=null){if(seen.has(p.id))return false;seen.add(p.id)}}
+ if(x.properties!=null){
+  if(!Array.isArray(x.properties))return false;
+  const propertyIds=new Set();
+  for(const p of x.properties){
+   if(!classicObjectRecord(p)||!PROPERTY_CATALOG.some(c=>c.key===p.key)||(p.id!=null&&(!Number.isSafeInteger(p.id)||p.id<1))||
+      (p.rent!=null&&!classicValidMoney(p.rent))||(p.price!=null&&!classicValidMoney(p.price))||
+      (p.onlineRentMs!=null&&(!Number.isFinite(p.onlineRentMs)||p.onlineRentMs<0))||
+      (p.offlineRentMs!=null&&(!Number.isFinite(p.offlineRentMs)||p.offlineRentMs<0))||
+      (p.lastOnlineRentAt!=null&&(!Number.isFinite(p.lastOnlineRentAt)||p.lastOnlineRentAt<0))||
+      (p.lastOfflineRentAt!=null&&(!Number.isFinite(p.lastOfflineRentAt)||p.lastOfflineRentAt<0)))return false;
+   if(p.id!=null){if(propertyIds.has(p.id))return false;propertyIds.add(p.id)}
+  }
+ }
+ if(x.business!=null&&!classicObjectRecord(x.business))return false;
+ if(x.propertyTotalRent!=null&&!classicValidMoney(x.propertyTotalRent))return false;
+ if(x.nextPropertyId!=null&&(!Number.isSafeInteger(x.nextPropertyId)||x.nextPropertyId<1))return false;
+ if(x.propertyRentScheduleVersion!=null&&(!Number.isInteger(x.propertyRentScheduleVersion)||x.propertyRentScheduleVersion<1||x.propertyRentScheduleVersion>3))return false;
+ return true;
+}
 function loadGame(){
 try{
 const raw=Storage.get("perekup_save");
 if(!raw)return false;
 const s=JSON.parse(raw);
-if(!s||typeof s!=="object")return false;
+if(!validClassicSave(s)){
+ classicSaveInvalid=true;
+ try{if(!Storage.getPersistent("perekup_invalid_backup"))Storage.set("perekup_invalid_backup",raw)}catch(e){}
+ toast("Сохранение повреждено и помещено в резервную копию. Исходный файл не перезаписывается.");
+ return false;
+}
 money=s.startMoneyMigrated===true&&typeof s.money==="number"&&isFinite(s.money)?s.money:START_MONEY;
 if(s.business&&typeof s.business==="object"){
 const b=s.business;
@@ -1682,9 +1729,7 @@ window.onNativeImportFile=function(raw){
   const pkg=JSON.parse(raw);
   if(!pkg||pkg.format!=="perepyk-save"||Number(pkg.formatVersion)!==1||!pkg.data||typeof pkg.data!=="object")throw new Error("Неверный формат файла");
   const saved=typeof pkg.data.save==="string"?JSON.parse(pkg.data.save):pkg.data.save;
-  if(!saved||typeof saved!=="object"||Array.isArray(saved)||(typeof saved.v==="number"&&saved.v>3)||
-    typeof saved.money!=="number"||!Number.isFinite(saved.money)||!Array.isArray(saved.shop)||!Array.isArray(saved.stock))
-    throw new Error("Файл сохранения повреждён или несовместим");
+  if(!validClassicSave(saved))throw new Error("Файл сохранения повреждён, содержит недопустимые значения или несовместим");
   const saveRaw=JSON.stringify(saved);
   let settingsRaw=null;
   if(pkg.data.settings!==null&&pkg.data.settings!==undefined){
@@ -1693,13 +1738,19 @@ window.onNativeImportFile=function(raw){
    settingsRaw=JSON.stringify(st);
   }
   // Backup создаётся до изменений. При ошибке записи исходный прогресс остаётся на месте.
-  const backup={format:"perepyk-backup",createdAt:new Date().toISOString(),
-   save:Storage.get("perekup_save"),settings:Storage.get("perekup_settings"),extra:{}};
+  const previousSave=Storage.getPersistent("perekup_save"),previousSettings=Storage.getPersistent("perekup_settings");
+  const backup={format:"perepyk-backup",createdAt:new Date().toISOString(),save:previousSave,settings:previousSettings,extra:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("perekup_best_")===0)backup.extra[k]=localStorage.getItem(k)}}catch(e){}
-  Storage.set("perekup_import_backup",JSON.stringify(backup));
-  Storage.set("perekup_save",saveRaw);
-  if(settingsRaw!==null)Storage.set("perekup_settings",settingsRaw);
-  if(Storage.get("perekup_save")!==saveRaw)throw new Error("Не удалось записать сохранение в память устройства");
+  const backupRaw=JSON.stringify(backup);
+  if(!Storage.set("perekup_import_backup",backupRaw)||Storage.getPersistent("perekup_import_backup")!==backupRaw)throw new Error("Не удалось создать резервную копию. Импорт отменён.");
+  try{
+   if(!Storage.set("perekup_save",saveRaw)||Storage.getPersistent("perekup_save")!==saveRaw)throw new Error("Не удалось проверить запись сохранения");
+   if(settingsRaw!==null&&(!Storage.set("perekup_settings",settingsRaw)||Storage.getPersistent("perekup_settings")!==settingsRaw))throw new Error("Не удалось проверить запись настроек");
+  }catch(writeError){
+   try{if(previousSave!==null)Storage.set("perekup_save",previousSave);else Storage.remove("perekup_save")}catch(e){}
+   try{if(previousSettings!==null)Storage.set("perekup_settings",previousSettings);else Storage.remove("perekup_settings")}catch(e){}
+   throw writeError;
+  }
   if(pkg.data.extra&&typeof pkg.data.extra==="object"&&!Array.isArray(pkg.data.extra)){
    Object.keys(pkg.data.extra).forEach(function(k){if(/^perekup_best_[a-z0-9_]+$/.test(k)&&typeof pkg.data.extra[k]==="string")Storage.set(k,pkg.data.extra[k])});
   }
