@@ -131,13 +131,9 @@ function marketItemsFor(countryId){
 }
 
 function autoProcurementCatalog(){
- if(INTERNATIONAL_MARKET_ENABLED)return marketItemsFor(state?.selectedCountry||"us");
- const ids=["galaxy_s26_256","iphone17_256","pixel10_128","macbook_air_m4","ipad_air_m3","anker_powerbank","anker_45w","replacement_display","replacement_battery","smart_plug"];
- const all=marketCatalog.us||[],factors=state?.marketPriceFactors||{};
- return ids.map(id=>all.find(p=>p.id===id)).filter(Boolean).map(p=>{
-  const factor=Math.max(.8,Math.min(1.3,Number(factors[p.id])||1));
-  return {...p,currency:"RUB",price:Math.round(p.price*factor*.96*100)/100};
- });
+ // When the international exchange is disabled, use the actual Russian market
+ // assortment and its RUB prices rather than relabelling US-dollar prices.
+ return marketItemsFor(INTERNATIONAL_MARKET_ENABLED?(state?.selectedCountry||"us"):"ru");
 }
 
 
