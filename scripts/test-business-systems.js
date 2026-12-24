@@ -623,8 +623,11 @@ pass("business opening requires its matching paid receipt", source.includes('Num
 
 // Strict business-save validation rejects wrong object types, non-finite numbers and duplicate IDs.
 {
-  const validatorNames=["record","validBalance","finiteTree","uniqueRecordIds","validBusinessState"];
-  const validatorCode=validatorNames.map(extractFunction).join("\n");
+  const businessSource=fs.readFileSync(path.join(process.cwd(),"app/src/main/assets/business-mode.js"),"utf8");
+  const validatorStart=businessSource.indexOf("function record(");
+  const validatorEnd=businessSource.indexOf("\nfunction load(",validatorStart);
+  assert.ok(validatorStart>=0&&validatorEnd>validatorStart,"Business validator block not found");
+  const validatorCode=businessSource.slice(validatorStart,validatorEnd);
   const validate=new Function(validatorCode+"\nreturn validBusinessState;");
   const valid=validate();
   const base={schema:1,accounts:{RUB:0},company:{name:"Test"},autoProcurement:{enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0}};
