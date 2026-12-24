@@ -586,10 +586,9 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   };
   const marketCatalog = {us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]};
   const status = {textContent:""};
-  let id=0;
   const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
     "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
-    catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
+    catalogFunction+"\n"+procurementFunction+"\nprocessAutoReplenishment(now);");
   let id=0;
   context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
     key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now);
@@ -622,8 +621,8 @@ pass("business opening requires its matching paid receipt", source.includes('Num
 // Strict business-save validation rejects wrong object types, non-finite numbers and duplicate IDs.
 {
   const validatorNames=["record","validBalance","finiteTree","uniqueRecordIds","validBusinessState"];
-  const validatorCode=validatorNames.map(extractFunction).join("\\n");
-  const validate=new Function(validatorCode+"\\nreturn validBusinessState;");
+  const validatorCode=validatorNames.map(extractFunction).join("\n");
+  const validate=new Function(validatorCode+"\nreturn validBusinessState;");
   const valid=validate();
   const base={schema:1,accounts:{RUB:0},company:{name:"Test"},autoProcurement:{enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0}};
   assert.equal(valid(base),true);
