@@ -563,7 +563,7 @@ pass("business opening requires its matching paid receipt", source.includes('Num
   pass("business opening button explicitly charges the opening fee",
     business.includes('id="biz-start"') &&
     business.includes('Оплатить 1 000 000 ₽ и открыть бизнес') &&
-    business.includes('PerepykPlayerWallet?.charge?.(BUSINESS_OPENING_COST)'));
+    business.includes('wallet?.charge?.(BUSINESS_OPENING_COST)'));
   pass("unpaid business state cannot enter production or other company screens",
     business.includes('if(state&&!state.businessOpeningPaid&&!publicScreen){screen="setup";render();return}') &&
     business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
