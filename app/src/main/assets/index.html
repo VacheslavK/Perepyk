@@ -1124,10 +1124,13 @@ if(ls){try{const v=ls.getItem(k);if(v!==null)return v}catch(e){}}
 if(ss){try{const v=ss.getItem(k);if(v!==null)return v}catch(e){}}
 return (k in mem)?mem[k]:null;
 },
+getPersistent:function(k){if(!ls)return null;try{return ls.getItem(k)}catch(e){return null}},
 set:function(k,v){
-mem[k]=String(v);
-if(ls){try{ls.setItem(k,v)}catch(e){}}
-if(ss){try{ss.setItem(k,v)}catch(e){}}
+const value=String(v);let persisted=false;
+if(ls){try{ls.setItem(k,value);persisted=ls.getItem(k)===value}catch(e){persisted=false}}
+if(ss){try{ss.setItem(k,value)}catch(e){}}
+mem[k]=value;
+return persisted;
 },
 remove:function(k){
 delete mem[k];
@@ -1459,7 +1462,7 @@ window.PerepykPlayerWallet={getBalance:()=>money,charge(amount){const value=Numb
 let business={reputation:0,deals:0,totalProfit:0,bestProfit:0,dayKey:"",dailySales:0,achievements:[]};
 const PROPERTY_ONLINE_RENT_PERIOD=10*60*1000;
 const PROPERTY_OFFLINE_RENT_PERIOD=60*60*1000;
-const PROPERTY_RENT_SCHEDULE_VERSION=2;
+const PROPERTY_RENT_SCHEDULE_VERSION=3;
 const PROPERTY_CATALOG=[
  {key:"studio",name:"Студия",city:"Таллин",type:"Квартира",price:3200000,rent:28000,area:"28 м²",description:"Компактная студия для одного арендатора."},
  {key:"onebed",name:"Однокомнатная квартира",city:"Рига",type:"Квартира",price:4600000,rent:39000,area:"42 м²",description:"Отдельная спальня и кухня-гостиная."},
@@ -1552,27 +1555,26 @@ try{const s=JSON.parse(Storage.get("perekup_settings"));if(s&&typeof s==="object
 function saveSettings(){try{Storage.set("perekup_settings",JSON.stringify(settings))}catch(e){console.warn("saveSettings failed",e)}}
 
 /* ===== SAVE/LOAD ===== */
-let saveTimer=null;
+let saveTimer=null,storageWarningShown=false;
 function saveGame(){
-if(saveTimer){clearTimeout(saveTimer);saveTimer=null}
-try{
-Storage.set("perekup_save",JSON.stringify({
-v:3,
-money:money,
-shop:shop,
-stock:stock,
-business:business,
-properties:properties,
-nextPropertyId:nextPropertyId,
-propertyTotalRent:propertyTotalRent,
-propertyRentScheduleVersion:PROPERTY_RENT_SCHEDULE_VERSION,
-market:market,
-currentTab:currentTab,
-autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),
-startMoneyMigrated:true
-}));
-}catch(e){console.warn("saveGame failed",e)}
-
+ if(saveTimer){clearTimeout(saveTimer);saveTimer=null}
+ try{
+  const snapshot={v:3,money,shop,stock,business,properties,nextPropertyId,propertyTotalRent,propertyRentScheduleVersion:PROPERTY_RENT_SCHEDULE_VERSION,market,currentTab,autoUpdateAt:autoUpdateAt||(Date.now()+AUTO_UPDATE_INTERVAL),startMoneyMigrated:true};
+  const serialized=JSON.stringify(snapshot);
+  if(typeof serialized!=="string"||serialized.length<2)throw new Error("Не удалось сериализовать сохранение");
+  const previous=Storage.getPersistent("perekup_save");
+  const backup=Storage.getPersistent("perekup_save_backup");
+  if(previous&&previous!==serialized&&backup!==previous){
+   if(!Storage.set("perekup_save_backup",previous)||Storage.getPersistent("perekup_save_backup")!==previous)throw new Error("Не удалось создать резервную копию");
+  }
+  if(!Storage.set("perekup_save",serialized)||Storage.getPersistent("perekup_save")!==serialized)throw new Error("Запись не прошла проверку чтением");
+  storageWarningShown=false;
+  return true;
+ }catch(e){
+  if(!storageWarningShown){storageWarningShown=true;setTimeout(()=>toast("⚠️ Не удалось сохранить прогресс. Последняя подтверждённая копия не перезаписана."),0)}
+  console.warn("saveGame failed",e);
+  return false;
+ }
 }
 function scheduleSave(){
 if(saveTimer)return;
@@ -1598,8 +1600,11 @@ dailySales:Number.isFinite(b.dailySales)?Math.max(0,Math.min(3,Math.floor(b.dail
 achievements:Array.isArray(b.achievements)?b.achievements.filter(id=>ACHIEVEMENTS.some(a=>a.id===id)):[]
 };
 }
-const propertyScheduleMigrated=s.propertyRentScheduleVersion!==PROPERTY_RENT_SCHEDULE_VERSION;
-properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>({id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:Date.now(),lastRentAt:propertyScheduleMigrated?Date.now():(Number.isFinite(p.lastRentAt)?p.lastRentAt:Date.now()),rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price}));
+const propertyScheduleMigrated=s.propertyRentScheduleVersion!==PROPERTY_RENT_SCHEDULE_VERSION,propertyLoadNow=Date.now();
+properties=(Array.isArray(s.properties)?s.properties:[]).filter(p=>p&&typeof p==="object"&&PROPERTY_CATALOG.some(c=>c.key===p.key)).map(p=>{
+ const modern=!propertyScheduleMigrated&&Number.isFinite(p.onlineRentMs)&&p.onlineRentMs>=0&&Number.isFinite(p.offlineRentMs)&&p.offlineRentMs>=0;
+ return {id:Number.isFinite(p.id)?Math.max(1,Math.floor(p.id)):nextPropertyId++,key:p.key,boughtAt:Number.isFinite(p.boughtAt)?p.boughtAt:propertyLoadNow,lastRentAt:Number.isFinite(p.lastRentAt)?p.lastRentAt:propertyLoadNow,rent:Number.isFinite(p.rent)?Math.max(0,p.rent):PROPERTY_CATALOG.find(c=>c.key===p.key).rent,price:Number.isFinite(p.price)?Math.max(0,p.price):PROPERTY_CATALOG.find(c=>c.key===p.key).price,onlineRentMs:modern?Math.min(PROPERTY_ONLINE_RENT_PERIOD*1200,p.onlineRentMs):0,offlineRentMs:modern?Math.min(PROPERTY_OFFLINE_RENT_PERIOD*1200,p.offlineRentMs):0,lastOnlineRentAt:modern&&Number.isFinite(p.lastOnlineRentAt)?p.lastOnlineRentAt:0,lastOfflineRentAt:modern&&Number.isFinite(p.lastOfflineRentAt)?p.lastOfflineRentAt:propertyLoadNow};
+});
 nextPropertyId=Math.max(Number.isFinite(s.nextPropertyId)?Math.floor(s.nextPropertyId):1,...properties.map(p=>p.id+1),1);
 propertyTotalRent=Number.isFinite(s.propertyTotalRent)?Math.max(0,s.propertyTotalRent):0;
 if(s.market&&typeof s.market==="object"){
@@ -1633,9 +1638,10 @@ if(typeof p.repairEnd!=="number")p.repairEnd=0;
 if(typeof p.paid!=="number"||!isFinite(p.paid))p.paid=0;
 if(p.adPrice===undefined)p.adPrice=null;
 });
-const rentSettled=processPropertyRent(Date.now(),false,true);
-const propertySessionStartedAt=Date.now();
-properties.forEach(p=>p.lastRentAt=propertySessionStartedAt);
+const rentLoadAt=Date.now();
+properties.forEach(p=>{if(p.lastOnlineRentAt>0&&p.lastOfflineRentAt===0){p.lastOfflineRentAt=p.lastOnlineRentAt;p.lastOnlineRentAt=0}});
+const rentSettled=processPropertyRent(rentLoadAt,false,true);
+properties.forEach(p=>{p.lastOfflineRentAt=0;p.lastOnlineRentAt=rentLoadAt});
 if(s.startMoneyMigrated!==true||storageMigrated||rentSettled||propertyScheduleMigrated||properties.length)saveGame();
 return true;
 }catch(e){console.warn("loadGame failed",e);return false}
@@ -2312,18 +2318,28 @@ function render(){redraw();scheduleSave()}
 let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2500)}
 
 function processPropertyRent(now,shouldSave,offline){
+ now=Number(now);if(!Number.isFinite(now)||now<0)return false;
  let changed=false;
- const period=offline?PROPERTY_OFFLINE_RENT_PERIOD:PROPERTY_ONLINE_RENT_PERIOD;
  properties.forEach(p=>{
-  if(!Number.isFinite(p.lastRentAt)||p.lastRentAt<=0)p.lastRentAt=now;
-  const elapsed=Math.max(0,now-p.lastRentAt);
-  const periods=Math.min(1200,Math.floor(elapsed/period));
+  if(!Number.isFinite(p.onlineRentMs)||p.onlineRentMs<0)p.onlineRentMs=0;
+  if(!Number.isFinite(p.offlineRentMs)||p.offlineRentMs<0)p.offlineRentMs=0;
+  const field=offline?"offlineRentMs":"onlineRentMs",period=offline?PROPERTY_OFFLINE_RENT_PERIOD:PROPERTY_ONLINE_RENT_PERIOD;
+  const marker=offline?"lastOfflineRentAt":"lastOnlineRentAt";
+  let last=Number(p[marker]);
+  if(!Number.isFinite(last)||last<=0){p[marker]=now;last=now}
+  const elapsed=Math.max(0,now-last);
+  p[field]=Math.min(period*1200,p[field]+elapsed);
+  p[marker]=now;
+  if(offline)p.lastOnlineRentAt=0;else p.lastOfflineRentAt=0;
+  const periods=Math.min(1200,Math.floor(p[field]/period));
   if(periods>0){
-   const income=Math.round(p.rent*periods);
-   money=Math.round((money+income)*100)/100;
-   propertyTotalRent+=income;
-   p.lastRentAt+=periods*period;
-   changed=true;
+   const income=Math.round((Number(p.rent)||0)*periods*100)/100;
+   if(Number.isFinite(income)&&income>=0){
+    money=Math.round((money+income)*100)/100;
+    propertyTotalRent=Math.round((propertyTotalRent+income)*100)/100;
+    p[field]=Math.max(0,p[field]-periods*period);
+    changed=true;
+   }
   }
  });
  if(changed&&shouldSave)saveGame();
@@ -2334,7 +2350,7 @@ function buyProperty(key){
  if(!item)return;
  if(money<item.price){toast("Недостаточно личных денег");return}
  money=Math.round((money-item.price)*100)/100;
- properties.push({id:nextPropertyId++,key:item.key,boughtAt:Date.now(),lastRentAt:Date.now(),rent:item.rent,price:item.price});
+ properties.push({id:nextPropertyId++,key:item.key,boughtAt:Date.now(),lastRentAt:Date.now(),onlineRentMs:0,offlineRentMs:0,lastOnlineRentAt:Date.now(),lastOfflineRentAt:0,rent:item.rent,price:item.price});
  saveGame();renderProperties();render();toast("Недвижимость куплена. Выплата: раз в 10 минут в игре, раз в час вне игры.");
 }
 function sellProperty(id){
@@ -2351,7 +2367,7 @@ function renderProperties(){
  const payout=properties.reduce((sum,p)=>sum+p.rent,0);
  const owned=properties.length?properties.map(p=>{
   const c=PROPERTY_CATALOG.find(x=>x.key===p.key);
-  const remaining=Math.max(0,Math.ceil((PROPERTY_ONLINE_RENT_PERIOD-(Date.now()-p.lastRentAt))/60000));
+  const remaining=Math.max(0,Math.ceil((PROPERTY_ONLINE_RENT_PERIOD-(Number(p.onlineRentMs)||0))/60000));
   return '<div class="realestate-card"><div class="realestate-icon">🏠</div><div class="realestate-info"><b>'+c.name+'</b><div class="realestate-meta">'+c.city+' · '+c.type+' · '+c.area+'<br>Аренда: <strong>'+fmt(p.rent)+'/выплату</strong><br>Следующая выплата: примерно через '+remaining+' мин. активной игры</div><div class="realestate-actions"><button class="btn red" onclick="sellProperty('+p.id+')">Продать за '+fmt(Math.round(p.price*.8))+'</button></div></div></div>';
  }).join(""):'<div class="realestate-empty">Пока нет объектов. Купи первую квартиру или помещение, чтобы получать арендный доход. Бизнес для этого не нужен.</div>';
  const sortMode=window.propertySortMode||"price-asc";
@@ -2362,9 +2378,27 @@ function renderProperties(){
 
 function updateClock(){const d=new Date(),hm=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");document.getElementById("clock").textContent=hm;document.getElementById("home-time").textContent=hm;const days=["вс","пн","вт","ср","чт","пт","сб"];document.getElementById("home-date").textContent=days[d.getDay()]+", "+d.getDate()}
 setInterval(updateClock,1000);updateClock();
-setInterval(function(){const offline=document.hidden===true;if(processPropertyRent(Date.now(),true,offline)){if(currentApp==="realestateapp")renderProperties();render()}},60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){const resumedAt=Date.now();const settled=processPropertyRent(resumedAt,true,true);properties.forEach(p=>p.lastRentAt=resumedAt);saveGame();if(settled){if(currentApp==="realestateapp")renderProperties();render()}}else{properties.forEach(p=>p.lastRentAt=Date.now());saveGame()}});
-window.addEventListener("pagehide",function(){properties.forEach(p=>p.lastRentAt=Date.now());saveGame()});
+setInterval(function(){const settled=processPropertyRent(Date.now(),true,document.hidden===true);if(settled){if(currentApp==="realestateapp")renderProperties();render()}},60000);
+function checkpointPropertyRentForLifecycle(){
+ const now=Date.now();
+ if(document.hidden){processPropertyRent(now,true,true);properties.forEach(p=>{p.lastOnlineRentAt=0;if(!p.lastOfflineRentAt)p.lastOfflineRentAt=now})}
+ else{processPropertyRent(now,true,false);properties.forEach(p=>{p.lastOnlineRentAt=0;p.lastOfflineRentAt=now})}
+ saveGame();
+}
+document.addEventListener("visibilitychange",function(){
+ const now=Date.now();
+ if(document.hidden){
+  processPropertyRent(now,true,false);
+  properties.forEach(p=>{p.lastOnlineRentAt=0;p.lastOfflineRentAt=now});
+ }else{
+  const settled=processPropertyRent(now,true,true);
+  properties.forEach(p=>{p.lastOfflineRentAt=0;p.lastOnlineRentAt=now});
+  if(settled){if(currentApp==="realestateapp")renderProperties();render()}
+ }
+ saveGame();
+});
+window.addEventListener("pagehide",checkpointPropertyRentForLifecycle);
+window.addEventListener("beforeunload",checkpointPropertyRentForLifecycle);
 
 /* ===== ИГРЫ (Flappy / Race) ===== */
 const gamesState={menuVisible:true,flappy:{running:false,state:null},racing:{running:false,state:null}};
