@@ -2475,133 +2475,10 @@ function exitGameToMenu(){showGamesMenu()}
 function stopAllGames(){stopFlappyGame(true);stopRacingGame(true);stopSkillGame()}
 
 /* FLAPPY PHONE */
-function startFlappyGame(){
-stopFlappyGame(true);
-const myGen=++flappyGen;
-document.getElementById("games-menu").style.display="none";
-document.getElementById("racing-game").classList.remove("active");
-document.getElementById("flappy-game").classList.add("active");
-document.getElementById("flappy-over").style.display="none";
-gamesState.menuVisible=false;
-requestAnimationFrame(()=>{
-if(myGen!==flappyGen)return;
-const canvas=document.getElementById("flappy-canvas");if(!canvas)return;
-const rect=canvas.getBoundingClientRect();
-const cw=Math.max(300,Math.floor(rect.width||window.innerWidth));
-const ch=Math.max(400,Math.floor(rect.height||window.innerHeight-60));
-canvas.width=cw;canvas.height=ch;
-const ctx=canvas.getContext("2d");
-const GRAVITY=1400,FLAP=-430,OBS_W=70,GAP=170,SPAWN_INT=1.5;
-const st={cw,ch,player:{x:70,y:ch/2,vy:0,w:36,h:36},obstacles:[],score:0,speed:170,spawnTimer:0,lastTime:0,best:getBest("flappy")};
-gamesState.flappy={running:true,state:st};
-document.getElementById("flappy-best-hud").textContent=st.best;
-document.getElementById("flappy-score").textContent="0";
-function flap(){if(!gamesState.flappy.running)return;st.player.vy=FLAP;Sound.flap();}
-const onP=e=>{e.preventDefault();flap()};
-const onK=e=>{if(e.key===" "||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();flap()}};
-canvas.addEventListener("pointerdown",onP);
-window.addEventListener("keydown",onK);
-gamesState.flappy.cleanup=()=>{canvas.removeEventListener("pointerdown",onP);window.removeEventListener("keydown",onK)};
-function loop(now){
-if(!gamesState.flappy.running)return;
-if(!st.lastTime)st.lastTime=now;
-const dt=Math.min(0.05,(now-st.lastTime)/1000);st.lastTime=now;st.frameCount++;
-const p=st.player;
-p.vy+=GRAVITY*dt;p.y+=p.vy*dt;
-if(p.y<0){p.y=0;p.vy=0}
-if(p.y+p.h>ch){endFlappyGame();return}
-st.speed=Math.min(380,st.speed+dt*8);
-st.spawnTimer+=dt;
-if(st.spawnTimer>=SPAWN_INT){st.spawnTimer=0;const gapY=60+Math.random()*Math.max(10,ch-GAP-120);st.obstacles.push({x:cw,gapY,passed:false})}
-for(const o of st.obstacles)o.x-=st.speed*dt;
-st.obstacles=st.obstacles.filter(o=>o.x+OBS_W>-10);
-for(const o of st.obstacles){
-if(p.x<o.x+OBS_W&&p.x+p.w>o.x){
-if(p.y<o.gapY||p.y+p.h>o.gapY+GAP){endFlappyGame();return}
-}
-if(!o.passed&&o.x+OBS_W<p.x){o.passed=true;st.score++;document.getElementById("flappy-score").textContent=st.score;Sound.score();if(st.score>st.best){st.best=st.score;const hb=document.getElementById("flappy-best-hud");if(hb)hb.textContent=st.score}}
-}
-const grad=ctx.createLinearGradient(0,0,0,ch);
-grad.addColorStop(0,"#0a1530");grad.addColorStop(1,"#1a0f2a");
-ctx.fillStyle=grad;ctx.fillRect(0,0,cw,ch);
-for(const o of st.obstacles){
-ctx.fillStyle="#3a1a5a";ctx.fillRect(o.x,0,OBS_W,o.gapY);ctx.fillRect(o.x,o.gapY+GAP,OBS_W,ch-o.gapY-GAP);
-ctx.fillStyle="#bf5af2";ctx.fillRect(o.x-4,o.gapY-14,OBS_W+8,14);ctx.fillRect(o.x-4,o.gapY+GAP,OBS_W+8,14)}
-ctx.font=p.w+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("📱",p.x+p.w/2,p.y+p.h/2);
-gamesState.flappy.raf=requestAnimationFrame(loop);
-}
-gamesState.flappy.raf=requestAnimationFrame(loop);
-});
-}
 function stopFlappyGame(silent){flappyGen++;gamesState.flappy.running=false;if(gamesState.flappy.raf)cancelAnimationFrame(gamesState.flappy.raf);if(gamesState.flappy.cleanup){try{gamesState.flappy.cleanup()}catch(e){}gamesState.flappy.cleanup=null}if(!silent)document.getElementById("flappy-over").style.display="none"}
 function endFlappyGame(){const sc=gamesState.flappy.state?gamesState.flappy.state.score:0;stopFlappyGame(true);Sound.crash();const reward=Math.min(1800,sc*60);if(reward>0){money+=reward;render();}const best=Math.max(getBest("flappy"),sc);setBest("flappy",best);document.getElementById("flappy-final").textContent=sc+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("flappy-best").textContent=best;document.getElementById("flappy-over").style.display="flex";updateBestCards()}
 
 /* PHONE RACE */
-function startRacingGame(){
-stopRacingGame(true);
-const myGen=++racingGen;
-document.getElementById("games-menu").style.display="none";
-document.getElementById("flappy-game").classList.remove("active");
-document.getElementById("racing-game").classList.add("active");
-document.getElementById("racing-over").style.display="none";
-gamesState.menuVisible=false;
-Sound.startEngine();
-requestAnimationFrame(()=>{
-if(myGen!==racingGen){Sound.stopEngine();return;}
-const canvas=document.getElementById("racing-canvas");if(!canvas)return;
-const rect=canvas.getBoundingClientRect();
-const cw=Math.max(300,Math.floor(rect.width||window.innerWidth));
-const ch=Math.max(400,Math.floor(rect.height||window.innerHeight-60));
-canvas.width=cw;canvas.height=ch;
-const ctx=canvas.getContext("2d");
-const gameRoot=document.getElementById("racing-game");
-const trafficLayer=document.createElement("div");trafficLayer.style.cssText="position:absolute;left:"+canvas.offsetLeft+"px;top:"+canvas.offsetTop+"px;width:"+cw+"px;height:"+ch+"px;overflow:hidden;pointer-events:none;z-index:4;";gameRoot.appendChild(trafficLayer);
-const roadL=cw*0.15,roadR=cw*0.85;
-const st={cw,ch,roadL,roadR,player:{x:cw/2-18,y:ch-90,w:36,h:50},obstacles:[],score:0,speed:200,level:1,lastTime:0,lastSpawn:0,spawnCount:0,frameCount:0};
-let targetX=cw/2;
-gamesState.racing={running:true,state:st};
-document.getElementById("racing-score").textContent="0";
-document.getElementById("racing-level").textContent="1";
-const onMove=e=>{const r=canvas.getBoundingClientRect();targetX=e.clientX-r.left};
-const onDown=e=>{const r=canvas.getBoundingClientRect();targetX=e.clientX-r.left};
-const onKey=e=>{if(e.key==="ArrowLeft")targetX=Math.max(0,targetX-40);else if(e.key==="ArrowRight")targetX=Math.min(cw,targetX+40)};
-canvas.addEventListener("pointermove",onMove);
-canvas.addEventListener("pointerdown",onDown);
-window.addEventListener("keydown",onKey);
-gamesState.racing.cleanup=()=>{canvas.removeEventListener("pointermove",onMove);canvas.removeEventListener("pointerdown",onDown);window.removeEventListener("keydown",onKey);if(trafficLayer.parentNode)trafficLayer.parentNode.removeChild(trafficLayer)};
-function loop(now){
-if(!gamesState.racing.running)return;
-if(!st.lastTime)st.lastTime=now;
-const dt=Math.min(0.05,(now-st.lastTime)/1000);st.lastTime=now;
-const p=st.player;
-const lvl=1+Math.floor(st.score/150);
-if(lvl>st.level){st.level=lvl;document.getElementById("racing-level").textContent=lvl;Sound.levelup();Sound.setEngineSpeed(st.level);toast(`⚡ Уровень ${lvl}! Скорость выше`)}
-st.speed=Math.min(600,200+(st.level-1)*60);
-const desiredX=targetX-p.w/2;
-p.x+=(desiredX-p.x)*Math.min(1,dt*12);
-const minX=st.roadL+2;const maxX=st.roadR-p.w-2;
-p.x=Math.max(minX,Math.min(maxX,p.x));
-st.lastSpawn+=dt*1000;
-const spawnInt=Math.max(320,900-(st.level-1)*110);
-if(st.lastSpawn>spawnInt){
-st.lastSpawn=0;
-const laneW=(st.roadR-st.roadL)/3;
-const laneIndex=Math.floor(Math.random()*3);
-const ow=Math.min(46,laneW-12),oh=60;
-const ox=st.roadL+laneIndex*laneW+(laneW-ow)/2;
-const el=document.createElement("div");el.setAttribute("aria-hidden","true");el.style.cssText="position:absolute;width:"+ow+"px;height:"+oh+"px;left:0;top:0;transform:translate3d("+ox+"px,"+(-oh-8)+"px,0);background:linear-gradient(180deg,#ff654f 0 18%,#f7d34a 18% 27%,#ff3b30 27% 100%);border:3px solid #fff;border-radius:9px;box-shadow:0 0 0 4px #111,0 5px 12px #000;";el.innerHTML="<div style=\"margin:8px auto 0;width:65%;height:13px;background:#bdeaff;border:2px solid #263746;border-radius:4px\"></div><div style=\"position:absolute;bottom:5px;left:4px;width:7px;height:6px;background:#fff\"></div><div style=\"position:absolute;bottom:5px;right:4px;width:7px;height:6px;background:#fff\"></div>";trafficLayer.appendChild(el);st.obstacles.push({x:ox,y:-oh-8,w:ow,h:oh,lane:laneIndex,el});st.spawnCount++;
-}
-for(const o of st.obstacles){o.y+=st.speed*dt;if(o.el)o.el.style.transform="translate3d("+o.x+"px,"+o.y+"px,0)"}
-st.obstacles=st.obstacles.filter(o=>{if(o.y>=ch+100){if(o.el&&o.el.parentNode)o.el.parentNode.removeChild(o.el);return false}return true});
-st.score+=dt*10;
-document.getElementById("racing-score").textContent=Math.floor(st.score);
-for(const o of st.obstacles){const pw=p.w*.62,ph=p.h*.68,ow=o.w*.62,oh=o.h*.68,px=p.x+(p.w-pw)/2,py=p.y+(p.h-ph)/2,ox=o.x+(o.w-ow)/2,oy=o.y+(o.h-oh)/2;if(px<ox+ow&&px+pw>ox&&py<oy+oh&&py+ph>oy){endRacingGame();return}}
-drawRaceScene(ctx,document.body.dataset.theme||"vintage",cw,ch,st,p,now);document.getElementById("racing-score").textContent=Math.floor(st.score)+" · 🚗 "+st.obstacles.length+"/"+st.spawnCount;
-gamesState.racing.raf=requestAnimationFrame(loop);
-}
-gamesState.racing.raf=requestAnimationFrame(loop);
-});
-}
 function stopRacingGame(silent){racingGen++;gamesState.racing.running=false;Sound.stopEngine();if(gamesState.racing.raf)cancelAnimationFrame(gamesState.racing.raf);if(gamesState.racing.cleanup){try{gamesState.racing.cleanup()}catch(e){}gamesState.racing.cleanup=null}if(!silent)document.getElementById("racing-over").style.display="none"}
 function endRacingGame(){const sc=gamesState.racing.state?Math.floor(gamesState.racing.state.score):0;stopRacingGame(true);Sound.crash();const reward=Math.min(2400,Math.floor(sc/100)*120);if(reward>0){money+=reward;render();}const best=Math.max(getBest("racing"),sc);setBest("racing",best);document.getElementById("racing-final").textContent=sc+" м"+(reward>0?" · награда +"+fmt(reward):"");document.getElementById("racing-best").textContent=best;document.getElementById("racing-over").style.display="flex";updateBestCards()}
 
@@ -2633,51 +2510,6 @@ function skillStartScreen(title,desc,button,action){
  document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px;margin-bottom:10px">'+title+'</div><div class="skill-muted">'+desc+'</div><button class="skill-primary" onclick="'+action+'">'+button+'</button></div>';
  gamesState.menuVisible=false;
 }
-function startDiagnosticGame(){
- stopSkillGame();skillMode="diagnostic";
- skillStartScreen("🔬 Мастер диагностики","У тебя 45 секунд и 6 случайных случаев. Выбирай наиболее вероятную неисправность. За верный диагноз начисляется 300 ₽, за серию из трёх и более подряд добавляется премия. Ошибки не штрафуются: диагностировать наугад и так достаточно рискованно.","Начать смену","beginDiagnosticShift()");
-}
-function beginDiagnosticShift(){
- diagState={round:0,score:0,correct:0,streak:0,bestStreak:0,seconds:45,deck:DIAG_CASES.slice().sort(()=>Math.random()-.5).slice(0,6),locked:false};
- renderDiagnosticCase();
- if(skillTimer!==null)clearInterval(skillTimer);
- skillTimer=setInterval(()=>{
-  if(!diagState)return;
-  diagState.seconds--;updateDiagnosticStats();
-  if(diagState.seconds<=0||diagState.round>=6)finishDiagnosticShift();
- },1000);
-}
-function updateDiagnosticStats(){
- const d=diagState;if(!d)return;
- document.getElementById("skill-stats").textContent="⏱ "+d.seconds+"с · "+d.round+"/6";
- const bar=document.getElementById("diag-timebar");if(bar)bar.style.width=(d.seconds/45*100)+"%";
-}
-function renderDiagnosticCase(){
- const d=diagState;if(!d)return;
- if(d.round>=6){finishDiagnosticShift();return;}
- d.locked=false;
- const c=d.deck[d.round];
- document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">Случай '+(d.round+1)+' из 6 · Диагностика</div><div class="skill-progress"><i id="diag-timebar" style="width:'+(d.seconds/45*100)+'%"></i></div><div style="font-size:17px;font-weight:bold;margin:12px 0">📱 '+c.symptom+'</div><div class="skill-muted">Выбери наиболее вероятную неисправность:</div><div class="skill-actions">'+c.answers.map((a,i)=>'<button class="skill-choice" onclick="answerDiagnostic('+i+')">'+a+'</button>').join("")+'</div><div id="diag-feedback" class="skill-muted" style="margin-top:12px;min-height:40px"></div></div>';
- updateDiagnosticStats();
-}
-function answerDiagnostic(index){
- const d=diagState;if(!d||d.locked)return;d.locked=true;
- const c=d.deck[d.round],ok=index===c.correct;
- document.querySelectorAll("#skill-body .skill-choice").forEach((b,i)=>{b.disabled=true;if(i===c.correct)b.style.borderColor="#4cd964";if(i===index&&!ok)b.style.borderColor="#ff453a";});
- if(ok){d.correct++;d.streak++;d.bestStreak=Math.max(d.bestStreak,d.streak);const bonus=d.streak>=3?100:0;d.score+=300+bonus;document.getElementById("diag-feedback").innerHTML='<span class="skill-good">Верно! +'+(300+bonus)+' ₽</span> · '+c.why;}
- else{d.streak=0;document.getElementById("diag-feedback").innerHTML='<span class="skill-bad">Неверно.</span> '+c.why;}
- Sound.tap();
- const next=document.createElement("button");next.className="skill-primary";next.textContent=d.round>=5?"Завершить смену":"Следующий случай";next.onclick=()=>{d.round++;if(d.round>=6)finishDiagnosticShift();else renderDiagnosticCase();};document.getElementById("skill-body").appendChild(next);
-}
-function finishDiagnosticShift(){
- if(!diagState)return;
- if(skillTimer!==null){clearInterval(skillTimer);skillTimer=null;}
- const d=diagState,earned=d.score;money+=earned;render();Sound.money();
- document.getElementById("skill-stats").textContent="Смена завершена";
- document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div style="font-size:24px">📋 Итоги смены</div><div class="skill-price">+'+fmt(earned)+'</div><div>Правильных диагнозов: <b>'+d.correct+'</b> из 6</div><div>Заработано: <b>'+fmt(earned)+'</b> с учётом премий</div><div class="skill-muted" style="margin-top:8px">Лучшая серия: '+d.bestStreak+'. Баланс пополнен.</div><button class="skill-primary" onclick="startDiagnosticGame()">Ещё смена</button><button class="skill-primary" style="background:#3a3a3f" onclick="exitSkillGame()">В меню игр</button></div>';
- diagState=null;
-}
-
 const DEALER_LOTS=[
  {name:"iPhone 11 128 ГБ",cond:"Хорошее состояние",market:11000,ask:6500},
  {name:"Samsung Galaxy A54",cond:"Царапины на корпусе",market:11200,ask:6800},
@@ -2690,38 +2522,6 @@ const DEALER_LOTS=[
  {name:"Samsung Galaxy S23",cond:"Хорошее состояние",market:21600,ask:14500},
  {name:"Xiaomi 13",cond:"Царапины на корпусе",market:20000,ask:13800}
 ];
-function startDealerGame(){
- stopSkillGame();skillMode="dealer";
- skillStartScreen("🤝 Охота за лотами","Ты работаешь перекупщиком. За смену появится 7 объявлений. Рынок показывает ориентировочную цену с учётом состояния. Выкупай только лоты, где есть запас на перепродажу. За удачную оценку получишь 25% от потенциальной маржи, за плохую покупку потеряешь часть денег. Пропуск безопасен.","Открыть смену","beginDealerShift()");
-}
-function beginDealerShift(){
- dealerState={round:0,cash:0,good:0,bad:0,deck:DEALER_LOTS.slice().sort(()=>Math.random()-.5).slice(0,7)};
- renderDealerLot();
-}
-function renderDealerLot(){
- const d=dealerState;if(!d)return;
- if(d.round>=d.deck.length){finishDealerShift();return;}
- const l=d.deck[d.round],safe=l.market-l.ask>=Math.max(2500,l.market*.22);
- document.getElementById("skill-stats").textContent=(d.round+1)+"/7 лотов";
- document.getElementById("skill-body").innerHTML='<div class="skill-panel"><div class="skill-muted">Лот '+(d.round+1)+' из 7 · Объявление</div><div style="font-size:20px;font-weight:bold;margin:12px 0">📱 '+l.name+'</div><span class="skill-tag">'+l.cond+'</span><div class="skill-muted" style="margin-top:12px">Продавец торопится. Цена в объявлении:</div><div class="skill-price">'+fmt(l.ask)+'</div><div class="skill-muted">Оценка рынка для такого состояния: <b style="color:#fff">'+fmt(l.market)+'</b></div><div class="skill-muted">После ремонта, проверки и торга закладывай запас на риск.</div><div class="skill-actions"><button class="skill-choice" onclick="chooseDealerLot(true)">🛒 Выкупить</button><button class="skill-choice" onclick="chooseDealerLot(false)">⏭ Пропустить</button></div><div id="dealer-feedback" class="skill-muted" style="margin-top:12px;min-height:38px"></div><button class="skill-primary" style="background:#3a3a3f;margin-top:12px" onclick="finishDealerShift()">Завершить смену досрочно</button></div>';
-}
-function chooseDealerLot(buy){
- const d=dealerState;if(!d)return;
- const l=d.deck[d.round],margin=l.market-l.ask,good=margin>=Math.max(2500,l.market*.22);
- const buttons=document.querySelectorAll("#skill-body .skill-choice");buttons.forEach(b=>b.disabled=true);
- let delta=0,msg="";
- if(buy&&good){delta=Math.round(margin*.25);d.cash+=delta;d.good++;msg='<span class="skill-good">Удачная закупка! +'+fmt(delta)+'</span> Потенциальная маржа была достаточной.';Sound.money();}
- else if(buy&&!good){delta=-Math.min(2200,Math.max(500,Math.round(l.ask*.15)));d.cash+=delta;d.bad++;msg='<span class="skill-bad">Плохая закупка. '+fmt(delta)+'</span> Запаса для безопасной перепродажи почти нет.';Sound.error();}
- else if(!buy&&good){msg='<span class="skill-bad">Упущенная возможность.</span> Здесь был хороший запас для заработка.';}
- else{msg='<span class="skill-good">Верный пропуск.</span> Риск не оправдывал цену.';d.good++;}
- document.getElementById("dealer-feedback").innerHTML=msg;
- const next=document.createElement("button");
- next.className="skill-primary";
- const isLast=d.round>=d.deck.length-1;
- next.textContent=isLast?"Завершить смену и получить деньги":"Следующий лот";
- next.onclick=()=>{if(isLast){finishDealerShift();}else{d.round++;renderDealerLot();}};
- document.getElementById("skill-body").appendChild(next);
-}
 function finishDealerShift(){
  if(!dealerState||dealerState.paid)return;
  const d=dealerState;
