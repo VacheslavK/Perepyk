@@ -422,7 +422,7 @@ pass("category-specific 3D inspection labels", marketRender.includes("Чашки
   pass("mobile 3D canvas sizing and touch controls", viewer.includes('canvas.style.height="280px"') &&
     viewer.includes('canvas.style.touchAction="none"') && viewer.includes("function bindPointerGestures") && viewer.includes('canvas.addEventListener("pointerdown"') && viewer.includes('canvas.addEventListener("pointermove"') && viewer.includes('"pointerup","pointercancel","lostpointercapture"'));
   pass("WebGL compatibility inspection fallback", viewer.includes("function mountFallback") &&
-    viewer.includes('if(!gl){mountFallback(canvas,id,key);return}') && viewer.includes('canvas.getContext("2d")'));
+    viewer.includes('if(!gl){mountFallback(canvas,id,key,initialWear);return}') && viewer.includes('canvas.getContext("2d")'));
   pass("lit 3D materials and rounded phone chassis", viewer.includes("function litGeometry") &&
     viewer.includes("attribute vec3 aNormal") && viewer.includes("function roundedBox") &&
     viewer.includes("roundedBox(v,0,0,0,w,h,t,corner,body)"));
