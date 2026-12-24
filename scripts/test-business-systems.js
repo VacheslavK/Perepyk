@@ -573,3 +573,61 @@ pass("business opening requires its matching paid receipt", source.includes('Num
     business.includes('screen=requested;render()') &&
     business.includes('if(!state?.businessOpeningPaid&&requested!=="bank"){screen="setup";render();return}'));
 }
+
+
+// 5.8.1: domestic automatic procurement must use RUB, stock reservations and staff gating.
+{
+  const catalogFunction = extractFunction("autoProcurementCatalog");
+  const procurementFunction = extractFunction("processAutoReplenishment");
+  const state = {
+    autoProcurement:{enabled:true,productId:"iphone17_256",minimum:0,target:2,maxSpend:5000,lastRunAt:0},
+    marketPriceFactors:{},companyAccounts:{RUB:5000},inventory:[],orders:[],ledger:[],
+    employees:[{id:1,status:"active",assignment:"procurement"}]
+  };
+  const marketCatalog = {us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]};
+  const status = {textContent:""};
+  const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
+    "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
+    catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
+  let id=0;
+  context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
+    key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now);
+  assert.equal(state.orders.length,1);
+  assert.equal(state.orders[0].currency,"RUB");
+  assert.equal(state.orders[0].quantity,1,"Warehouse capacity must cap order quantity");
+  assert.equal(state.companyAccounts.RUB,4136);
+  assert.equal(state.ledger[0].currency,"RUB");
+  context(false,state,marketCatalog,()=>[],()=>({count:1,effect:.5}),()=>.5,
+    key=>key==="biz-auto-procurement-status"?status:null,()=>1,()=>++id,()=>true,now+86400000);
+  assert.equal(state.orders.length,1,"Pending delivery must prevent duplicate reorder");
+  console.log("PASS domestic RUB auto-procurement, capacity and pending-order deduplication");
+}
+{
+  const catalogFunction = extractFunction("autoProcurementCatalog");
+  const procurementFunction = extractFunction("processAutoReplenishment");
+  const state = {
+    autoProcurement:{enabled:true,productId:"iphone17_256",minimum:0,target:2,maxSpend:5000,lastRunAt:0},
+    marketPriceFactors:{},companyAccounts:{RUB:5000},inventory:[],orders:[],ledger:[],employees:[]
+  };
+  const context = new Function("INTERNATIONAL_MARKET_ENABLED","state","marketCatalog","marketItemsFor",
+    "employeeDepartmentSummary","employeeDepartmentFactor","$","storageFree","nextRecordId","save","now",
+    catalogFunction+"\\n"+procurementFunction+"\\nprocessAutoReplenishment(now);");
+  context(false,state,{us:[{id:"iphone17_256",brand:"Apple",name:"iPhone 17",variant:"256 GB",price:1000}]},
+    ()=>[],()=>({count:0,effect:0}),()=>0,()=>null,()=>10,()=>1,()=>true,now);
+  assert.equal(state.orders.length,0,"No order may be created without procurement staff");
+  console.log("PASS procurement employee requirement");
+}
+
+// Strict business-save validation rejects wrong object types, non-finite numbers and duplicate IDs.
+{
+  const validatorNames=["record","validBalance","finiteTree","uniqueRecordIds","validBusinessState"];
+  const validatorCode=validatorNames.map(extractFunction).join("\\n");
+  const validate=new Function(validatorCode+"\\nreturn validBusinessState;");
+  const valid=validate();
+  const base={schema:1,accounts:{RUB:0},company:{name:"Test"},autoProcurement:{enabled:false,productId:"iphone17_256",minimum:1,target:2,maxSpend:1500,lastRunAt:0}};
+  assert.equal(valid(base),true);
+  assert.equal(valid({...base,autoProcurement:true}),false);
+  assert.equal(valid({...base,accounts:{RUB:Infinity}}),false);
+  assert.equal(valid({...base,orders:[{id:1},{id:1}]}),false);
+  console.log("PASS malformed business-save and procurement validation");
+}
